@@ -83,137 +83,212 @@
       align-items: start;
     }
 
-    .feed-item {
-      display: grid;
-      grid-template-columns: 104px 1fr auto;
-      gap: 16px;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .feed-item:last-child {
-      border-bottom: 0;
-    }
-
-    .feed-source {
-      font-weight: 500;
-    }
-
-    .feed-source .mono {
-      font-size: 12.5px;
-      font-weight: 400;
-    }
-
-    .feed-diff {
-      margin-top: 6px;
-      font-size: 12px;
-      color: var(--fg-muted);
-    }
-
-    .feed-meta {
-      margin-top: 6px;
-      display: flex;
-      gap: 12px;
-      font-size: 12px;
-      color: var(--fg-muted);
-    }
-
-    .feed-meta .mono {
-      color: var(--fg-subtle);
-    }
-
-    .feed-end {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .feed-time {
-      font: 400 12px/22px var(--font-mono);
-      color: var(--fg-subtle);
-    }
-
-    .feed-item.is-review {
-      align-items: center;
-    }
-
-    .feed-item.is-review .feed-end {
-      align-items: center;
-    }
-
-    .feed-item.is-review .feed-time {
-      line-height: 1;
-    }
-
-    .bars {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .bar-row {
-      display: grid;
-      grid-template-columns: 112px 1fr 24px;
-      align-items: center;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--fg-muted);
-    }
-
-    .bar-track {
-      height: 6px;
-      border-radius: 3px;
-      background: var(--surface-3);
+    .ripple-card {
       overflow: hidden;
     }
 
-    .bar-track > span {
-      display: block;
-      height: 100%;
-      border-radius: 3px;
+    .rc-body {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 140px 340px;
+      align-items: center;
+      overflow: hidden;
+      padding: 20px 16px;
+      background-image: radial-gradient(rgba(232, 235, 241, 0.05) 1px, transparent 1.4px);
+      background-size: 16px 16px;
     }
 
-    .bar-num {
-      text-align: right;
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-      color: var(--fg);
+    .rc-source {
+      font-size: 15px;
+      font-weight: 600;
     }
 
-    .activity {
+    .rc-source .mono {
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .rc-meta {
+      margin-top: 4px;
+      font: 400 12px/18px var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .rc-diff {
+      position: relative;
+      z-index: 1;
+      margin-top: 14px;
+      padding: 10px 0;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: #06080c;
+    }
+
+    .rc-diff .diff-line > span:last-child {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .rc-beam {
+      position: relative;
+      align-self: start;
+      height: 166px;
+    }
+
+    .rc-beam svg {
+      position: absolute;
+      inset: 0;
+      width: 140px;
+      height: 166px;
+      overflow: visible;
+    }
+
+    .rc-beam .rings {
+      inset: auto;
+      left: 0;
+      top: 112px;
+      width: 720px;
+      height: 720px;
+      transform: translate(-50%, -50%);
+      -webkit-mask-image: radial-gradient(circle closest-side, #000 20%, transparent 100%);
+      mask-image: radial-gradient(circle closest-side, #000 20%, transparent 100%);
+    }
+
+    .rc-targets {
+      position: relative;
+      z-index: 1;
       display: flex;
-      align-items: flex-end;
-      gap: 6px;
-      height: 96px;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .activity > div {
+    .rc-target {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 48px;
+      padding: 0 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      box-shadow: var(--highlight);
+    }
+
+    .rc-target .name {
+      font-weight: 500;
+    }
+
+    .rc-target .mono {
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .rc-target .badge {
+      margin-left: auto;
+    }
+
+    .rc-note {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--fg-subtle);
+    }
+
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .pair .card-head {
+      height: 56px;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    .line {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 48px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .line:last-child {
+      border-bottom: 0;
+    }
+
+    .line .badge {
+      width: 84px;
+      justify-content: center;
+    }
+
+    .line-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    .line-text .mono {
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--fg-muted);
+    }
+
+    .line-time {
+      font: 400 12px var(--font-mono);
+      color: var(--fg-subtle);
+      white-space: nowrap;
+    }
+
+    .health-card .line-time {
+      width: 52px;
+      text-align: right;
+    }
+
+    .line-time.is-danger {
+      color: var(--rose);
+    }
+
+    .line .name {
+      width: 168px;
+      flex: none;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-weight: 500;
+    }
+
+    .ticks {
       flex: 1;
       display: flex;
-      flex-direction: column-reverse;
       gap: 2px;
-      height: 100%;
+      height: 20px;
     }
 
-    .activity .u {
+    .ticks i {
+      flex: 1;
+      border-radius: 2px;
       background: var(--surface-3);
-      border-radius: 2px;
     }
 
-    .activity .c {
+    .ticks .c {
       background: var(--amber);
-      border-radius: 2px;
     }
 
-    .activity .f {
+    .ticks .f {
       background: var(--rose);
-      border-radius: 2px;
     }
 
     .legend {
       display: flex;
       gap: 14px;
-      margin-top: 12px;
       font-size: 12px;
       color: var(--fg-muted);
     }
@@ -228,12 +303,6 @@
       width: 8px;
       height: 8px;
       border-radius: 2px;
-    }
-
-    .side {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
     }
 
     @media (max-width: 720px) {
@@ -259,30 +328,57 @@
         font-size: 24px;
       }
 
-      .grid-2 {
-        grid-template-columns: 1fr;
+      .rc-head {
+        flex-wrap: wrap;
+        gap: 12px;
       }
 
-      .feed-item {
-        grid-template-columns: 1fr auto;
-        gap: 8px 12px;
+      .rc-head .row {
+        width: 100%;
       }
 
-      .feed-item > :first-child {
-        grid-column: 1;
+      .rc-head .btn {
+        flex: 1;
+        height: 44px;
       }
 
-      .feed-item > .feed-end {
-        grid-column: 2;
-        grid-row: 1;
+      .rc-body {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
       }
 
-      .feed-item > div:nth-child(2) {
-        grid-column: 1 / -1;
+      .rc-beam {
+        display: none;
       }
 
-      .feed-item.is-review .feed-end .btn {
-        height: 32px;
+      .pair {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .line .badge {
+        width: auto;
+      }
+
+      .line .name {
+        width: 140px;
+        font-size: 13px;
+      }
+
+      .line-text .subtle,
+      .line-text .mono {
+        display: none;
+      }
+
+      .health-card .card-head {
+        flex-wrap: wrap;
+        row-gap: 10px;
+        height: auto;
+        padding: 14px 16px;
+      }
+
+      .health-card .legend {
+        order: 3;
+        width: 100%;
       }
     }
   </style>
@@ -320,99 +416,87 @@
       </div>
     </section>
 
-    <section class="card">
-      <div class="card-head">
-        <span class="card-title">Needs your review</span>
-        <a class="btn btn-ghost btn-sm">View all<i data-lucide="arrow-right"></i></a>
+    <section class="card ripple-card">
+      <div class="card-head rc-head">
+        <span class="card-title">Latest change</span>
+        <div class="row"><a class="btn btn-secondary btn-sm">Open change</a><a class="btn btn-primary btn-sm">Review 2 impacts</a></div>
       </div>
-      <div class="feed-item is-review">
-        <span class="badge badge-amber">NEW</span>
+      <div class="rc-body">
         <div>
-          <div class="feed-source">E-commerce <span class="muted">· payment-service</span></div>
-          <div class="feed-meta"><span>Payments API docs › <span class="mono">payments/parameters</span> changed</span></div>
+          <div class="rc-source">Payments API docs <span class="subtle">›</span> <span class="mono">payments/parameters</span></div>
+          <div class="rc-meta">#12 · v11 → v12 · detected 2h ago</div>
+          <div class="rc-diff diff">
+            <div class="diff-line"><span class="ln">2</span><span>Send these fields in the JSON body of POST /v1/payments.</span></div>
+            <div class="diff-line del"><span class="ln">3</span><span><del>customer_id</del> · string · required</span></div>
+            <div class="diff-line add"><span class="ln">3</span><span><ins>customer_reference</ins> · string · required</span></div>
+            <div class="diff-line"><span class="ln">4</span><span>amount · integer · required</span></div>
+          </div>
         </div>
-        <div class="feed-end"><span class="feed-time">2h ago</span><a class="btn btn-secondary btn-sm">Review</a></div>
-      </div>
-      <div class="feed-item is-review">
-        <span class="badge badge-amber">NEW</span>
-        <div>
-          <div class="feed-source">Mobile Checkout <span class="muted">· checkout-module</span></div>
-          <div class="feed-meta"><span>Payments API docs › <span class="mono">payments/parameters</span> changed</span></div>
+        <div class="rc-beam" aria-hidden="true">
+          <svg class="rings" viewBox="0 0 720 720" fill="none">
+            <g stroke="#2dcbe3" stroke-opacity="0.12">
+              <circle cx="360" cy="360" r="70" />
+              <circle cx="360" cy="360" r="140" />
+              <circle cx="360" cy="360" r="220" />
+              <circle cx="360" cy="360" r="310" />
+            </g>
+          </svg>
+          <svg viewBox="0 0 140 166" fill="none">
+            <path d="M6 112 C 70 112, 70 40, 140 40" stroke="#2dcbe3" stroke-width="1.25" />
+            <path d="M6 112 C 70 112, 70 96, 140 96" stroke="#2dcbe3" stroke-width="1.25" />
+            <circle cx="6" cy="112" r="7" stroke="#2dcbe3" stroke-opacity="0.35" />
+            <circle cx="6" cy="112" r="3" fill="#2dcbe3" />
+          </svg>
         </div>
-        <div class="feed-end"><span class="feed-time">2h ago</span><a class="btn btn-secondary btn-sm">Review</a></div>
+        <div class="rc-targets">
+          <div class="rc-target"><span class="name">E-commerce</span><span class="mono">payment-service</span><span class="badge badge-amber">NEW</span></div>
+          <div class="rc-target"><span class="name">Mobile Checkout</span><span class="mono">checkout-module</span><span class="badge badge-amber">NEW</span></div>
+          <p class="rc-note">No other project depends on this section.</p>
+        </div>
       </div>
     </section>
 
-    <section class="grid-2">
+    <section class="pair">
       <div class="card">
         <div class="card-head">
           <span class="card-title">Recent changes</span>
           <a class="btn btn-ghost btn-sm">View all<i data-lucide="arrow-right"></i></a>
         </div>
-        <div class="feed-item">
-          <span class="badge badge-amber">MODIFIED</span>
-          <div>
-            <div class="feed-source">Payments API docs <span class="muted">› <span class="mono">payments/parameters</span></span></div>
-            <div class="feed-diff diff"><del>customer_id</del> → <ins>customer_reference</ins></div>
-            <div class="feed-meta"><span>2 impacts</span><span class="mono">v11 → v12</span></div>
-          </div>
-          <div class="feed-end"><span class="feed-time">2h ago</span></div>
-        </div>
-        <div class="feed-item">
-          <span class="badge badge-emerald">ADDED</span>
-          <div>
-            <div class="feed-source">Vendor status feed <span class="muted">› new item</span></div>
-            <div class="feed-diff diff"><span class="subtle">+</span> <ins>Scheduled maintenance on 4 Dec, 02:00 UTC</ins></div>
-            <div class="feed-meta"><span>No dependencies</span><span class="mono">v7 → v8</span></div>
-          </div>
-          <div class="feed-end"><span class="feed-time">1d ago</span></div>
-        </div>
-        <div class="feed-item">
-          <span class="badge badge-amber">MODIFIED</span>
-          <div>
-            <div class="feed-source">Nutrition API docs <span class="muted">› <span class="mono">nutrition/rate-limits</span></span></div>
-            <div class="feed-diff diff">Free plan: <del>60</del> <ins>30</ins> requests per minute</div>
-            <div class="feed-meta"><span>1 impact</span><span class="mono">v4 → v5</span></div>
-          </div>
-          <div class="feed-end"><span class="feed-time">4d ago</span></div>
-        </div>
+        <div class="line"><span class="badge badge-amber">MODIFIED</span><span class="line-text">Payments API docs <span class="subtle">›</span> <span class="mono">payments/parameters</span></span><span class="line-time">2h ago</span></div>
+        <div class="line"><span class="badge badge-emerald">ADDED</span><span class="line-text">Vendor status feed <span class="subtle">›</span> <span class="mono">new item</span></span><span class="line-time">1d ago</span></div>
+        <div class="line"><span class="badge badge-amber">MODIFIED</span><span class="line-text">Nutrition API docs <span class="subtle">›</span> <span class="mono">nutrition/rate-limits</span></span><span class="line-time">4d ago</span></div>
+        <div class="line"><span class="badge badge-rose">REMOVED</span><span class="line-text">Payments API docs <span class="subtle">›</span> <span class="mono">payments/legacy-errors</span></span><span class="line-time">6d ago</span></div>
+        <div class="line"><span class="badge badge-amber">MODIFIED</span><span class="line-text">Card network rules <span class="subtle">›</span> <span class="mono">rules/3ds</span></span><span class="line-time">8d ago</span></div>
       </div>
 
-      <div class="side">
-        <div class="card">
-          <div class="card-head"><span class="card-title">Impacts by status</span><span class="subtle mono" style="font-size:12px">11 total</span></div>
-          <div class="card-body bars">
-            <div class="bar-row"><span>New</span><div class="bar-track"><span style="width:33%;background:var(--amber)"></span></div><span class="bar-num">2</span></div>
-            <div class="bar-row"><span>Investigating</span><div class="bar-track"><span style="width:17%;background:var(--sky)"></span></div><span class="bar-num">1</span></div>
-            <div class="bar-row"><span>Resolved</span><div class="bar-track"><span style="width:100%;background:var(--emerald)"></span></div><span class="bar-num">6</span></div>
-            <div class="bar-row"><span>Dismissed</span><div class="bar-track"><span style="width:33%;background:var(--zinc)"></span></div><span class="bar-num">2</span></div>
-          </div>
+      <div class="card health-card">
+        <div class="card-head">
+          <span class="card-title">Source health · 14 days</span>
+          <div class="legend"><span><i style="background:var(--surface-3)"></i>No change</span><span><i style="background:var(--amber)"></i>Changed</span><span><i style="background:var(--rose)"></i>Failed</span></div>
         </div>
-        <div class="card">
-          <div class="card-head"><span class="card-title">Check activity</span><span class="subtle mono" style="font-size:12px">14 days</span></div>
-          <div class="card-body">
-            <div class="activity" role="img" aria-label="Checks per day for 14 days: mostly unchanged, 4 days with changes, 2 with failures">
-              <div><span class="u" style="height:40%"></span></div>
-              <div><span class="u" style="height:44%"></span></div>
-              <div><span class="u" style="height:38%"></span><span class="c" style="height:8%"></span></div>
-              <div><span class="u" style="height:46%"></span></div>
-              <div><span class="u" style="height:42%"></span></div>
-              <div><span class="u" style="height:48%"></span><span class="f" style="height:6%"></span></div>
-              <div><span class="u" style="height:44%"></span></div>
-              <div><span class="u" style="height:50%"></span><span class="c" style="height:8%"></span></div>
-              <div><span class="u" style="height:46%"></span></div>
-              <div><span class="u" style="height:52%"></span><span class="c" style="height:8%"></span></div>
-              <div><span class="u" style="height:48%"></span></div>
-              <div><span class="u" style="height:54%"></span></div>
-              <div><span class="u" style="height:50%"></span><span class="c" style="height:8%"></span></div>
-              <div><span class="u" style="height:56%"></span><span class="f" style="height:6%"></span></div>
-            </div>
-            <div class="legend"><span><i style="background:var(--surface-3)"></i>No change</span><span><i style="background:var(--amber)"></i>Changed</span><span><i style="background:var(--rose)"></i>Failed</span></div>
-          </div>
-        </div>
+        <div class="line"><span class="name">Acme Shipping status</span><div class="ticks" data-failed="26,27" role="img" aria-label="Failed twice in the last day"></div><span class="line-time is-danger">503</span></div>
+        <div class="line"><span class="name">Payments API docs</span><div class="ticks" data-changed="2,16,27" role="img" aria-label="Changed 13 days, 6 days and 2 hours ago"></div><span class="line-time">2h ago</span></div>
+        <div class="line"><span class="name">Vendor status feed</span><div class="ticks" data-changed="25" role="img" aria-label="Changed 1 day ago"></div><span class="line-time">1h ago</span></div>
+        <div class="line"><span class="name">Nutrition API docs</span><div class="ticks" data-changed="10,20" role="img" aria-label="Changed 9 days and 4 days ago"></div><span class="line-time">3h ago</span></div>
+        <div class="line"><span class="name">Card network rules</span><div class="ticks" data-changed="12" role="img" aria-label="Changed 8 days ago"></div><span class="line-time">12m ago</span></div>
       </div>
     </section>
   </div>
+  <script>
+    document.querySelectorAll(".ticks").forEach((row) => {
+      const list = (key) => (row.dataset[key] || "").split(",").filter(Boolean).map(Number);
+      const changed = list("changed");
+      const failed = list("failed");
+      let cells = "";
+
+      for (let i = 0; i < 28; i++) {
+        const state = failed.includes(i) ? "f" : changed.includes(i) ? "c" : "";
+        cells += `<i${state ? ` class="${state}"` : ""}></i>`;
+      }
+
+      row.innerHTML = cells;
+    });
+  </script>
   <script src="../../assets/shell.js"></script>
 </body>
 </html>

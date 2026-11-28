@@ -109,6 +109,42 @@ function mount() {
   body.prepend(app);
 }
 
+function tickRing(el) {
+  const [cx, cy, r, count, major] = el.dataset.ticks.split(" ").map(Number);
+  let d = "";
+
+  for (let i = 0; i < count; i++) {
+    const a = (i / count) * Math.PI * 2;
+    const len = i % major === 0 ? 12 : 5;
+    const x1 = cx + Math.cos(a) * r;
+    const y1 = cy + Math.sin(a) * r;
+    const x2 = cx + Math.cos(a) * (r + len);
+    const y2 = cy + Math.sin(a) * (r + len);
+    d += `M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  }
+
+  el.setAttribute("d", d);
+}
+
+function openMenu() {
+  if (!new URLSearchParams(location.search).has("menu")) return;
+  document.body.classList.add("is-menu-open");
+
+  const toggle = document.querySelector(".m-menu");
+  if (toggle) {
+    toggle.setAttribute("aria-expanded", "true");
+    toggle.setAttribute("aria-label", "Close menu");
+    toggle.innerHTML = '<i data-lucide="x"></i>';
+  }
+
+  const sidebar = document.querySelector(".sidebar");
+  if (sidebar) {
+    sidebar.insertAdjacentHTML("afterbegin", '<button class="drawer-close" aria-label="Close menu"><i data-lucide="x"></i></button>');
+  }
+}
+
 mount();
+openMenu();
+document.querySelectorAll("[data-ticks]").forEach(tickRing);
 document.querySelectorAll("[data-brand]").forEach((el) => (el.innerHTML = brand()));
 if (window.lucide) window.lucide.createIcons();
