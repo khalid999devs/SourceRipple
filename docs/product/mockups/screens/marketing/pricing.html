@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pricing · SourceRipple</title>
+  <link rel="stylesheet" href="../../assets/tokens.css">
+  <link rel="stylesheet" href="../../assets/components.css">
+  <link rel="stylesheet" href="../../assets/shell.css">
+  <link rel="stylesheet" href="../../assets/marketing.css">
+  <script src="../../assets/lucide.min.js"></script>
+  <style>
+    .p-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 48px;
+      padding: 80px 0 48px;
+    }
+
+    .p-head .m-h1 {
+      font-size: 56px;
+    }
+
+    .p-head .m-lead {
+      margin-top: 16px;
+    }
+
+    .billing {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    .billing .seg > span {
+      height: 32px;
+      padding: 0 14px;
+      font-size: 13px;
+    }
+
+    .plans {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .preview-note {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      font-size: 14px;
+      color: var(--fg-muted);
+    }
+
+    .preview-note::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--zinc);
+    }
+
+    .compare {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .compare thead th {
+      position: sticky;
+      top: 64px;
+      height: 56px;
+      padding: 0 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border-strong);
+      text-align: left;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .compare thead th:first-child {
+      width: 28%;
+      padding-left: 0;
+    }
+
+    .compare thead th small {
+      display: block;
+      font: 400 12px/1.4 var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .compare td {
+      height: 48px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--fg);
+    }
+
+    .compare td:first-child {
+      padding-left: 0;
+      color: var(--fg-muted);
+    }
+
+    .compare .group td {
+      height: 64px;
+      padding-top: 24px;
+      padding-bottom: 12px;
+      vertical-align: bottom;
+      border-bottom: 1px solid var(--border);
+      font: 500 12px/1 var(--font-mono);
+      letter-spacing: 0.04em;
+      color: var(--fg-subtle);
+    }
+
+    .compare .lucide {
+      color: var(--fg);
+    }
+
+    .compare .no {
+      color: var(--fg-subtle);
+    }
+
+    .compare .soon {
+      font: 400 12px var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .compare .is-rec {
+      background: rgba(20, 24, 33, 0.6);
+    }
+
+    .legend {
+      margin-top: 16px;
+      font: 400 12px/1.5 var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 96px;
+    }
+  </style>
+</head>
+<body class="m-body">
+  <header class="m-nav">
+    <div class="m-wrap">
+      <a class="m-logo"><span data-brand></span>SourceRipple</a>
+      <nav class="m-links" aria-label="Main"><a>Product</a><a>How it works</a><a class="is-active" aria-current="page">Pricing</a><a>Docs</a></nav>
+      <div class="m-actions">
+        <a class="gh-pill" aria-label="SourceRipple on GitHub, 54 stars"><i data-lucide="github"></i>GitHub<span class="stars"><i data-lucide="star"></i>54</span></a>
+        <a class="btn btn-ghost">Log in</a>
+        <a class="btn btn-primary btn-pill">Start free</a>
+        <a class="btn btn-secondary m-menu" aria-label="Open menu"><i data-lucide="menu"></i></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="m-wrap">
+      <div class="p-head">
+        <div>
+          <h1 class="m-h1">Pricing</h1>
+          <p class="m-lead">Start free on the public preview. Paid plans open later.</p>
+        </div>
+        <div class="billing">
+          <div class="seg" role="radiogroup" aria-label="Billing period"><span class="is-on" role="radio" aria-checked="true">Monthly</span><span role="radio" aria-checked="false">Yearly</span></div>
+        </div>
+      </div>
+
+      <div class="plans">
+        <div class="plan">
+          <div class="plan-top"><span class="plan-name">Hobby</span></div>
+          <div class="plan-price">$0</div>
+          <p class="plan-for">Personal projects</p>
+          <ul class="plan-list"><li>1 organization</li><li>3 projects</li><li>10 watches</li><li>Checks at least 24 h apart</li><li>30-day history</li><li>Dashboard and webhooks</li></ul>
+          <a class="btn btn-primary">Start free</a>
+        </div>
+        <div class="plan is-recommended">
+          <div class="plan-top"><span class="plan-name">Pro</span><span class="plan-flag">RECOMMENDED</span></div>
+          <div class="plan-price">$19<small>/ month</small></div>
+          <p class="plan-for">Small teams and agencies</p>
+          <ul class="plan-list"><li>5 members</li><li>100 watches</li><li>Checks at least 1 h apart</li><li>1-year history</li><li>API keys and MCP</li><li>Email support</li></ul>
+          <a class="btn btn-secondary">Join waitlist</a>
+        </div>
+        <div class="plan">
+          <div class="plan-top"><span class="plan-name">Business</span></div>
+          <div class="plan-price">$99<small>/ month</small></div>
+          <p class="plan-for">Growing teams</p>
+          <ul class="plan-list"><li>25 members</li><li>1,000 watches</li><li>Checks at least 15 min apart</li><li>Priority support</li></ul>
+          <a class="btn btn-secondary">Join waitlist</a>
+        </div>
+        <div class="plan">
+          <div class="plan-top"><span class="plan-name">Enterprise</span></div>
+          <div class="plan-price">Custom</div>
+          <p class="plan-for">Large or regulated organizations</p>
+          <ul class="plan-list"><li>Dedicated cloud</li><li>SLA</li><li>Custom limits</li><li>JS rendering, SSO and audit export on request</li></ul>
+          <a class="btn btn-secondary">Contact us</a>
+        </div>
+      </div>
+      <p class="preview-note">SourceRipple Cloud isn't available yet. The public instance is a free preview with no uptime promise.</p>
+    </section>
+
+    <section class="m-section" style="margin-top:80px">
+      <div class="m-wrap">
+        <h2 class="m-h2" style="margin-bottom:40px">Compare plans</h2>
+        <table class="compare">
+          <thead>
+            <tr><th scope="col"><span class="sr-only">Feature</span></th><th scope="col">Hobby<small>$0</small></th><th scope="col" class="is-rec">Pro<small>$19 / month</small></th><th scope="col">Business<small>$99 / month</small></th><th scope="col">Enterprise<small>Custom</small></th></tr>
+          </thead>
+          <tbody>
+            <tr class="group"><td colspan="5">USAGE</td></tr>
+            <tr><td>Members</td><td>1</td><td class="is-rec">5</td><td>25</td><td>Custom</td></tr>
+            <tr><td>Watches</td><td>10</td><td class="is-rec">100</td><td>1,000</td><td>Custom</td></tr>
+            <tr><td>Minimum check interval</td><td class="mono">24 h</td><td class="mono is-rec">1 h</td><td class="mono">15 min</td><td>Custom</td></tr>
+            <tr><td>History</td><td>30 days</td><td class="is-rec">1 year</td><td>1 year</td><td>Custom</td></tr>
+            <tr class="group"><td colspan="5">FEATURES</td></tr>
+            <tr><td>Dashboard and Impact Inbox</td><td><i data-lucide="check" aria-label="Included"></i></td><td class="is-rec"><i data-lucide="check" aria-label="Included"></i></td><td><i data-lucide="check" aria-label="Included"></i></td><td><i data-lucide="check" aria-label="Included"></i></td></tr>
+            <tr><td>Signed webhooks</td><td><i data-lucide="check" aria-label="Included"></i></td><td class="is-rec"><i data-lucide="check" aria-label="Included"></i></td><td><i data-lucide="check" aria-label="Included"></i></td><td><i data-lucide="check" aria-label="Included"></i></td></tr>
+            <tr><td>API keys and MCP</td><td class="no">—</td><td class="is-rec"><i data-lucide="check" aria-label="Included"></i></td><td><i data-lucide="check" aria-label="Included"></i></td><td><i data-lucide="check" aria-label="Included"></i></td></tr>
+            <tr><td>JS rendering, SSO, audit export</td><td class="no">—</td><td class="no is-rec">—</td><td class="soon">Coming soon</td><td>On request</td></tr>
+            <tr class="group"><td colspan="5">SUPPORT</td></tr>
+            <tr><td>Support</td><td class="no">—</td><td class="is-rec">Email</td><td>Priority</td><td>Contract</td></tr>
+            <tr><td>SLA</td><td class="no">—</td><td class="no is-rec">—</td><td class="no">—</td><td><i data-lucide="check" aria-label="Included"></i></td></tr>
+          </tbody>
+        </table>
+        <p class="legend">— not included or not set yet · paid prices are illustrative and shown in USD</p>
+      </div>
+    </section>
+
+    <section class="m-section">
+      <div class="m-wrap split">
+        <h2 class="m-h2">Pricing questions</h2>
+        <div class="faq">
+          <div class="faq-item"><button class="faq-q" aria-expanded="true">Can I pay for a plan today?<i data-lucide="minus"></i></button><p class="faq-a">No. Paid plans aren't open yet. Join the waitlist and we'll email you when they are.</p></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">Why might prices change?<i data-lucide="plus"></i></button></div>
+                    <div class="faq-item"><button class="faq-q" aria-expanded="false">What counts as a watch?<i data-lucide="plus"></i></button></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">Is the public preview really free?<i data-lucide="plus"></i></button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="m-footer">
+    <div class="m-wrap">
+      <div class="m-footer-grid">
+        <div class="m-footer-brand"><a class="m-logo"><span data-brand></span>SourceRipple</a><p>Change intelligence for the web dependencies of software teams.</p></div>
+        <div><h2>PRODUCT</h2><ul><li>How it works</li><li>Pricing</li><li>Live demo</li></ul></div>
+        <div><h2>DEVELOPERS</h2><ul><li>Docs</li><li>REST API</li><li>Webhooks</li><li>MCP</li></ul></div>
+        <div><h2>COMPANY</h2><ul><li>GitHub</li><li>Contributing</li><li>Security</li></ul></div>
+        <div><h2>LEGAL</h2><ul><li>Privacy</li><li>Terms</li></ul></div>
+      </div>
+      <div class="m-footer-base"><span>© 2026 SourceRipple · Open source, Apache-2.0</span><span>Public preview</span></div>
+    </div>
+  </footer>
+  <script src="../../assets/shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SourceRipple · Know which projects a web change touches</title>
+  <link rel="stylesheet" href="../../assets/tokens.css">
+  <link rel="stylesheet" href="../../assets/components.css">
+  <link rel="stylesheet" href="../../assets/shell.css">
+  <link rel="stylesheet" href="../../assets/marketing.css">
+  <script src="../../assets/lucide.min.js"></script>
+  <style>
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 112px 0 128px;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 48px 48px,
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0 0 / 48px 48px;
+      -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, #000, transparent 75%);
+      mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, #000, transparent 75%);
+    }
+
+    .hero .m-wrap {
+      position: relative;
+    }
+
+    .ripple {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 2200px;
+      height: 2200px;
+      transform: translate(-50%, -50%);
+      -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 48%);
+      mask-image: radial-gradient(circle, #000 18%, transparent 48%);
+      pointer-events: none;
+    }
+
+    .shot,
+    .phone {
+      position: relative;
+    }
+
+    .hero-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      text-align: center;
+    }
+
+    .hero .m-h1 {
+      max-width: 900px;
+      font-size: 72px;
+      line-height: 1;
+      letter-spacing: -0.045em;
+    }
+
+    .hero .m-lead {
+      max-width: 760px;
+    }
+
+    .stage {
+      position: relative;
+      margin-top: 80px;
+    }
+
+    .origin {
+      position: absolute;
+      left: 520px;
+      top: 50%;
+      width: 640px;
+      height: 640px;
+      transform: translate(-50%, -50%);
+      -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 50%);
+      mask-image: radial-gradient(circle, #000 20%, transparent 50%);
+      pointer-events: none;
+    }
+
+
+    .shot {
+      border-radius: var(--radius-lg);
+      box-shadow: var(--highlight), 0 40px 120px rgba(0, 0, 0, 0.55);
+      -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent);
+      mask-image: linear-gradient(to bottom, #000 84%, transparent);
+    }
+
+    .shot-view {
+      width: 1200px;
+      height: 750px;
+      overflow: hidden;
+    }
+
+    .shot-view iframe,
+    .phone iframe {
+      display: block;
+      border: 0;
+      pointer-events: none;
+      transform-origin: top left;
+    }
+
+    .shot-view iframe {
+      width: 1440px;
+      height: 900px;
+      transform: scale(0.8333);
+    }
+
+    .phone {
+      display: none;
+      width: 300px;
+      height: 649px;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 36px;
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--highlight), 0 32px 80px rgba(0, 0, 0, 0.55);
+    }
+
+    .phone iframe {
+      width: 390px;
+      height: 844px;
+      transform: scale(0.7692);
+    }
+
+    .t {
+      font: 400 12px var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: 520px 128px 1fr;
+      align-items: center;
+    }
+
+    .flow-diff {
+      overflow: hidden;
+    }
+
+    .flow-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      padding: 0 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .flow-diff .diff {
+      padding: 12px 0;
+    }
+
+    .flow-diff .diff-line {
+      padding: 0 20px;
+    }
+
+    .flow-diff .note {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--fg-subtle);
+    }
+
+    .flow svg {
+      width: 100%;
+      height: 260px;
+    }
+
+    .targets {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid var(--border);
+    }
+
+    .target {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 4px 16px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .target .name {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .target .dep {
+      font: 400 13px var(--font-mono);
+      color: var(--fg-muted);
+    }
+
+    .target.is-dim .name,
+    .target.is-dim .dep {
+      color: var(--fg-subtle);
+    }
+
+    .target-state {
+      grid-row: span 2;
+      font: 500 12px/1 var(--font-mono);
+      color: var(--amber);
+    }
+
+    .target.is-dim .target-state {
+      color: var(--fg-subtle);
+    }
+
+    .code-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 44px;
+      padding: 0 12px 0 18px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .pane-head .m-fact {
+      font-size: 12px;
+    }
+
+    .code-pair .code {
+      padding: 18px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      font-size: 12.5px;
+    }
+
+    .duo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 96px;
+    }
+
+    .oss-line {
+      display: flex;
+      gap: 16px;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font: 400 13px/1.5 var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .price-rows {
+      border-top: 1px solid var(--border);
+    }
+
+    .price-row {
+      display: grid;
+      grid-template-columns: 1fr auto 132px;
+      align-items: center;
+      gap: 24px;
+      min-height: 72px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .price-row .plan-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .price-row .amount {
+      font: 500 18px/1 var(--font-sans);
+      letter-spacing: -0.02em;
+      text-align: right;
+    }
+
+    .price-row .amount small {
+      display: block;
+      margin-top: 6px;
+      font: 400 12px/1 var(--font-mono);
+      letter-spacing: 0;
+      color: var(--fg-subtle);
+    }
+
+    .more {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 20px;
+      font-size: 15px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .hero {
+        padding: 56px 0 72px;
+      }
+
+      .hero .m-h1 {
+        font-size: 42px;
+      }
+
+      .hero .m-ctas {
+        width: 100%;
+      }
+
+      .stage {
+        margin-top: 48px;
+      }
+
+      .ripple {
+        width: 1200px;
+        height: 1200px;
+      }
+
+      .origin {
+        display: none;
+      }
+
+      .shot {
+        display: none;
+      }
+
+      .phone {
+        display: block;
+      }
+
+      .flow {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .flow svg,
+      .flow-diff .ln {
+        display: none;
+      }
+
+      .code-pair {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .duo {
+        grid-template-columns: 1fr;
+        gap: 48px;
+      }
+
+      .code-pair .code {
+        font-size: 12px;
+        padding: 16px;
+      }
+
+      .price-row {
+        grid-template-columns: 1fr auto;
+        padding: 16px 0;
+      }
+
+      .price-row .btn {
+        grid-column: 1 / -1;
+        height: 44px;
+      }
+    }
+  </style>
+</head>
+<body class="m-body">
+  <header class="m-nav">
+    <div class="m-wrap">
+      <a class="m-logo"><span data-brand></span>SourceRipple</a>
+      <nav class="m-links" aria-label="Main"><a>Product</a><a>How it works</a><a>Pricing</a><a>Docs</a></nav>
+      <div class="m-actions">
+        <a class="gh-pill" aria-label="SourceRipple on GitHub, 54 stars"><i data-lucide="github"></i>GitHub<span class="stars"><i data-lucide="star"></i>54</span></a>
+        <a class="btn btn-ghost">Log in</a>
+        <a class="btn btn-primary btn-pill">Start free</a>
+        <a class="btn btn-secondary m-menu" aria-label="Open menu"><i data-lucide="menu"></i></a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="m-wrap">
+        <div class="hero-copy">
+          <h1 class="m-h1">Know which projects a web change touches.</h1>
+          <p class="m-lead">Watch the pages your product depends on. See which projects each change touches.</p>
+          <div class="m-ctas"><a class="btn btn-primary btn-lg btn-pill">Start free</a><a class="btn btn-secondary btn-lg btn-pill">Try the live demo</a></div>
+        </div>
+
+        <div class="stage">
+          <svg class="ripple" viewBox="0 0 2200 2200" fill="none" aria-hidden="true">
+            <circle cx="1100" cy="1100" r="60" stroke="#2dcbe3" stroke-opacity="0.06" />
+            <circle cx="1100" cy="1100" r="132" stroke="#2dcbe3" stroke-opacity="0.06" />
+            <circle cx="1100" cy="1100" r="212" stroke="#2dcbe3" stroke-opacity="0.06" />
+            <circle cx="1100" cy="1100" r="300" stroke="#2dcbe3" stroke-opacity="0.06" />
+            <circle cx="1100" cy="1100" r="396" stroke="#2dcbe3" stroke-opacity="0.06" />
+            <circle cx="1100" cy="1100" r="500" stroke="#2dcbe3" stroke-opacity="0.06" />
+            <circle cx="1100" cy="1100" r="612" stroke="#2dcbe3" stroke-opacity="0.06" />
+            <circle cx="1100" cy="1100" r="732" stroke="#2dcbe3" stroke-opacity="0.06" />
+            <circle cx="1100" cy="1100" r="860" stroke="#2dcbe3" stroke-opacity="0.06" />
+            <circle cx="1100" cy="1100" r="996" stroke="#2dcbe3" stroke-opacity="0.06" />
+            <circle cx="1100" cy="1100" r="300" stroke="#2dcbe3" stroke-opacity="0.16" stroke-dasharray="110 9999" transform="rotate(-168 1100 1100)" />
+            <circle cx="1100" cy="1100" r="500" stroke="#2dcbe3" stroke-opacity="0.16" stroke-dasharray="150 9999" transform="rotate(-34 1100 1100)" />
+            <circle cx="1100" cy="1100" r="732" stroke="#2dcbe3" stroke-opacity="0.16" stroke-dasharray="170 9999" transform="rotate(-162 1100 1100)" />
+          </svg>
+          <div class="m-frame shot">
+            <div class="m-frame-bar"><i></i><i></i><i></i><span class="m-frame-url">app.sourceripple.dev/inbox</span></div>
+            <div class="shot-view"><iframe src="../impacts/inbox.html" title="SourceRipple Impact Inbox" tabindex="-1" loading="eager"></iframe></div>
+          </div>
+          <div class="phone"><iframe src="../impacts/inbox.html?phone=1" title="SourceRipple Impact Inbox on a phone" tabindex="-1" loading="eager"></iframe></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="m-section" id="how">
+      <div class="m-wrap">
+        <div class="m-head">
+          <h2 class="m-h2">How it works</h2>
+          <p class="m-text">One diff. Only the projects that depend on that section.</p>
+        </div>
+        <div class="flow" style="position:relative">
+          <svg class="origin" viewBox="0 0 640 640" fill="none" aria-hidden="true">
+            <circle cx="320" cy="320" r="60" stroke="#2dcbe3" stroke-opacity="0.06" />
+            <circle cx="320" cy="320" r="132" stroke="#2dcbe3" stroke-opacity="0.06" />
+            <circle cx="320" cy="320" r="212" stroke="#2dcbe3" stroke-opacity="0.06" />
+            <circle cx="320" cy="320" r="300" stroke="#2dcbe3" stroke-opacity="0.06" />
+            <circle cx="320" cy="320" r="396" stroke="#2dcbe3" stroke-opacity="0.06" />
+            <circle cx="320" cy="320" r="212" stroke="#2dcbe3" stroke-opacity="0.16" stroke-dasharray="80 9999" transform="rotate(-40 320 320)" />
+          </svg>
+          <div class="m-panel flow-diff">
+            <div class="flow-head">Payments API docs<span class="t">payments/parameters</span></div>
+            <div class="diff">
+              <div class="diff-line del"><span class="ln">3</span><span><del>customer_id</del> · string · required</span></div>
+              <div class="diff-line add"><span class="ln">3</span><span><ins>customer_reference</ins> · string · required</span></div>
+            </div>
+            <div class="note">Footer change ignored by extraction</div>
+          </div>
+          <svg viewBox="0 0 128 260" fill="none" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 130 C 64 130, 64 44, 128 44" stroke="#2dcbe3" stroke-width="1.25" />
+            <path d="M0 130 L 128 130" stroke="#2dcbe3" stroke-width="1.25" />
+            <path d="M0 130 C 64 130, 64 216, 128 216" stroke="#5b6376" stroke-dasharray="3 4" />
+          </svg>
+          <div class="targets">
+            <div class="target"><span class="name">E-commerce</span><span class="target-state">NEW</span><span class="dep">payment-service</span></div>
+            <div class="target"><span class="name">Mobile Checkout</span><span class="target-state">NEW</span><span class="dep">checkout-module</span></div>
+            <div class="target is-dim"><span class="name">Fitness App</span><span class="target-state">NO IMPACT</span><span class="dep">no dependency on this section</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="m-section">
+      <div class="m-wrap">
+        <div class="m-head">
+          <h2 class="m-h2">Webhooks and MCP</h2>
+          <p class="m-text">Verify every event. Let agents read impacts.</p>
+        </div>
+        <div class="code-pair">
+          <div class="m-panel" style="overflow:hidden">
+            <div class="pane-head">Webhook<span class="m-fact">impact.detected</span></div>
+<pre class="code"><span class="c">X-SR-Signature:</span> v1=5f2c…a91e
+
+{
+  <span class="k">"eventId"</span>: <span class="s">"evt_01JF8Q2K9X"</span>,
+  <span class="k">"changeId"</span>: <span class="s">"chg_7Hk2pQ"</span>,
+  <span class="k">"impacts"</span>: [{
+    <span class="k">"externalId"</span>: <span class="s">"payment-service"</span>,
+    <span class="k">"sectionKey"</span>: <span class="s">"payments/parameters"</span>,
+    <span class="k">"reviewStatus"</span>: <span class="s">"NEW"</span>
+  }]
+}</pre>
+          </div>
+          <div class="m-panel" style="overflow:hidden">
+            <div class="pane-head">MCP<span class="m-fact">sourceripple_list_impacts</span></div>
+<pre class="code">{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"sourceripple"</span>: {
+      <span class="k">"url"</span>: <span class="s">"https://app.sourceripple.dev/mcp"</span>,
+      <span class="k">"headers"</span>: {
+        <span class="k">"Authorization"</span>: <span class="s">"Bearer sr_k3x9_…"</span>
+      }
+    }
+  }
+}</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="m-section">
+      <div class="m-wrap duo">
+        <div>
+          <h2 class="m-h2">Pricing</h2>
+          <p class="m-text" style="margin-top:16px">Hobby is free in the public preview. Paid prices are illustrative.</p>
+          <p class="oss-line"><span>Open source · Apache-2.0</span><a class="link">View on GitHub</a></p>
+        </div>
+        <div>
+          <div class="price-rows">
+            <div class="price-row"><span class="plan-name">Hobby</span><span class="amount">$0<small>10 watches</small></span><a class="btn btn-primary">Start free</a></div>
+            <div class="price-row"><span class="plan-name">Pro<span class="plan-flag">RECOMMENDED</span></span><span class="amount">$19 / mo<small>100 watches</small></span><a class="btn btn-secondary">Join waitlist</a></div>
+            <div class="price-row"><span class="plan-name">Business</span><span class="amount">$99 / mo<small>1,000 watches</small></span><a class="btn btn-secondary">Join waitlist</a></div>
+            <div class="price-row"><span class="plan-name">Enterprise</span><span class="amount">Custom<small>custom limits</small></span><a class="btn btn-secondary">Contact us</a></div>
+          </div>
+          <a class="link more">Compare all plans<i data-lucide="arrow-right"></i></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="m-section">
+      <div class="m-wrap duo">
+        <h2 class="m-h2">Questions</h2>
+        <div class="faq">
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">What counts as a watch?<i data-lucide="plus"></i></button></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">How often are pages checked?<i data-lucide="plus"></i></button></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">Does it work on JavaScript-heavy pages?<i data-lucide="plus"></i></button></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">What data do you store?<i data-lucide="plus"></i></button></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">When does Cloud launch?<i data-lucide="plus"></i></button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="m-footer">
+    <div class="m-wrap">
+      <div class="m-footer-grid">
+        <div class="m-footer-brand"><a class="m-logo"><span data-brand></span>SourceRipple</a><p>Change intelligence for the web dependencies of software teams.</p></div>
+        <div><h2>PRODUCT</h2><ul><li>How it works</li><li>Pricing</li><li>Live demo</li></ul></div>
+        <div><h2>DEVELOPERS</h2><ul><li>Docs</li><li>REST API</li><li>Webhooks</li><li>MCP</li></ul></div>
+        <div><h2>COMPANY</h2><ul><li>GitHub</li><li>Contributing</li><li>Security</li></ul></div>
+        <div><h2>LEGAL</h2><ul><li>Privacy</li><li>Terms</li></ul></div>
+      </div>
+      <div class="m-footer-base"><span>© 2026 SourceRipple · Apache-2.0</span><span>Public preview</span></div>
+    </div>
+  </footer>
+  <script src="../../assets/shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy · SourceRipple</title>
+  <link rel="stylesheet" href="../../assets/tokens.css">
+  <link rel="stylesheet" href="../../assets/components.css">
+  <link rel="stylesheet" href="../../assets/shell.css">
+  <link rel="stylesheet" href="../../assets/marketing.css">
+  <script src="../../assets/lucide.min.js"></script>
+  <style>
+    .legal {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 680px);
+      gap: 96px;
+      padding-top: 72px;
+      padding-bottom: 96px;
+    }
+
+    .toc {
+      position: sticky;
+      top: 112px;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toc-label {
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--fg-subtle);
+    }
+
+    .toc a {
+      padding: 6px 0 6px 14px;
+      border-left: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--fg-muted);
+    }
+
+    .toc a.is-active {
+      border-left-color: var(--primary);
+      color: var(--fg);
+    }
+
+    .toc-switch {
+      display: flex;
+      gap: 16px;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--fg-muted);
+    }
+
+    .toc-switch a {
+      padding: 0;
+      border: 0;
+    }
+
+    .toc-switch .is-on {
+      color: var(--fg);
+      font-weight: 500;
+    }
+
+    .doc h1 {
+      font-size: 44px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .draft {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+      font: 400 13px/1.5 var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .draft .badge {
+      font-size: 11px;
+    }
+
+    .doc h2 {
+      margin-top: 40px;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .doc p,
+    .doc li {
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--fg-muted);
+    }
+
+    .doc p {
+      margin-top: 12px;
+    }
+
+    .doc ul {
+      margin-top: 12px;
+      padding-left: 20px;
+    }
+
+    .doc li + li {
+      margin-top: 6px;
+    }
+
+    .doc strong {
+      color: var(--fg);
+      font-weight: 500;
+    }
+
+    @media (max-width: 720px) {
+      .legal {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        padding-top: 40px;
+        padding-bottom: 64px;
+      }
+
+      .toc {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body class="m-body">
+  <header class="m-nav">
+    <div class="m-wrap">
+      <a class="m-logo"><span data-brand></span>SourceRipple</a>
+      <nav class="m-links" aria-label="Main"><a>Product</a><a>How it works</a><a>Pricing</a><a>Docs</a></nav>
+      <div class="m-actions">
+        <a class="gh-pill" aria-label="SourceRipple on GitHub, 54 stars"><i data-lucide="github"></i>GitHub<span class="stars"><i data-lucide="star"></i>54</span></a>
+        <a class="btn btn-ghost">Log in</a>
+        <a class="btn btn-primary btn-pill">Start free</a>
+        <a class="btn btn-secondary m-menu" aria-label="Open menu"><i data-lucide="menu"></i></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="m-wrap legal">
+    <nav class="toc" aria-label="On this page">
+      <span class="toc-label">On this page</span>
+      <a class="is-active" aria-current="true">What we store</a>
+      <a>What we don't do</a>
+      <a>Page content we fetch</a>
+      <a>The waitlist</a>
+      <a>Retention and deletion</a>
+      <a>Contact</a>
+      <div class="toc-switch"><a class="is-on" aria-current="page">Privacy</a><a>Terms</a></div>
+    </nav>
+
+    <article class="doc">
+      <h1>Privacy</h1>
+      <div class="draft"><span class="badge badge-amber no-dot">DRAFT</span>Last updated 29 Nov 2026</div>
+
+      <h2>What we store</h2>
+      <p>We keep only what the product needs to work:</p>
+      <ul>
+        <li><strong>Your account:</strong> email, display name and a BCrypt hash of your password. We never see or log the password itself.</li>
+        <li><strong>What you monitor:</strong> the URLs you watch and the text extracted from those pages.</li>
+        <li><strong>Your work in the app:</strong> projects, dependencies, impact reviews and notes.</li>
+      </ul>
+
+      <h2>What we don't do</h2>
+      <p>No ads, no tracking cookies and no analytics sent to third parties. The only cookie is your session, and it is HttpOnly. We don't store passwords for the sites you monitor.</p>
+
+      <h2>Page content we fetch</h2>
+      <p>SourceRipple fetches public pages as <span class="mono" style="font-size:14px">SourceRippleBot</span> and honors robots.txt. Page text is treated as data, never as instructions, and is shown to you as plain text.</p>
+
+      <h2>The waitlist</h2>
+      <p>If you join the waitlist we store your email, the plan you're interested in, an optional company and message, and when you gave consent. We use it only to tell you when paid plans open.</p>
+
+      <h2>Retention and deletion</h2>
+      <p>We keep the last 10 versions of each monitored page. Evidence for detected changes is kept with the change. Ask us to delete your account or waitlist entry and we will.</p>
+
+      <h2>Contact</h2>
+      <p>Open an issue on GitHub or use the security contact in SECURITY.md for anything sensitive.</p>
+    </article>
+  </main>
+  <script src="../../assets/shell.js"></script>
+</body>
+</html>
