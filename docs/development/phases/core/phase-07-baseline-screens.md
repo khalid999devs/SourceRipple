@@ -14,6 +14,8 @@ The whole core loop is usable in the browser on the Phase 3 shells: onboard, cre
 ## PRD references
 §8.4 app shell and interaction patterns (state coverage, role-aware UI, copy and IDs, time) · §8.5 S3, S4 (tiles), S5, S6, S7, S8 (basic diff), S9 (table), S10 (basic triage), S14 · §8.3 status colors · NFR-SEC-6 (text-only rendering) · PG1, PG2 · FR-WCH, FR-DEP, FR-IMP, FR-ORG-2.
 
+Mockups: the PNGs in [`docs/product/mockups/`](../../../product/mockups/) are the final UI; build each screen exactly as its mockup. That folder's [README](../../../product/mockups/README.md) holds the conventions and build notes, including the data each screen needs.
+
 ## Ordered task checklist
 Conventions: [frontend-conventions.md](../../guides/engineering/frontend-conventions.md). Regenerate `src/lib/api/schema.d.ts` first (`pnpm gen:api` against a running backend) and commit it.
 
@@ -29,7 +31,7 @@ Conventions: [frontend-conventions.md](../../guides/engineering/frontend-convent
 - [ ] Active organization and project held in `ui-store` (IDs only); the sidebar org switcher sets it.
 
 ### C. Overview and projects
-- [ ] S4 `src/features/overview/pages/OverviewPage.tsx`: stat tiles (active watches, changes in 7 days, open impacts, failing sources) from project summaries (FR-PRJ-2) and the recent changes list. Charts are Phase 10.
+- [ ] S4 `src/features/overview/pages/OverviewPage.tsx`: built as `workspace/10-overview.png` (phone: `10a`). A stats strip (active watches, changes in 7 days, open impacts, failing sources) from project summaries (FR-PRJ-2), a **Latest change** card showing the diff and the projects it affects, and Recent changes. The sparklines and Source health over 14 days are Phase 10.
 - [ ] S5 `src/features/projects/pages/ProjectsPage.tsx` (cards or table: watch count, open impacts, last check) and `ProjectDetailPage.tsx` with tabs Watches · Dependencies · Changes · Impacts · Webhooks · API Keys · Settings. The Webhooks and API Keys tabs are added in Phase 8; don't render them or stub fake data now.
 - [ ] Create/edit project dialog; archive with confirmation (FR-PRJ-1).
 

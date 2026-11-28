@@ -19,7 +19,7 @@ This is a single living set of documents. Git history is the change record, so t
 | [phases/phase-06-changes-impacts.md](phases/core/phase-06-changes-impacts.md) | Versioning, section diff, dependencies, impacts, golden flow (Ajoy, Lead pairs on I9) |
 | [phases/phase-07-baseline-screens.md](phases/core/phase-07-baseline-screens.md) | Functional core-loop screens (Ajoy) |
 | [phases/phase-08-integrations-admin.md](phases/additions/phase-08-integrations-admin.md) | Notifications, webhooks, API keys, MCP, admin (Imrul and Lead) |
-| [phases/phase-09-observability-marketing.md](phases/additions/phase-09-observability-marketing.md) | Actuator, Prometheus, Grafana, waitlist (Lead) and marketing site (Imrul) |
+| [phases/phase-09-observability-marketing.md](phases/additions/phase-09-observability-marketing.md) | Actuator, Prometheus, Grafana, demo login (Lead) and marketing site (Imrul) |
 | [phases/phase-10-polish-hardening.md](phases/additions/phase-10-polish-hardening.md) | UI polish, test audit, security review, README (Lead), diagrams (Ajoy) |
 | [phases/phase-11-deployments.md](phases/release/phase-11-deployments.md) | Render, Cloud Run, deploy jobs, runbook, release (Lead, smoke tests by Ajoy) |
 | [guides/architecture.md](guides/engineering/architecture.md) | Module map, internal layout, layering, execution model, pattern placement |
@@ -40,7 +40,7 @@ Every change must trace back to the PRD. Use these formats everywhere.
 | Branch | `feature/p<N>-<slug>`, also `fix/…`, `chore/…`, `docs/…`, `hotfix/…` | `feature/p4-safe-fetch-proxy` |
 | PR title (PRD §15.2 + §21.4) | `type(scope): subject` (Conventional Commits); the description's first line is `Phase N · <PRD IDs>` | Title `feat(source): block private targets in safe fetch proxy`; description `Phase 4 · NFR-SEC-1 · U12` |
 | Commit (PRD §15.2) | `type(scope): subject`, imperative, lowercase, ≤ 72 chars, no period; types `feat fix refactor test docs chore ci build perf style`; footer `Refs #<issue>` | `test(diff): cover renamed heading as uncertain` |
-| Commit scope | Backend module (`identity`, `workspace`, `source`, `content`, `diff`, `monitor`, `impact`, `notify`, `integration`, `admin`, `demo`, `marketing`, `shared`) or area `web`, `infra`, `ci`, `docs` | `feat(web): add impact inbox filters` |
+| Commit scope | Backend module (`identity`, `workspace`, `source`, `content`, `diff`, `monitor`, `impact`, `notify`, `integration`, `admin`, `demo`, `shared`) or area `web`, `infra`, `ci`, `docs` | `feat(web): add impact inbox filters` |
 | Issue | One per PR-sized slice, labeled `P0`/`P1`/`P2` plus `backend`/`frontend`/`devops`/`bonus` | "Phase 4 · U11 UrlCanonicalizer" |
 | Test names | Class names from the phase file; the ID → class mapping lives in [PHASE_PLAN.md](PHASE_PLAN.md#test-id-ownership-tracker-prd-14) and the PR description, never in source | `SafeFetchProxyTest.blocksMetadataAddressWithoutCallingDelegate` |
 
@@ -59,6 +59,7 @@ Feature PRs are squash-merged, so the PR title becomes the commit on `develop`. 
 ## Rules for every contributor
 
 - Read the phase file, the guides it links and the cited PRD sections before writing code.
+- Build every screen exactly as its mockup. The PNGs in [`docs/product/mockups/`](../product/mockups/) are the final UI, and that folder's [README](../product/mockups/README.md) holds the conventions and build notes.
 - Use the exact paths, class names and error codes given. Don't add endpoints, tables, settings or dependencies the PRD doesn't call for.
 - If something is missing or contradictory in the PRD, stop and raise it with the Lead. Don't guess, and don't edit `docs/product/` or `docs/idea/` outside a PRD change PR.
 - Never push to `main` or `develop`. Open a PR from a work branch.

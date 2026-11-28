@@ -22,9 +22,11 @@ Derived from PRD §21 (team, phases, calendar, collaboration, scope cuts) and §
 | 6 | [Change detection, dependencies, impacts](phases/core/phase-06-changes-impacts.md) | Ajoy | Lead pairs on I9 | 5 | FR-EXT-6..9, FR-DEP, FR-IMP | **Golden flow (Appendix A version, change and impact results) green in CI**; webhook and MCP results verified in Phase 8 |
 | 7 | [Baseline product screens](phases/core/phase-07-baseline-screens.md) | Ajoy | Imrul reviews UI conventions | 3 (shells), 6 | §8.5 S3–S8, S9 (table), S10, S14 | The whole core loop is usable in the browser end to end |
 | 8 | [Integrations and admin](phases/additions/phase-08-integrations-admin.md) | Imrul + Lead | Ajoy reviews | 6 | FR-NTF, FR-WHK (incl. extending the Phase 6 transaction), FR-KEY, FR-MCP, FR-ADM-2..4, S11–S13 | Signed webhook DELIVERED to the demo receiver; admin console works |
-| 9 | [Observability and marketing site](phases/additions/phase-09-observability-marketing.md) | Lead + Imrul | Ajoy reviews | 6 (start gate), 3 | §18, FR-WEB, §8.6 | Grafana dashboard live through Compose; landing and pricing reach Lighthouse ≥ 90 locally |
+| 9 | [Observability and marketing site](phases/additions/phase-09-observability-marketing.md) | Lead + Imrul | Ajoy reviews | 6 (start gate), 3 | §18, FR-WEB, §8.6 | Grafana dashboard live through Compose; landing and legal pages reach Lighthouse ≥ 90 locally |
 | 10 | [Polish and hardening](phases/additions/phase-10-polish-hardening.md) | Lead | **Ajoy:** core bug fixes, pattern diagrams | 8, 9 | §8.4–§8.5, §11.5, §14, §20 | All P0 and P1 items done except deployment; CI green |
 | 11 | [Deployments and release](phases/release/phase-11-deployments.md) | Lead | **Ajoy:** prod smoke tests; Imrul reviews | 10 | §15.3 deploy jobs, §17, §20.1 item 10, §20.2 | Both public URLs serve the release SHA; golden flow passes on Render; demo rehearsed |
+
+**Screens.** The PNGs in [`docs/product/mockups/`](../product/mockups/) are the final UI. Each screen is built exactly as its mockup, and that folder's [README](../product/mockups/README.md) holds the conventions and build notes.
 
 ## Dependency graph
 
@@ -95,7 +97,7 @@ Deploying in Phase 11 is a team choice. These keep the "App not deployed" automa
 If behind schedule, cut in this order and record each cut in the affected issue:
 
 1. MCP write tools (P2), then MCP read tools (keep API keys).
-2. Heavy marketing animations and in-app Magic UI accents (landing and pricing stay, static but polished).
+2. Heavy marketing animations and in-app Magic UI accents (the landing page stays, static but polished).
 3. Dependency Map graph (keep the table view).
 4. Overview charts (keep the stat tiles).
 5. Webhook test ping and redelivery.
@@ -130,7 +132,7 @@ If behind schedule, cut in this order and record each cut in the affected issue:
 | U28 | `ExtractionRuleSetPoolTest` | 4 | Ajoy | Flyweight |
 | U29 | `ApiKeyServiceTest` | 8 | Lead | |
 | U30 | `MonitorSchedulerTest` | 5 | Ajoy | |
-| U31 | `WaitlistServiceTest` | 9 | Lead | |
+| U31 | — | — | — | Removed for the lab version. |
 | I1 | `AuthFlowIT` | 2 | Ajoy | |
 | I2 | `AuthValidationIT` | 2 | Ajoy | |
 | I3 | `UnauthenticatedAccessIT` | 2 | Ajoy | |
@@ -147,6 +149,6 @@ If behind schedule, cut in this order and record each cut in the affected issue:
 | I14 | `ApiKeyAccessIT` | 8 | Lead | |
 | I15 | `ErrorEnvelopeIT` | 3 | Ajoy | |
 | I16 | `SchedulerTickIT` | 5 | Ajoy | |
-| I17 | `WaitlistIT` | 9 | Lead | |
+| I17 | — | — | — | Removed for the lab version. |
 
-Totals: 31 unit IDs, 17 integration IDs. The Lead audits counts in Phase 10 (targets 31 / 17, TST-R1/R2).
+Totals: 30 unit IDs, 16 integration IDs (U31 and I17 are removed). The Lead audits counts in Phase 10 (targets 30 / 16, TST-R1/R2).

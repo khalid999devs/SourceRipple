@@ -39,7 +39,7 @@ You are implementing Phases 2–7 of SourceRipple, an open-source Spring Boot + 
 ## Commit and PR rules
 - Commit format `type(scope): subject`: imperative, lowercase, first line ≤ 72 characters, no trailing period.
   - Types: `feat fix refactor test docs chore ci build perf style`.
-  - Scopes: `identity workspace source content diff monitor impact notify integration admin demo marketing shared web infra ci docs`.
+  - Scopes: `identity workspace source content diff monitor impact notify integration admin demo shared web infra ci docs`.
   - Optional body: why. Footer: `Refs #<issue>`.
   - No tool or assistant attribution and no `Co-Authored-By` trailers.
 - PR title: same format. PR description sections: **Summary**, **Phase · PRD IDs** (e.g. `Phase 4 · NFR-SEC-1 · U12`), **Changes**, **Tests** (IDs and classes), **Evidence** (CI link, screenshots for UI), **Checklist**.

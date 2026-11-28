@@ -5,8 +5,8 @@ Implements PRD §14 (TST-R1..R7). Test IDs and owners are tracked in [PHASE_PLAN
 ## Two suites
 | Suite | Name pattern | Runner | Context | Count (PRD) |
 |---|---|---|---|---|
-| Unit (service layer) | `*Test` | Surefire (`mvn test`) | **No Spring context.** JUnit 5 + Mockito + AssertJ | ≥ 20 required, 31 planned (U1–U31) |
-| Integration (controller layer) | `*IT` | Failsafe (`mvn verify`) | `@SpringBootTest` + `@AutoConfigureMockMvc` + MockMvc + Testcontainers PostgreSQL | ≥ 10 required, 17 planned (I1–I17) |
+| Unit (service layer) | `*Test` | Surefire (`mvn test`) | **No Spring context.** JUnit 5 + Mockito + AssertJ | ≥ 20 required, 30 planned (U1–U30; U31 removed) |
+| Integration (controller layer) | `*IT` | Failsafe (`mvn verify`) | `@SpringBootTest` + `@AutoConfigureMockMvc` + MockMvc + Testcontainers PostgreSQL | ≥ 10 required, 16 planned (I1–I16; I17 removed) |
 
 `./mvnw verify` runs both. It runs in CI on every PR and every push to `develop`/`main`; red blocks merge (TST-R3). Test IDs are **not** written in source: the ID → class mapping lives in the tracker and in PR descriptions. Name test methods after the behavior (`flagsOnlyDependenciesOnChangedSection`).
 

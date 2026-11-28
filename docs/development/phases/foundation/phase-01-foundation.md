@@ -70,7 +70,7 @@ A public, protected repository where an empty Spring Boot + React app builds, te
 | Repo hygiene fixes found during local verification | `docs/p1-repo-hygiene` | Lead | Imrul |
 
 ## Tests to write
-- `SourceRippleApplicationIT`: Spring context starts against Testcontainers PostgreSQL; `/actuator/health` returns UP. It is scaffolding, not one of I1–I17.
+- `SourceRippleApplicationIT`: Spring context starts against Testcontainers PostgreSQL; `/actuator/health` returns UP. It is scaffolding, not one of I1–I16.
 
 ## Exit criteria
 - [ ] `main` and `develop` protected with the exact settings; a direct `git push origin develop` is rejected.

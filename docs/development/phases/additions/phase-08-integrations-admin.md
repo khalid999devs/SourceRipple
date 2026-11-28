@@ -15,6 +15,8 @@ Changes reach people and systems: in-app notifications, signed webhooks through 
 ## PRD references
 FR-NTF-1..2 · FR-WHK-1..7 · FR-KEY-1..2 · FR-MCP-1..3 · FR-ADM-2..4 · R7 · §6.2 API-key column · §9.1 tables 15–18 · §9.3 webhook delivery · §10.3 Notification, Webhook, ApiKey, Admin controllers · §10.5 payload · §11.5 Bridge · NFR-SEC-1 (webhooks), NFR-SEC-4, NFR-SEC-5 · §8.5 S11–S13.
 
+Mockups: the PNGs in [`docs/product/mockups/`](../../../product/mockups/) are the final UI; build each screen exactly as its mockup. That folder's [README](../../../product/mockups/README.md) holds the conventions and build notes (`platform/40`–`45`).
+
 ## Ordered task checklist — notifications and webhooks (Imrul)
 - [ ] `integrations/V7__notifications_and_webhooks.sql`: `notifications`, `webhook_endpoints`, `webhook_deliveries` (unique `event_id`, unique `(endpoint_id, change_event_id, event_type)`); indexes `notifications(recipient_user_id, read_at)`, `webhook_deliveries(state, next_attempt_at)` (§9.1).
 - [ ] Bridge (§11.5): `notify/domain/ChangeNotification.java` (abstraction holding a `NotificationChannel`) with refined `ImpactNotification`, `SourceChangeNotification`; `notify/domain/NotificationChannel.java` (implementor) with `notify/application/InAppChannel.java` (inserts `notifications` rows, one per org member) and `notify/application/WebhookChannel.java` (inserts outbox rows for subscribed endpoints).
