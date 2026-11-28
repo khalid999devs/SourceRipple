@@ -265,7 +265,6 @@
       <a class="tab" data-tab="failing">Failing sources<span class="count">1</span></a>
       <a class="tab" data-tab="stats">Stats</a>
       <a class="tab" data-tab="demo">Demo</a>
-      <a class="tab" data-tab="waitlist">Waitlist</a>
     </nav>
 
     <div class="panel" data-panel="users">
@@ -459,7 +458,7 @@
   </div>
   <script>
     const tab = new URLSearchParams(location.search).get("tab") || "users";
-    const labels = { users: "Users", runs: "Monitor runs", failing: "Failing sources", stats: "Stats", demo: "Demo", waitlist: "Waitlist" };
+    const labels = { users: "Users", runs: "Monitor runs", failing: "Failing sources", stats: "Stats", demo: "Demo" };
     document.body.dataset.crumbs = `Admin|${labels[tab]}`;
     document.querySelectorAll("[data-tab]").forEach((el) => el.classList.toggle("is-active", el.dataset.tab === tab));
     document.querySelectorAll("[data-panel]").forEach((el) => el.classList.toggle("is-on", el.dataset.panel === tab));
