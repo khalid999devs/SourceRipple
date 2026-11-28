@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview · SourceRipple</title>
+  <link rel="stylesheet" href="../../assets/tokens.css">
+  <link rel="stylesheet" href="../../assets/components.css">
+  <link rel="stylesheet" href="../../assets/shell.css">
+  <script src="../../assets/lucide.min.js"></script>
+  <style>
+    .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .live::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(60, 207, 142, 0.15);
+    }
+
+    .strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .stat {
+      padding: 16px;
+      border-left: 1px solid var(--border);
+    }
+
+    .stat:first-child {
+      border-left: 0;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .stat-value {
+      margin-top: 8px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font: 500 28px/1 var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-value small {
+      font: 400 12px/1 var(--font-mono);
+      letter-spacing: 0;
+      color: var(--fg-muted);
+    }
+
+    .stat.is-attention .stat-value {
+      color: var(--amber);
+    }
+
+    .stat.is-danger .stat-value {
+      color: var(--rose);
+    }
+
+    .spark {
+      display: block;
+      width: 96px;
+      height: 16px;
+      margin-top: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .feed-item {
+      display: grid;
+      grid-template-columns: 104px 1fr auto;
+      gap: 16px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .feed-item:last-child {
+      border-bottom: 0;
+    }
+
+    .feed-source {
+      font-weight: 500;
+    }
+
+    .feed-source .mono {
+      font-size: 12.5px;
+      font-weight: 400;
+    }
+
+    .feed-diff {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .feed-meta {
+      margin-top: 6px;
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .feed-meta .mono {
+      color: var(--fg-subtle);
+    }
+
+    .feed-end {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .feed-time {
+      font: 400 12px/22px var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .feed-item.is-review {
+      align-items: center;
+    }
+
+    .feed-item.is-review .feed-end {
+      align-items: center;
+    }
+
+    .feed-item.is-review .feed-time {
+      line-height: 1;
+    }
+
+    .bars {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 24px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .bar-track {
+      height: 6px;
+      border-radius: 3px;
+      background: var(--surface-3);
+      overflow: hidden;
+    }
+
+    .bar-track > span {
+      display: block;
+      height: 100%;
+      border-radius: 3px;
+    }
+
+    .bar-num {
+      text-align: right;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--fg);
+    }
+
+    .activity {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 96px;
+    }
+
+    .activity > div {
+      flex: 1;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 2px;
+      height: 100%;
+    }
+
+    .activity .u {
+      background: var(--surface-3);
+      border-radius: 2px;
+    }
+
+    .activity .c {
+      background: var(--amber);
+      border-radius: 2px;
+    }
+
+    .activity .f {
+      background: var(--rose);
+      border-radius: 2px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      margin-top: 12px;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend i {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+    }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .page-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+
+      .strip {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .stat:nth-child(3) {
+        border-left: 0;
+      }
+
+      .stat:nth-child(n + 3) {
+        border-top: 1px solid var(--border);
+      }
+
+      .stat-value {
+        font-size: 24px;
+      }
+
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .feed-item {
+        grid-template-columns: 1fr auto;
+        gap: 8px 12px;
+      }
+
+      .feed-item > :first-child {
+        grid-column: 1;
+      }
+
+      .feed-item > .feed-end {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .feed-item > div:nth-child(2) {
+        grid-column: 1 / -1;
+      }
+
+      .feed-item.is-review .feed-end .btn {
+        height: 32px;
+      }
+    }
+  </style>
+</head>
+<body data-active="overview" data-role="MAINTAINER" data-project="All projects">
+  <div class="page" data-page>
+    <section class="page-head">
+      <div>
+        <h1 class="page-title">Overview</h1>
+        <p class="page-sub">3 open impacts · 2 new · 4 changes in 7 days</p>
+      </div>
+      <span class="live">Monitoring · last check 2m ago</span>
+    </section>
+
+    <section class="card strip">
+      <div class="stat">
+        <div class="stat-label">Active watches</div>
+        <div class="stat-value">12<small>/ 100</small></div>
+        <svg class="spark" viewBox="0 0 96 16" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#5b6376" stroke-width="1.5" points="0,13 14,13 28,11 42,11 56,8 70,6 84,6 96,5"/></svg>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Changes · 7 days</div>
+        <div class="stat-value">4</div>
+        <svg class="spark" viewBox="0 0 96 16" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#5b6376" stroke-width="1.5" points="0,14 14,14 28,9 42,12 56,6 70,11 84,5 96,7"/></svg>
+      </div>
+      <div class="stat is-attention">
+        <div class="stat-label">Open impacts</div>
+        <div class="stat-value">3<small>2 new</small></div>
+        <svg class="spark" viewBox="0 0 96 16" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#f2b54a" stroke-width="1.5" points="0,14 14,15 28,15 42,11 56,12 70,12 84,8 96,5"/></svg>
+      </div>
+      <div class="stat is-danger">
+        <div class="stat-label">Failing sources</div>
+        <div class="stat-value">1<small>retrying</small></div>
+        <svg class="spark" viewBox="0 0 96 16" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#f0667c" stroke-width="1.5" points="0,15 14,15 28,15 42,15 56,15 70,12 84,10 96,10"/></svg>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">Needs your review</span>
+        <a class="btn btn-ghost btn-sm">View all<i data-lucide="arrow-right"></i></a>
+      </div>
+      <div class="feed-item is-review">
+        <span class="badge badge-amber">NEW</span>
+        <div>
+          <div class="feed-source">E-commerce <span class="muted">· payment-service</span></div>
+          <div class="feed-meta"><span>Payments API docs › <span class="mono">payments/parameters</span> changed</span></div>
+        </div>
+        <div class="feed-end"><span class="feed-time">2h ago</span><a class="btn btn-secondary btn-sm">Review</a></div>
+      </div>
+      <div class="feed-item is-review">
+        <span class="badge badge-amber">NEW</span>
+        <div>
+          <div class="feed-source">Mobile Checkout <span class="muted">· checkout-module</span></div>
+          <div class="feed-meta"><span>Payments API docs › <span class="mono">payments/parameters</span> changed</span></div>
+        </div>
+        <div class="feed-end"><span class="feed-time">2h ago</span><a class="btn btn-secondary btn-sm">Review</a></div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Recent changes</span>
+          <a class="btn btn-ghost btn-sm">View all<i data-lucide="arrow-right"></i></a>
+        </div>
+        <div class="feed-item">
+          <span class="badge badge-amber">MODIFIED</span>
+          <div>
+            <div class="feed-source">Payments API docs <span class="muted">› <span class="mono">payments/parameters</span></span></div>
+            <div class="feed-diff diff"><del>customer_id</del> → <ins>customer_reference</ins></div>
+            <div class="feed-meta"><span>2 impacts</span><span class="mono">v11 → v12</span></div>
+          </div>
+          <div class="feed-end"><span class="feed-time">2h ago</span></div>
+        </div>
+        <div class="feed-item">
+          <span class="badge badge-emerald">ADDED</span>
+          <div>
+            <div class="feed-source">Vendor status feed <span class="muted">› new item</span></div>
+            <div class="feed-diff diff"><span class="subtle">+</span> <ins>Scheduled maintenance on 4 Dec, 02:00 UTC</ins></div>
+            <div class="feed-meta"><span>No dependencies</span><span class="mono">v7 → v8</span></div>
+          </div>
+          <div class="feed-end"><span class="feed-time">1d ago</span></div>
+        </div>
+        <div class="feed-item">
+          <span class="badge badge-amber">MODIFIED</span>
+          <div>
+            <div class="feed-source">Nutrition API docs <span class="muted">› <span class="mono">nutrition/rate-limits</span></span></div>
+            <div class="feed-diff diff">Free plan: <del>60</del> <ins>30</ins> requests per minute</div>
+            <div class="feed-meta"><span>1 impact</span><span class="mono">v4 → v5</span></div>
+          </div>
+          <div class="feed-end"><span class="feed-time">4d ago</span></div>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="card">
+          <div class="card-head"><span class="card-title">Impacts by status</span><span class="subtle mono" style="font-size:12px">11 total</span></div>
+          <div class="card-body bars">
+            <div class="bar-row"><span>New</span><div class="bar-track"><span style="width:33%;background:var(--amber)"></span></div><span class="bar-num">2</span></div>
+            <div class="bar-row"><span>Investigating</span><div class="bar-track"><span style="width:17%;background:var(--sky)"></span></div><span class="bar-num">1</span></div>
+            <div class="bar-row"><span>Resolved</span><div class="bar-track"><span style="width:100%;background:var(--emerald)"></span></div><span class="bar-num">6</span></div>
+            <div class="bar-row"><span>Dismissed</span><div class="bar-track"><span style="width:33%;background:var(--zinc)"></span></div><span class="bar-num">2</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><span class="card-title">Check activity</span><span class="subtle mono" style="font-size:12px">14 days</span></div>
+          <div class="card-body">
+            <div class="activity" role="img" aria-label="Checks per day for 14 days: mostly unchanged, 4 days with changes, 2 with failures">
+              <div><span class="u" style="height:40%"></span></div>
+              <div><span class="u" style="height:44%"></span></div>
+              <div><span class="u" style="height:38%"></span><span class="c" style="height:8%"></span></div>
+              <div><span class="u" style="height:46%"></span></div>
+              <div><span class="u" style="height:42%"></span></div>
+              <div><span class="u" style="height:48%"></span><span class="f" style="height:6%"></span></div>
+              <div><span class="u" style="height:44%"></span></div>
+              <div><span class="u" style="height:50%"></span><span class="c" style="height:8%"></span></div>
+              <div><span class="u" style="height:46%"></span></div>
+              <div><span class="u" style="height:52%"></span><span class="c" style="height:8%"></span></div>
+              <div><span class="u" style="height:48%"></span></div>
+              <div><span class="u" style="height:54%"></span></div>
+              <div><span class="u" style="height:50%"></span><span class="c" style="height:8%"></span></div>
+              <div><span class="u" style="height:56%"></span><span class="f" style="height:6%"></span></div>
+            </div>
+            <div class="legend"><span><i style="background:var(--surface-3)"></i>No change</span><span><i style="background:var(--amber)"></i>Changed</span><span><i style="background:var(--rose)"></i>Failed</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="../../assets/shell.js"></script>
+</body>
+</html>

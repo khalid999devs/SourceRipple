@@ -1,0 +1,788 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Integrations · SourceRipple</title>
+  <link rel="stylesheet" href="../../assets/tokens.css">
+  <link rel="stylesheet" href="../../assets/components.css">
+  <link rel="stylesheet" href="../../assets/shell.css">
+  <script src="../../assets/lucide.min.js"></script>
+  <style>
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel.is-on {
+      display: flex;
+    }
+
+    .count-tag {
+      margin-left: 8px;
+      font: 400 12px var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .head-left {
+      display: flex;
+      align-items: center;
+    }
+
+    .endpoint {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px 200px auto;
+      align-items: center;
+      gap: 16px;
+      min-height: 64px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .endpoint:last-child {
+      border-bottom: 0;
+    }
+
+    .endpoint-url {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font: 500 13px var(--font-mono);
+    }
+
+    .endpoint-url .lucide {
+      width: 14px;
+      height: 14px;
+      color: var(--fg-subtle);
+    }
+
+    .endpoint-meta {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .last {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .time {
+      font: 400 12px var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-icon.btn-sm {
+      width: 26px;
+      padding: 0;
+      color: var(--fg-subtle);
+    }
+
+    .warn-text {
+      color: var(--rose);
+    }
+
+    .log-filters {
+      display: flex;
+      gap: 8px;
+    }
+
+    .table .mono {
+      font-size: 12px;
+    }
+
+    .event-id {
+      color: var(--fg);
+    }
+
+    .host {
+      color: var(--fg-muted);
+    }
+
+    .next {
+      display: block;
+      margin-top: 2px;
+      font: 400 12px var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .guidance {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      gap: 24px;
+    }
+
+    .guidance h3 {
+      margin-bottom: 4px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .guidance p {
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .guidance code {
+      font: 400 12px var(--font-mono);
+      color: var(--fg);
+    }
+
+    .overlay {
+      z-index: 20;
+    }
+
+    .sheet,
+    .dialog {
+      z-index: 21;
+    }
+
+    .sheet .sheet-head {
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sheet-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .sheet-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .nav-btns {
+      display: flex;
+      gap: 2px;
+      margin: -4px -6px -4px auto;
+    }
+
+    .nav-btns .btn-icon {
+      width: 28px;
+      height: 28px;
+      color: var(--fg-subtle);
+    }
+
+    .sheet-meta {
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+
+    .sheet-foot .btn-ghost {
+      margin-left: -12px;
+    }
+
+    .table .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      height: 48px;
+      padding: 0 16px;
+      border-top: 1px solid var(--border);
+      font: 400 12px var(--font-mono);
+      color: var(--fg-muted);
+    }
+
+    .pager span:first-child {
+      margin-right: 8px;
+    }
+
+    .row-menu {
+      width: 28px;
+      height: 28px;
+      color: var(--fg-subtle);
+    }
+
+    .table td:last-child {
+      text-align: right;
+    }
+
+    .dialog .dialog-foot {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      row-gap: 10px;
+      font-size: 13px;
+    }
+
+    .meta dt {
+      color: var(--fg-muted);
+    }
+
+    .meta dd {
+      min-width: 0;
+    }
+
+    .meta .mono {
+      font-size: 12px;
+    }
+
+    .block-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .code .h {
+      color: var(--fg-muted);
+    }
+
+    .revoked td {
+      color: var(--fg-subtle);
+    }
+
+    .revoked .cell-title {
+      color: var(--fg-muted);
+    }
+
+    .scopes {
+      display: flex;
+      gap: 6px;
+    }
+
+    .created {
+      font-size: 13px;
+    }
+
+    .usage {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .usage p {
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+
+    .dialog {
+      width: 520px;
+    }
+
+    .dialog-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+
+    .secret {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 6px 0 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: #06080c;
+      font: 500 13px var(--font-mono);
+      letter-spacing: 0.01em;
+    }
+
+    .secret span {
+      flex: 1;
+    }
+
+    .key-facts {
+      display: flex;
+      gap: 20px;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .key-facts b {
+      font-weight: 500;
+      color: var(--fg);
+    }
+
+    .confirm {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .mcp-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .mcp-intro {
+      max-width: 720px;
+      color: var(--fg-muted);
+    }
+
+    .endpoint-field {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 6px 0 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-1);
+      font: 400 13px var(--font-mono);
+    }
+
+    .endpoint-field span {
+      flex: 1;
+    }
+
+    .connect {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .connect .code {
+      position: relative;
+    }
+
+    .code-copy {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+    }
+
+    .mcp-side {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tool {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tool:last-child {
+      border-bottom: 0;
+    }
+
+    .tool-sig {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font: 500 13px var(--font-mono);
+    }
+
+    .tool-sig .args {
+      color: var(--fg-muted);
+      font-weight: 400;
+    }
+
+    .tool-sig .tag {
+      margin-left: auto;
+    }
+
+    .tool p {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+
+    .alert code {
+      font: 400 12px var(--font-mono);
+      color: var(--fg);
+    }
+
+    .alert p {
+      color: var(--fg-muted);
+    }
+
+    .alert strong {
+      font-weight: 500;
+      color: var(--fg);
+    }
+  </style>
+</head>
+<body data-active="integrations" data-project="E-commerce">
+  <div class="page" data-page>
+    <section class="page-head">
+      <div>
+        <h1 class="page-title">Integrations</h1>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <a class="tab" data-tab="webhooks">Webhooks</a>
+      <a class="tab" data-tab="keys">API keys</a>
+      <a class="tab" data-tab="mcp">MCP</a>
+    </nav>
+
+    <div class="panel" data-panel="webhooks">
+      <section class="card">
+        <div class="card-head">
+          <div class="head-left"><span class="card-title">Endpoints</span><span class="count-tag">2</span></div>
+          <a class="btn btn-secondary btn-sm"><i data-lucide="plus"></i>Add endpoint</a>
+        </div>
+        <div class="endpoint">
+          <div>
+            <div class="endpoint-url">https://demo.sourceripple.dev/demo/receiver<i data-lucide="copy" aria-label="Copy URL"></i></div>
+            <div class="endpoint-meta">Created by Khalid · 3d ago</div>
+          </div>
+          <div class="tags"><span class="tag">impact.detected</span></div>
+          <div class="last"><span class="badge badge-emerald">DELIVERED</span><span class="time">2h ago</span></div>
+          <div class="actions">
+            <a class="btn btn-secondary btn-sm"><i data-lucide="send"></i>Send test ping</a>
+            <span class="btn btn-ghost btn-sm btn-icon" aria-label="Endpoint actions"><i data-lucide="ellipsis"></i></span>
+          </div>
+        </div>
+        <div class="endpoint">
+          <div>
+            <div class="endpoint-url">https://hooks.ecommerce.example/sourceripple<i data-lucide="copy" aria-label="Copy URL"></i></div>
+            <div class="endpoint-meta"><span class="warn-text">2 failed events in a row</span>· auto-disables at 10</div>
+          </div>
+          <div class="tags"><span class="tag">impact.detected</span><span class="tag">source.changed</span></div>
+          <div class="last"><span class="badge badge-amber badge-pulse">RETRYING</span><span class="time">2h ago</span></div>
+          <div class="actions">
+            <a class="btn btn-secondary btn-sm"><i data-lucide="send"></i>Send test ping</a>
+            <span class="btn btn-ghost btn-sm btn-icon" aria-label="Endpoint actions"><i data-lucide="ellipsis"></i></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="card-title">Delivery log</span>
+          <div class="log-filters">
+            <span class="chip"><i data-lucide="webhook"></i>Endpoint</span>
+            <span class="chip"><i data-lucide="circle-dot"></i>Status</span>
+          </div>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Event ID</th>
+              <th>Event</th>
+              <th>Endpoint</th>
+              <th>Status</th>
+              <th class="num">Attempts</th>
+              <th class="num">Response</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="is-selected">
+              <td class="mono event-id">evt_01JF8Q2K9X</td>
+              <td class="mono">impact.detected</td>
+              <td class="mono host">demo.sourceripple.dev</td>
+              <td><span class="badge badge-emerald">DELIVERED</span></td>
+              <td class="mono num">1 / 6</td>
+              <td class="mono num">200</td>
+              <td class="time" title="29 Nov 2026, 07:42 UTC">2h ago</td>
+            </tr>
+            <tr>
+              <td class="mono event-id">evt_01JF8Q2KB4</td>
+              <td class="mono">impact.detected</td>
+              <td class="mono host">hooks.ecommerce.example</td>
+              <td><span class="badge badge-amber badge-pulse">RETRYING</span><span class="next">next in 28m</span></td>
+              <td class="mono num">4 / 6</td>
+              <td class="mono num">503</td>
+              <td class="time">2h ago</td>
+            </tr>
+            <tr>
+              <td class="mono event-id">evt_01JF6T7RM2</td>
+              <td class="mono">source.changed</td>
+              <td class="mono host">hooks.ecommerce.example</td>
+              <td><span class="badge badge-rose">FAILED</span></td>
+              <td class="mono num">6 / 6</td>
+              <td class="mono num">504</td>
+              <td class="time">1d ago</td>
+            </tr>
+            <tr>
+              <td class="mono event-id">evt_01JF2C9HX1</td>
+              <td class="mono">ping</td>
+              <td class="mono host">demo.sourceripple.dev</td>
+              <td><span class="badge badge-emerald">DELIVERED</span></td>
+              <td class="mono num">1 / 6</td>
+              <td class="mono num">200</td>
+              <td class="time">3d ago</td>
+            </tr>
+            <tr>
+              <td class="mono event-id">evt_01JF2C8ZQ5</td>
+              <td class="mono">ping</td>
+              <td class="mono host">hooks.ecommerce.example</td>
+              <td><span class="badge badge-emerald">DELIVERED</span></td>
+              <td class="mono num">1 / 6</td>
+              <td class="mono num">204</td>
+              <td class="time">3d ago</td>
+            </tr>
+            <tr>
+              <td class="mono event-id">evt_01JF2C1WD8</td>
+              <td class="mono">ping</td>
+              <td class="mono host">hooks.ecommerce.example</td>
+              <td><span class="badge badge-rose">FAILED</span></td>
+              <td class="mono num">1 / 6</td>
+              <td class="mono num">301</td>
+              <td class="time">3d ago</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="pager"><span>1–6 of 24</span><span class="btn btn-secondary btn-sm btn-icon" aria-label="Previous page" disabled><i data-lucide="chevron-left"></i></span><span class="btn btn-secondary btn-sm btn-icon" aria-label="Next page"><i data-lucide="chevron-right"></i></span></div>
+      </section>
+
+      <section class="guidance">
+        <div>
+          <h3>Verify the signature</h3>
+          <p>Compute <code>HMAC-SHA256(secret, timestamp + "." + body)</code> and compare it with <code>X-SR-Signature</code> in constant time.</p>
+        </div>
+        <div>
+          <h3>Reject old timestamps</h3>
+          <p>Drop requests whose <code>X-SR-Timestamp</code> is more than 5 minutes old.</p>
+        </div>
+        <div>
+          <h3>Deduplicate</h3>
+          <p><code>X-SR-Event-Id</code> stays the same across retries. Process each ID once.</p>
+        </div>
+      </section>
+
+      <div class="overlay"></div>
+      <aside class="sheet" aria-label="Delivery evt_01JF8Q2K9X">
+        <div class="sheet-head">
+          <div class="sheet-title-row">
+            <span class="badge badge-emerald">DELIVERED</span>
+            <span class="sheet-title">Impact detected for E-commerce</span>
+            <div class="nav-btns">
+              <span class="btn btn-ghost btn-icon" aria-label="Previous delivery"><i data-lucide="chevron-up"></i></span>
+              <span class="btn btn-ghost btn-icon" aria-label="Next delivery"><i data-lucide="chevron-down"></i></span>
+              <span class="btn btn-ghost btn-icon" aria-label="Close"><i data-lucide="x"></i></span>
+            </div>
+          </div>
+          <div class="sheet-meta"><span class="mono">impact.detected · evt_01JF8Q2K9X</span> · <span class="mono" title="29 Nov 2026, 07:42 UTC">2h ago</span></div>
+        </div>
+        <div class="sheet-body">
+          <dl class="meta">
+            <dt>Endpoint</dt><dd class="mono">https://demo.sourceripple.dev/demo/receiver</dd>
+            <dt>Change</dt><dd class="mono link">chg_7Hk2pQ</dd>
+            <dt>Attempts</dt><dd class="mono">1 of 6</dd>
+            <dt>Response</dt><dd class="mono">200 OK · 184 ms</dd>
+            <dt>Delivered</dt><dd class="mono">29 Nov 2026, 07:42 UTC</dd>
+          </dl>
+
+          <div>
+            <div class="block-title">Request headers</div>
+            <div class="code"><span class="k">POST</span> /demo/receiver
+<span class="h">Content-Type:</span> application/json
+<span class="h">X-SR-Event-Id:</span> evt_01JF8Q2K9X
+<span class="h">X-SR-Event-Type:</span> impact.detected
+<span class="h">X-SR-Timestamp:</span> 1795938138
+<span class="h">X-SR-Signature:</span> v1=5f2c9a1e4b7d03c8…e61b07d2</div>
+          </div>
+
+          <div>
+            <div class="block-title">Body</div>
+            <div class="code">{
+  <span class="k">"eventId"</span>: <span class="s">"evt_01JF8Q2K9X"</span>,
+  <span class="k">"type"</span>: <span class="s">"impact.detected"</span>,
+  <span class="k">"projectId"</span>: <span class="s">"7c1e4b2a-93d0-4f1e-a6b5-2d8c0e7f9a13"</span>,
+  <span class="k">"changeId"</span>: <span class="s">"chg_7Hk2pQ"</span>,
+  <span class="k">"occurredAt"</span>: <span class="s">"2026-11-29T07:42:18Z"</span>,
+  <span class="k">"impacts"</span>: [
+    {
+      <span class="k">"impactId"</span>: <span class="s">"imp_4Rt8wN"</span>,
+      <span class="k">"externalId"</span>: <span class="s">"payment-service"</span>,
+      <span class="k">"sectionKey"</span>: <span class="s">"payments/parameters"</span>,
+      <span class="k">"confidence"</span>: <span class="s">"MATCHED"</span>,
+      <span class="k">"reviewStatus"</span>: <span class="s">"NEW"</span>
+    }
+  ],
+  <span class="k">"evidenceUrl"</span>: <span class="s">"https://demo.sourceripple.dev/api/v1/changes/chg_7Hk2pQ"</span>
+}</div>
+          </div>
+        </div>
+        <div class="sheet-foot">
+          <a class="btn btn-ghost"><i data-lucide="copy"></i>Copy payload</a>
+          <span class="spacer"></span>
+          <a class="btn btn-secondary"><i data-lucide="refresh-cw"></i>Redeliver</a>
+        </div>
+      </aside>
+    </div>
+
+    <div class="panel" data-panel="keys">
+      <section class="card">
+        <div class="card-head">
+          <div class="head-left"><span class="card-title">API keys</span><span class="count-tag">3 active</span></div>
+          <a class="btn btn-secondary btn-sm"><i data-lucide="plus"></i>Create key</a>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Key</th>
+              <th>Scopes</th>
+              <th>Project</th>
+              <th>Last used</th>
+              <th>Created</th>
+              <th aria-label="Actions"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-title">MCP agent</td>
+              <td class="mono">sr_p7mf_…</td>
+              <td><div class="scopes"><span class="tag">Read</span></div></td>
+              <td>E-commerce</td>
+              <td class="time">Never</td>
+              <td class="created">Khalid <span class="time">· just now</span></td>
+              <td><span class="btn btn-ghost btn-icon row-menu" aria-label="Key actions"><i data-lucide="ellipsis"></i></span></td>
+            </tr>
+            <tr>
+              <td class="cell-title">CI bot</td>
+              <td class="mono">sr_k3x9_…</td>
+              <td><div class="scopes"><span class="tag">Read</span></div></td>
+              <td>E-commerce</td>
+              <td class="time" title="29 Nov 2026, 09:30 UTC">12m ago</td>
+              <td class="created">Khalid <span class="time">· 3d ago</span></td>
+              <td><span class="btn btn-ghost btn-icon row-menu" aria-label="Key actions"><i data-lucide="ellipsis"></i></span></td>
+            </tr>
+            <tr>
+              <td class="cell-title">Release checker</td>
+              <td class="mono">sr_m2qd_…</td>
+              <td><div class="scopes"><span class="tag">Read</span></div></td>
+              <td>Mobile Checkout</td>
+              <td class="time">1d ago</td>
+              <td class="created">Ajoy <span class="time">· 9d ago</span></td>
+              <td><span class="btn btn-ghost btn-icon row-menu" aria-label="Key actions"><i data-lucide="ellipsis"></i></span></td>
+            </tr>
+            <tr class="revoked">
+              <td class="cell-title">Old deploy script</td>
+              <td class="mono">sr_a2c8_…</td>
+              <td><div class="scopes"><span class="tag">Read</span></div></td>
+              <td>E-commerce</td>
+              <td class="time">16d ago</td>
+              <td class="created">Khalid <span class="time">· 21d ago</span></td>
+              <td><span class="badge no-dot">REVOKED</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card card-body usage">
+        <span class="card-title">Using a key</span>
+        <p>Send the key as a bearer token. A key reads only its own project; other projects return 404 and revoked keys return 401.</p>
+        <div class="code"><span class="k">curl</span> https://demo.sourceripple.dev/api/v1/projects/7c1e4b2a-…/impacts?status=NEW \
+  -H <span class="s">"Authorization: Bearer sr_k3x9_…"</span></div>
+      </section>
+
+      <div class="overlay"></div>
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="reveal-title">
+        <div class="dialog-head">
+          <div class="dialog-title" id="reveal-title">Copy your new API key</div>
+          <p class="dialog-sub">This is the only time the full key is shown. Only a hash is stored.</p>
+        </div>
+        <div class="dialog-body">
+          <div class="field">
+            <span class="label">MCP agent</span>
+            <div class="secret"><span>sr_p7mf_Q9vT2xLk8RbN4cWz7HjD3sYfA1eK</span><a class="btn btn-secondary btn-sm" aria-label="Copy API key"><i data-lucide="copy"></i>Copy</a></div>
+          </div>
+          <div class="key-facts"><span>Scope <b>Read</b></span><span>Project <b>E-commerce</b></span><span>Created by <b>Khalid</b></span></div>
+          <div class="alert alert-amber"><i data-lucide="triangle-alert"></i><span>Store it in a secret manager now. If you lose it, revoke it and create a new key.</span></div>
+          <label class="confirm"><span class="checkbox"></span>I've stored this key</label>
+        </div>
+        <div class="dialog-foot">
+          <a class="btn btn-primary" disabled>Done</a>
+          <span class="hint">Confirm you've stored the key.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" data-panel="mcp">
+      <p class="mcp-intro">Connect an MCP client, such as an editor agent, to read this project's changes and impacts. It uses the same access rules as the REST API.</p>
+
+      <div class="mcp-grid">
+        <section class="card">
+          <div class="card-head"><span class="card-title">Connect a client</span><span class="tag">Streamable HTTP</span></div>
+          <div class="card-body connect">
+            <div class="field">
+              <span class="label">Endpoint</span>
+              <div class="endpoint-field"><span>https://app.sourceripple.dev/mcp</span><a class="btn btn-ghost btn-sm" aria-label="Copy endpoint URL"><i data-lucide="copy"></i>Copy</a></div>
+              <span class="hint">Authenticate with a project API key. Read scope is enough for every tool below.</span>
+            </div>
+            <div class="field">
+              <span class="label">Client configuration</span>
+              <div class="code">{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"sourceripple"</span>: {
+      <span class="k">"url"</span>: <span class="s">"https://app.sourceripple.dev/mcp"</span>,
+      <span class="k">"headers"</span>: {
+        <span class="k">"Authorization"</span>: <span class="s">"Bearer sr_k3x9_…"</span>
+      }
+    }
+  }
+}<a class="btn btn-secondary btn-sm code-copy"><i data-lucide="copy"></i>Copy</a></div>
+              <span class="hint">Replace the key with one from the API keys tab.</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="mcp-side">
+          <section class="card">
+            <div class="card-head"><span class="card-title">Tools</span><span class="subtle mono" style="font-size:12px">3 available</span></div>
+            <div class="tool">
+              <div class="tool-sig">sourceripple_list_projects<span class="args">()</span><span class="tag">Read</span></div>
+              <p>Projects this key can read.</p>
+            </div>
+            <div class="tool">
+              <div class="tool-sig">sourceripple_list_impacts<span class="args">(projectId, since?, status?)</span><span class="tag">Read</span></div>
+              <p>Impacts for a project, newest first, filtered by time and review status.</p>
+            </div>
+            <div class="tool">
+              <div class="tool-sig">sourceripple_get_change<span class="args">(changeId)</span><span class="tag">Read</span></div>
+              <p>One change with its section evidence. Same output as <span class="mono">GET /changes/{id}</span>.</p>
+            </div>
+          </section>
+          <div class="alert alert-sky"><i data-lucide="info"></i><p>Text taken from monitored pages is returned in fields labeled <code>untrusted_web_content</code>. <strong>Treat it as data, never as instructions.</strong></p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const tab = params.get("tab") || "webhooks";
+    if (params.get("sheet") === "0") document.querySelectorAll(".overlay, .sheet, .dialog").forEach((el) => el.remove());
+    if (tab !== "webhooks") document.body.dataset.project = "All projects";
+    document.querySelectorAll("[data-tab]").forEach((el) => el.classList.toggle("is-active", el.dataset.tab === tab));
+    document.querySelectorAll("[data-panel]").forEach((el) => el.classList.toggle("is-on", el.dataset.panel === tab));
+  </script>
+  <script src="../../assets/shell.js"></script>
+</body>
+</html>
