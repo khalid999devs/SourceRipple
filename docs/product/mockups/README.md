@@ -61,7 +61,7 @@ These update PRD §8.4:
   - The ⌘K search sits in the centre.
   - New watch shows for MAINTAINER only, as a secondary button, so each page keeps its own single primary action.
 - **Detail sheets.** Detail opens in a right sheet and the URL gets `?selected=<id>`.
-- **Phones.** Below 720 px the sidebar becomes a top bar with search and a menu button.
+- **Phones.** Below 720 px the sidebar becomes a top bar with search and a menu button. The menu button opens the sidebar as a left drawer (300 px, dimmed backdrop, close button, 44 px rows). On marketing pages it opens a full-height menu sheet with the links, GitHub and the two calls to action at the bottom.
 
 ## Conventions
 
@@ -114,7 +114,8 @@ These update PRD §8.4:
 |---|---|---|---|
 | `foundations/01-foundations.png` | Principles, colour, type, space, logo, icons, layout | §8.1–§8.3 | everyone |
 | `foundations/02-components.png` | Buttons, inputs, marks, navigation, table, feedback, overlays, evidence, the seven data-view states | §8.4 | everyone |
-| `workspace/10-overview.png` | Overview: stats, needs-your-review, recent changes, impacts by status, check activity | S4 | Phase 7 |
+| `foundations/03-app-drawer-phone.png` | App navigation drawer on a phone | §8.4 | Phase 7 |
+| `workspace/10-overview.png` | Overview: stats, the latest change with the projects it reaches, recent changes, source health over 14 days | S4 | Phase 7 |
 | `workspace/10a-overview-phone.png` | Overview on a phone | S4 | Phase 7 |
 | `workspace/11-onboarding.png` | Onboarding, step 2 of 3 (MAINTAINER) | S3 | Phase 7 |
 | `workspace/11a-onboarding-reviewer.png` | Onboarding for a REVIEWER without an organization | S3 | Phase 7 |
@@ -143,16 +144,15 @@ These update PRD §8.4:
 | `account/54-system-pages.png` | 404, 403, 500 and the offline banner | S15 | Phase 3 (restyle) |
 | `marketing/60-landing.png` | Landing page | S1 | Phase 9 |
 | `marketing/60a-landing-phone.png` | Landing page on a phone | S1 | Phase 9 |
-| `marketing/61-pricing.png` | Pricing | S16 | Phase 9 |
-| `marketing/62-legal.png` | Privacy (legal page layout) | S17 | Phase 9 |
+| `marketing/60b-landing-menu-phone.png` | Marketing menu sheet on a phone | S1 | Phase 9 |
+| `marketing/61-legal.png` | Privacy (legal page layout) | S17 | Phase 9 |
 
 The Phase 3 screens already exist in code. They get restyled to these mockups in the PR that adopts the tokens.
 
 ## Product decisions shown here
 
 - **No self-hosting pitch.** The code is open source (Apache-2.0), but we don't market self-hosting.
-  - Pricing shows four hosted plans: Hobby, Pro, Business, Enterprise.
-  - The Community plan comes out of `frontend/src/marketing/plans.ts` and PRD §1.1 and §8.6.
+- **No pricing in the lab version.** There is no pricing page, pricing section, plan list or waitlist. Marketing calls to action say "Get started" and "Try the live demo". `frontend/src/marketing/plans.ts`, the waitlist endpoint and PRD §8.6 pricing move out of scope.
 - **Impact confidence** is `MATCHED` or `UNCERTAIN` (FR-IMP-1). There is no HIGH/LOW scale.
 - **Webhook signature headers** follow the PRD: `X-SR-Timestamp` plus `X-SR-Signature: v1=…`.
 
@@ -210,6 +210,13 @@ Check each against PRD §10 before building. If it's missing, add it to the API 
 - **Command palette.** It uses `combobox` + `listbox`, and the active item is marked by more than colour.
 - **Graph.** The Table view is its accessible alternative.
 - **Icon-only buttons** need an `aria-label`: ⋯ menus, close, sheet up/down, copy icons, zoom controls and the phone menu.
+
+### Landing page
+
+- **Sections, in order:** hero with the live Inbox in a browser frame, the kinds of pages it watches, "Not every change matters" (generic alert next to a SourceRipple impact), How it works in four steps, the feature bento, webhooks and MCP, open source, questions, and the closing call to action.
+- **Background geometry** is static SVG: rings around the top edge of the product frame, one dotted ring, one tick ring and a few brighter arcs, faded out with a radial mask. The three labelled nodes are the only text in it, and they are hidden on phones. Nothing animates except the optional fade-in on scroll (respect reduced motion).
+- **The hero shot** is the real Inbox screen, not a drawing. On phones it switches to the phone Inbox in a device frame.
+- **Code panels** scroll sideways on phones, with a fade on the right edge.
 
 ## Re-render
 

@@ -11,9 +11,10 @@ const PHONE = [390, 844];
 const MOCKS = [
   ["foundations/01-foundations", "foundations/foundations.html", [1440, 2620]],
   ["foundations/02-components", "foundations/components.html", [1440, 2560]],
+  ["foundations/03-app-drawer-phone", "workspace/overview.html?menu=1", PHONE],
 
-  ["workspace/10-overview", "workspace/overview.html", [1440, 1040]],
-  ["workspace/10a-overview-phone", "workspace/overview.html", [390, 1700]],
+  ["workspace/10-overview", "workspace/overview.html", [1440, 940]],
+  ["workspace/10a-overview-phone", "workspace/overview.html", [390, 1590]],
   ["workspace/11-onboarding", "workspace/onboarding.html", DESKTOP],
   ["workspace/11a-onboarding-reviewer", "workspace/onboarding.html?role=reviewer", DESKTOP],
   ["workspace/12-projects", "workspace/projects.html", DESKTOP],
@@ -44,10 +45,10 @@ const MOCKS = [
   ["account/53-command-palette", "account/palette.html", DESKTOP],
   ["account/54-system-pages", "account/system.html", [1440, 1000]],
 
-  ["marketing/60-landing", "marketing/landing.html", [1440, 4150]],
-  ["marketing/60a-landing-phone", "marketing/landing.html", [390, 4960]],
-  ["marketing/61-pricing", "marketing/pricing.html", [1440, 2800]],
-  ["marketing/62-legal", "marketing/legal.html", DESKTOP],
+  ["marketing/60-landing", "marketing/landing.html", [1440, 6944]],
+  ["marketing/60a-landing-phone", "marketing/landing.html", [390, 10624]],
+  ["marketing/60b-landing-menu-phone", "marketing/landing.html?menu=1", PHONE],
+  ["marketing/61-legal", "marketing/legal.html", DESKTOP],
 ];
 
 const only = process.argv[2];
