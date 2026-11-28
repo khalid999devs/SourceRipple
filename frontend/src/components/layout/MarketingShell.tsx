@@ -1,8 +1,6 @@
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, Outlet } from 'react-router';
 
 import { Button } from '@/components/ui/form/button';
-
-const NAV_LINKS = [{ to: '/pricing', label: 'Pricing' }] as const;
 
 export function MarketingShell() {
   return (
@@ -16,16 +14,11 @@ export function MarketingShell() {
             SourceRipple
           </Link>
           <div className="flex items-center gap-2">
-            {NAV_LINKS.map((link) => (
-              <Button key={link.to} asChild variant="ghost" size="sm">
-                <NavLink to={link.to}>{link.label}</NavLink>
-              </Button>
-            ))}
             <Button asChild variant="ghost" size="sm">
               <Link to="/login">Log in</Link>
             </Button>
             <Button asChild size="sm">
-              <Link to="/register">Start free</Link>
+              <Link to="/register">Get started</Link>
             </Button>
           </div>
         </nav>

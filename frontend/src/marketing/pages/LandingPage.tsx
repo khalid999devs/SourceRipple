@@ -19,14 +19,9 @@ export function LandingPage() {
         changed, and flags the projects that depend on it: in your dashboard, by signed webhook or
         to your AI agents over MCP. No paid AI required.
       </p>
-      <div className="flex flex-wrap gap-3">
-        <Button asChild size="lg">
-          <Link to="/register">Start free</Link>
-        </Button>
-        <Button asChild size="lg" variant="secondary">
-          <Link to="/pricing">View pricing</Link>
-        </Button>
-      </div>
+      <Button asChild size="lg">
+        <Link to="/register">Get started</Link>
+      </Button>
     </section>
   );
 }
