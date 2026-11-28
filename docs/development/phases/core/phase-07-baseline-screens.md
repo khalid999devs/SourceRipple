@@ -5,7 +5,8 @@ The whole core loop is usable in the browser on the Phase 3 shells: onboard, cre
 
 ## People
 - **Owner:** Ajoy
-- **Reviewers:** Imrul on every PR (UI conventions), Lead alternating as the second reviewer when available
+- **Reviewers:** Imrul on every PR (UI conventions and a side-by-side check with the mockups). The Lead verifies all screens in Phase 10.
+- **Start gate:** the Lead's "adopt mockup tokens" PR (app shell and colours to the mockups) is merged into `develop`.
 
 ## Prerequisites
 - Phase 6 exit criteria met (golden flow green; change, dependency and impact APIs exist).
@@ -52,11 +53,11 @@ Conventions: [frontend-conventions.md](../../guides/engineering/frontend-convent
 ## Suggested PR breakdown
 | # | Branch | Scope | Reviewers |
 |---|---|---|---|
-| 1 | `feature/p7-shared-ui-blocks` | A | Imrul, Lead |
+| 1 | `feature/p7-shared-ui-blocks` | A | Imrul |
 | 2 | `feature/p7-onboarding-settings` | B | Imrul |
-| 3 | `feature/p7-overview-projects` | C | Imrul, Lead |
+| 3 | `feature/p7-overview-projects` | C | Imrul |
 | 4 | `feature/p7-watch-wizard-detail` | D | Imrul |
-| 5 | `feature/p7-changes-dependencies` | E | Imrul, Lead |
+| 5 | `feature/p7-changes-dependencies` | E | Imrul |
 | 6 | `feature/p7-impact-inbox` | F | Imrul |
 
 ## Tests to write

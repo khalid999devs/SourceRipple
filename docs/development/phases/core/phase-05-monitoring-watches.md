@@ -4,8 +4,8 @@
 A maintainer creates a watch and gets a synchronous baseline. Sources are then checked per source on schedule (internal loop and/or tick), manually, with leases, backoff and pacing, and every attempt is recorded. In parallel, the Lead ships the deterministic demo kit (fixture pages, receiver, seeder) that the golden flow runs on.
 
 ## People
-- **Owner (engine and watches):** Ajoy. Reviewers alternate Lead / Imrul.
-- **Parallel (demo kit):** Lead. Reviewer: Ajoy.
+- **Owner (engine and watches):** Ajoy. Reviewer: Imrul.
+- **Parallel (demo kit):** Imrul builds the fixtures (row 5) once row 1 is merged, so the V5 migration lands after V4. Ajoy builds the receiver and seeder (row 6) after the watch service. Reviewer: the other one.
 
 ## Prerequisites
 - Phase 4 exit criteria met (`SafeFetchProxy`, adapters, preview).
@@ -38,7 +38,7 @@ FR-WCH-2..7 · FR-MON-1..10 · FR-EXT-5 (versioning and hashing) · FR-EXT-9 · 
 - [ ] `monitor/api/SchedulerController.java` `POST /internal/scheduler/tick` and `monitor/infrastructure/TickSecurityConfig.java` (stateless chain, `@Order` before the session chain, `X-SR-Tick-Token` compared with `MessageDigest.isEqual`, 401 otherwise); one tick at a time → 409 `TICK_IN_PROGRESS`; 60 s budget; returns `{sourcesProcessed, deliveriesAttempted, remainingDue}` (`deliveriesAttempted` is 0 until Phase 8) (FR-MON-8b, FR-MON-9).
 - [ ] Manual check rate limit 1/min/source → 429 `CHECK_RATE_LIMITED` with `Retry-After` (FR-WCH-5).
 
-## Ordered task checklist — demo kit (Lead)
+## Ordered task checklist — demo kit (Imrul: fixtures; Ajoy: receiver and seeder)
 - [ ] `core/V5__app_settings.sql`: `app_settings(key, value jsonb)` (§9.1).
 - [ ] `demo/infrastructure/DemoConfig.java` with `@ConditionalOnProperty("sourceripple.demo.enabled")`; every `/demo/**` route 404 when off (FR-DEMO-1).
 - [ ] `demo/api/DemoController.java`: `GET /demo/vendor/payments|nutrition|feed.xml` from `src/main/resources/demo/{v1,v2}/` templates; v2 changes `customer_id` → `customer_reference` and the footer year; feed gains one item (FR-DEMO-2, Appendix A).
@@ -49,12 +49,12 @@ FR-WCH-2..7 · FR-MON-1..10 · FR-EXT-5 (versioning and hashing) · FR-EXT-9 · 
 ## Suggested PR breakdown
 | # | Branch | Author | Scope | Reviewer |
 |---|---|---|---|---|
-| 1 | `feature/p5-sources-watches-schema` | Ajoy | A | Lead |
+| 1 | `feature/p5-sources-watches-schema` | Ajoy | A | Imrul |
 | 2 | `feature/p5-watch-service` | Ajoy | B, U7, U9, U10, I4, I8, I13 | Imrul |
-| 3 | `feature/p5-monitor-engine` | Ajoy | C (claims, checks, backoff, pacing, loop), U17, U18, U30 | Lead |
+| 3 | `feature/p5-monitor-engine` | Ajoy | C (claims, checks, backoff, pacing, loop), U17, U18, U30 | Imrul |
 | 4 | `feature/p5-scheduler-tick` | Ajoy | tick endpoint and chain, I16 | Imrul |
-| 5 | `feature/p5-demo-fixtures` | Lead | app_settings, fixtures, fixture switch | Ajoy |
-| 6 | `feature/p5-demo-receiver-seeder` | Lead | receiver, seeder | Ajoy |
+| 5 | `feature/p5-demo-fixtures` | Imrul | app_settings, fixtures, fixture switch | Ajoy |
+| 6 | `feature/p5-demo-receiver-seeder` | Ajoy | receiver, seeder | Imrul |
 
 ## Tests to write
 | ID | Class | Intent |

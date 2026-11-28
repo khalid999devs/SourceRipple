@@ -4,12 +4,12 @@
 Operators see the system move in a provisioned Grafana dashboard fed by Prometheus and custom Micrometer metrics (bonus +10). Visitors get a fast, honest, public landing page, legal pages and a one-click live demo, built exactly as the mockups in `docs/product/mockups/`.
 
 ## People
-- **Lead:** §18 observability, FR-WEB-7 (demo login and reset). Reviewer: Imrul (Ajoy second).
-- **Imrul:** §8.6 landing, legal and SEO (FR-WEB-1..3, 8..11), built to the mockups. Reviewer: Lead (Ajoy for copy honesty).
+- **Imrul:** all of Phase 9: §18 observability, FR-WEB-7 (demo login and reset), §8.6 landing, legal and SEO (FR-WEB-1..3, 8..11), built to the mockups. Reviewer: Ajoy.
 - **Ajoy:** reviews; checks every marketing claim against the shipped product (FR-WEB-2).
 
 ## Prerequisites
-- **Start gate:** Phase 6 exit met (core loop protected, §21.3, §22).
+- Landing, legal and SEO (rows 4–5) and the Prometheus/Grafana configs (row 2) start right away; they don't depend on the core.
+- Metrics (row 1) and demo login (row 3) wait for Ajoy's Phase 6 and the demo seeder, because the meters and the demo users live there.
 - Phase 3 shells merged. Phase 8 webhook metrics need Phase 8 delivery code; add those meters when it lands.
 
 ## PRD references
@@ -17,7 +17,7 @@ Operators see the system move in a provisioned Grafana dashboard fed by Promethe
 
 Mockups (final UI; conventions and build notes in [mockups/README.md](../../../product/mockups/README.md)): `marketing/60-landing.png`, `60a-landing-phone.png`, `60b-landing-menu-phone.png` and `61-legal.png`.
 
-## Ordered task checklist — observability (Lead)
+## Ordered task checklist — observability (Imrul)
 - [ ] Actuator: expose `health` (liveness/readiness groups; details `when-authorized`), `info` (version, `git.commit`, build time) and `prometheus` only (OBS-1). Add `micrometer-registry-prometheus`.
 - [ ] `shared/infrastructure/MetricsSecurityConfig.java`: dedicated stateless chain for `/actuator/prometheus`, HTTP Basic with `SOURCERIPPLE_METRICS_USERNAME` / `SOURCERIPPLE_METRICS_PASSWORD`, `@Order` before the session chain (OBS-1, §6.3).
 - [ ] Custom meters (OBS-2) registered where the work happens: `sourceripple_monitor_checks_total{outcome,trigger}` and `sourceripple_fetch_duration_seconds` (monitor/source), `sourceripple_changes_detected_total` (diff), `sourceripple_impacts_created_total{confidence}` and `sourceripple_impact_reviews_total{status}` (impact), `sourceripple_webhook_deliveries_total{result}` and `sourceripple_webhook_delivery_duration_seconds` (notify), gauges `sourceripple_sources_due`, `sourceripple_sources_failing`, `sourceripple_watches_active`, timer `sourceripple_scheduler_tick_duration_seconds`.
@@ -25,7 +25,7 @@ Mockups (final UI; conventions and build notes in [mockups/README.md](../../../p
 - [ ] `infra/grafana/provisioning/datasources/` (Prometheus) and `provisioning/dashboards/` provider pointing at `infra/grafana/dashboards/sourceripple.json` "SourceRipple Overview" with the 10 panels of OBS-4. Anonymous access off; admin from `.env`.
 - [ ] Complete the `prometheus` and `grafana` services in `docker-compose.yml` (ports 9090 and 3000).
 
-## Ordered task checklist — demo access (Lead)
+## Ordered task checklist — demo access (Imrul)
 - [ ] `POST /api/v1/auth/demo-login` (demo only): session as `reviewer@demo.local` without a password, same context-saving path as login, 10/hour/IP (429 `RATE_LIMITED`) (FR-WEB-7).
 - [ ] P1 `POST /admin/demo/reset`: re-run `DemoSeeder` and set fixture to v1 (FR-WEB-7).
 - [ ] `server.forward-headers-strategy: native` so per-IP limits use the real client IP behind Render/Cloud Run proxies. Tomcat only trusts `X-Forwarded-For` from private and link-local peers; `framework` would trust any client.
@@ -42,11 +42,11 @@ Conventions: [frontend-conventions.md](../../guides/engineering/frontend-convent
 ## Suggested PR breakdown
 | # | Branch | Author | Scope | Reviewer |
 |---|---|---|---|---|
-| 1 | `feature/p9-actuator-metrics` | Lead | actuator, metrics chain, meters | Imrul |
-| 2 | `feature/p9-prometheus-grafana` | Lead | infra configs, dashboard JSON, Compose | Ajoy |
-| 3 | `feature/p9-demo-login-reset` | Lead | demo login, reset | Ajoy |
-| 4 | `feature/p9-landing` | Imrul | landing + shared marketing components | Lead, Ajoy (claims) |
-| 5 | `feature/p9-legal-seo` | Imrul | legal, SEO files | Lead |
+| 1 | `feature/p9-actuator-metrics` | Imrul | actuator, metrics chain, meters | Ajoy |
+| 2 | `feature/p9-prometheus-grafana` | Imrul | infra configs, dashboard JSON, Compose | Ajoy |
+| 3 | `feature/p9-demo-login-reset` | Imrul | demo login, reset | Ajoy |
+| 4 | `feature/p9-landing` | Imrul | landing + shared marketing components | Ajoy |
+| 5 | `feature/p9-legal-seo` | Imrul | legal, SEO files | Ajoy |
 
 ## Tests to write
 None. U31 and I17 (waitlist) are removed for the lab version.

@@ -19,8 +19,8 @@ You are implementing Phases 2–7 of SourceRipple, an open-source Spring Boot + 
 4. For the phase you start, create one GitHub issue per row of its "Suggested PR breakdown", labeled `P0` + `backend`/`frontend`, and put them on the Projects board.
 
 ## Scope boundaries
-- **In scope:** Phases 2, 3 (backend part), 4, 5 (engine and watches), 6 and 7 as written in the phase files.
-- **Not yours:** the Lead's Phase 3 frontend foundation and the Lead's Phase 5 demo kit (you review them; don't build them). Do not start Phases 8–11 (notifications, webhooks, API keys, MCP, admin features beyond FR-ADM-1 (users and roles API), observability, marketing site, deployments).
+- **In scope:** Phases 2, 3 (backend part), 4, 5 (engine, watches, demo receiver and seeder), 6 (including the golden flow) and 7 as written in the phase files.
+- **Not yours:** the Lead's Phase 3 frontend foundation and Imrul's Phase 5 demo fixtures (you review them; don't build them). Imrul builds Phases 8–9 in parallel with you; review his PRs. Do not start Phases 8–11 (notifications, webhooks, API keys, MCP, admin features beyond FR-ADM-1 (users and roles API), observability, marketing site, deployments).
 - Where your code must connect to later work, leave only the port or call site the phase file describes (for example `BaselineRunner`, `ProjectArchiveListener`). No stub implementations of later features, no fake data, no placeholder endpoints.
 
 ## Repository workflow (strict)
@@ -34,7 +34,7 @@ You are implementing Phases 2–7 of SourceRipple, an open-source Spring Boot + 
   5. `git push -u origin <branch>` (after a rebase: `--force-with-lease`, own branch only).
   6. Open the PR into `develop` using the template.
 - Merge only when CI (`backend`, `frontend`, `docker`) is green, one other member has approved, and all conversations are resolved. Squash-merge. Never approve or merge your own PR without that approval.
-- Reviewers alternate: odd-numbered PRs in a phase → Lead (`khalid999devs`), even-numbered → Imrul (`kayes2207054`). Every Phase 7 PR also requests Imrul. Follow any reviewer named in the phase file.
+- Reviewer: Imrul (`kayes2207054`) on every PR. You review and approve Imrul's PRs; each author merges their own PR after the other has approved and CI is green.
 
 ## Commit and PR rules
 - Commit format `type(scope): subject`: imperative, lowercase, first line ≤ 72 characters, no trailing period.
