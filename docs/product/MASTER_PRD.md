@@ -16,7 +16,7 @@
 
 ### How to use and change this document
 - **Keywords.** MUST means required for submission. SHOULD means expected unless there is a written reason not to. MAY means optional.
-- **Stable IDs.** Requirement IDs never change meaning. A removed requirement keeps its ID and is marked *Withdrawn*.
+- **Stable IDs.** Requirement IDs never change meaning. A removed requirement keeps its ID with a single line such as "Removed for the lab version."
 - **Changing it.** Changes go through a pull request to this file, reviewed like code. This is a single living document with no version numbers; the file's Git history is the change record.
 - **Verify before building.** Any figure marked **(verify)** was not confirmed at the time of writing. Check it before relying on it.
 
@@ -80,25 +80,15 @@ Monitor a URL ──► Version + section diff ──► Match registered depend
 9. SourceRipple never edits customer code, data or chatbots. It reports evidence; the receiving system decides what to do.
 
 ### 1.1 Long-term vision and business model (DEC-14)
-SourceRipple is built as an open-source product with a commercial path. It follows the **open-core + managed-cloud** model common to developer-infrastructure companies (Hatchet is one example).
+SourceRipple is an open-source product under Apache-2.0 (DEC-01), with the full core loop and no paid AI. Hosted paid plans could come after the course; they are out of scope for the lab version.
 
-- **Community edition (now).** This repository, under Apache-2.0. Self-hostable with one `docker compose up`, with the full core loop and no paid AI.
-- **SourceRipple Cloud (later).** A managed subscription service. We run the fetching infrastructure and offer longer history, more frequent checks, team features and premium capabilities: JS rendering, SSO, audit exports and priority support.
 - **Positioning.** *Agent-ready change intelligence for the web dependencies of software teams.*
   - "Agent-ready" means webhooks and MCP hand AI agents verified evidence.
   - SourceRipple itself runs no paid AI model, and marketing copy must never claim AI-powered analysis (FR-WEB-2).
 - **In the lab version:**
-  - The marketing site and pricing page are real and public.
-  - Cloud plans appear as *coming soon*, with a waitlist.
+  - The marketing site is real and public. It has no pricing page, plan list or waitlist.
   - There are **no payments, subscriptions or plan enforcement**.
   - The public deployment is labeled **Public preview**, with no uptime promise.
-- **Before charging money:**
-  1. Validate demand (blueprint §22: at least 3 committed pilot users).
-  2. Clear the name's trademark and domain.
-  3. Decide the licensing split.
-  4. Move off free hosting.
-
-  See §24, Q7–Q9.
 - **Course fit.** Marketing pages are extra frontend routes in the same SPA. They don't change the mandated stack or any graded requirement.
 
 ---
@@ -116,7 +106,7 @@ SourceRipple is built as an open-source product with a commercial path. It follo
 | Instance operator (self-hoster, or the course demo operator) | Manages users and roles, watches system health, stops abusive or failing watches | ADMIN |
 | Downstream system or AI agent (non-human) | Receives signed webhooks, or pulls evidence through REST/MCP with a project API key | API key principal |
 
-**Positioning (honest).** Strong competitors already exist: Firecrawl /monitor, changedetection.io, Fluxpect and Intello (blueprint §21). SourceRipple's niche is a **simple, self-hostable, platform-independent link from web changes to explicitly declared project dependencies**, with no paid AI and no lock-in to one workflow tool.
+**Positioning (honest).** Strong competitors already exist: Firecrawl /monitor, changedetection.io, Fluxpect and Intello (blueprint §21). SourceRipple's niche is a **simple, open-source, platform-independent link from web changes to explicitly declared project dependencies**, with no paid AI and no lock-in to one workflow tool.
 
 ---
 
@@ -149,7 +139,7 @@ No webhook, API key or MCP is needed.
 - G1. Meet every mandatory requirement of the CSE 3220 guideline and avoid every automatic-failure condition (§19).
 - G2. Score fully on the 100-mark rubric with evidence that can be shown live and in GitHub.
 - G3. Earn both bonuses (+20): Monitoring & Observability (Actuator, Prometheus, Grafana) and Additional Deployment (Google Cloud Run).
-- G4. Launch a public, production-quality marketing site (landing and pricing) that opens the demo and sets up the commercial path (§1.1).
+- G4. Launch a public, production-quality marketing site (landing and legal pages) that opens the live demo (§1.1, §8.6).
 
 ### 4.2 Product goals
 | ID | Metric | Target |
@@ -161,7 +151,7 @@ No webhook, API key or MCP is needed.
 | PG5 | Webhook reliability in the fixture (fail once, then succeed) | Same event ID, ends in DELIVERED |
 | PG6 | Running cost | $0 in subscriptions and paid APIs (free tiers only, §17) |
 | PG7 | Landing page quality | Lighthouse ≥ 90 for performance, accessibility, best practices and SEO; LCP < 2.5 s on a mid-range mobile connection |
-| PG8 | Commercial signal | Waitlist sign-ups and pilot conversations tracked from launch; no revenue target in the lab |
+| PG8 | Removed for the lab version. | — |
 
 ### 4.3 Non-goals (lab version)
 - AI, LLM or semantic change judging.
@@ -170,7 +160,7 @@ No webhook, API key or MCP is needed.
 - Automatic dependency discovery from code or manifests.
 - Visual or screenshot diffs.
 - SSO, per-project roles or enterprise audit exports.
-- Payments, subscriptions or plan enforcement. The pricing page shows planned plans with a waitlist, and no card data is ever collected (§1.1).
+- Payments, subscriptions, plan enforcement, a pricing page or a waitlist. No card data is ever collected (§1.1).
 - Editing customer systems.
 - Guaranteed 24/7 monitoring on free hosting.
 
@@ -192,12 +182,12 @@ No webhook, API key or MCP is needed.
 | P0 | Demo kit (fixture pages and a verifying webhook receiver) | FR-DEMO |
 | P0 | Global exception handling and OpenAPI docs | FR-API |
 | P0 | ≥20 unit and ≥10 integration tests in CI; Docker/Compose; Git flow with protection; CI/CD auto-deploy to Render; README | §14–§17, §20 |
-| P0 | **Public marketing site**: landing, pricing (Cloud plans on a waitlist), privacy and terms, demo login, SEO basics | FR-WEB, §8.6 |
+| P0 | **Public marketing site**: landing, privacy and terms, demo login, SEO basics | FR-WEB, §8.6 |
 | **P1 (bonus / should)** | Actuator, Prometheus and Grafana with a provisioned dashboard | §18 |
 | P1 | Second deployment on Google Cloud Run (with a Cloud Scheduler tick) | §17 |
 | P1 | Project API keys; MCP read tools (`list_projects`, `list_impacts`, `get_change`) | FR-KEY, FR-MCP |
 | **P2 (if time)** | MCP write tools; webhook redelivery button; simple include/exclude text filters; frontend unit tests; Grafana Cloud scraping of a live deployment; login lockout; prerendering marketing pages; optional self-hosted cookieless analytics | various |
-| **Out of lab scope** | Sitemap/path discovery, JS rendering, visual diffs, AI judging, repository/manifest import, SSO, multi-region, payments and subscriptions, plan enforcement | §4.3 |
+| **Out of lab scope** | Sitemap/path discovery, JS rendering, visual diffs, AI judging, repository/manifest import, SSO, multi-region, payments and subscriptions, plan enforcement, pricing page and waitlist | §4.3 |
 
 ---
 
@@ -240,7 +230,7 @@ The guideline's role triple (ADMIN, SELLER, BUYER) is applied as **domain-equiva
 
 ### 6.3 Enforcement: three layers, all MUST
 1. **URL rules** in the Spring Security `SecurityFilterChain`:
-   - `/api/v1/auth/register`, `/api/v1/auth/login`, `/api/v1/auth/demo-login` (demo only) and `/api/v1/public/**` (waitlist) are public and rate-limited.
+   - `/api/v1/auth/register`, `/api/v1/auth/login` and `/api/v1/auth/demo-login` (demo only) are public and rate-limited.
    - `/api/v1/admin/**` requires `hasRole('ADMIN')`.
    - `/internal/scheduler/tick` requires the tick token (FR-MON-9).
    - `/mcp/**` requires an API key.
@@ -441,9 +431,9 @@ The guideline's role triple (ADMIN, SELLER, BUYER) is applied as **domain-equiva
 - **FR-API-3 Request IDs.** Every response carries `X-Request-Id`, either propagated or generated. It is also in the MDC and in error bodies.
 - **FR-API-4 OpenAPI.** springdoc-openapi serves `/v3/api-docs` and `/swagger-ui.html`, both public and read-only.
 
-### FR-WEB: Public marketing site, pricing and waitlist
+### FR-WEB: Public marketing site
 - **FR-WEB-1 Routes.**
-  - Public: `/` (landing), `/pricing`, `/privacy`, `/terms`, `/login`, `/register`.
+  - Public: `/` (landing), `/privacy`, `/terms`, `/login`, `/register`.
   - The authenticated app lives under `/app/**`.
   - A signed-in visitor sees **Open dashboard** instead of **Log in** in the marketing nav.
   - Unknown routes show the 404 page.
@@ -452,29 +442,20 @@ The guideline's role triple (ADMIN, SELLER, BUYER) is applied as **domain-equiva
   - **No made-up customer logos, testimonials, user counts, uptime figures or "most popular" badges.**
   - Social proof comes only from real sources, such as the live GitHub star count (FR-WEB-8).
   - Planned features are labeled *Coming soon*.
-- **FR-WEB-3 Landing page.** Sections as specified in §8.6. Every call to action works: Start free, Try the live demo, Star on GitHub, View pricing.
-- **FR-WEB-4 Pricing page.**
-  - Plans come from one typed config file (`frontend/src/marketing/plans.ts`), so names, limits, prices and call-to-action states change in one place.
-  - Monthly/yearly toggle, plan cards, feature comparison table and FAQ.
-  - Each plan's call to action has a state: `available` (Community, Cloud Hobby), `waitlist` (Pro, Business) or `contact` (Enterprise).
-  - Prices are marked *illustrative* until validation.
-- **FR-WEB-5 Waitlist.** `POST /api/v1/public/waitlist` takes `{email, plan, company?, message?, consent: true, website: ""}`.
-  - `website` is a hidden honeypot. If it is filled, the request is silently dropped.
-  - Missing consent returns 400.
-  - Emails are stored normalized and unique, and the plan of interest is updated on repeat sign-ups.
-  - The response is **always 202 with the same body**, whether the email is new or not, so it never reveals which emails are already registered.
-  - Rate limit: 5 per hour per IP.
-- **FR-WEB-6 Waitlist admin.** ADMIN can list and search sign-ups, export them as CSV and delete one on request (privacy).
+- **FR-WEB-3 Landing page.** Sections as specified in §8.6. Every call to action works: Get started, Try the live demo, the GitHub link, Star on GitHub and the contributing guide.
+- **FR-WEB-4 Pricing page.** Removed for the lab version.
+- **FR-WEB-5 Waitlist.** Removed for the lab version.
+- **FR-WEB-6 Waitlist admin.** Removed for the lab version.
 - **FR-WEB-7 Live demo access.** `POST /api/v1/auth/demo-login` exists only when the demo is enabled.
   - It starts a session as the demo REVIEWER without exposing any password. Rate limit: 10 per hour per IP.
   - *P1:* ADMIN can **reset demo data** (`POST /api/v1/admin/demo/reset`), which re-runs the seeder and sets the fixture back to v1.
-- **FR-WEB-8 GitHub stars.** The public GitHub API is called from the browser, cached for one hour in `sessionStorage`. If the call fails, the button simply shows "Star on GitHub" with no number.
+- **FR-WEB-8 GitHub stars.** The public GitHub API is called from the browser, cached for one hour in `sessionStorage`. The count shows next to the GitHub link in the marketing nav and in the open-source section. If the call fails, the links simply show no number.
 - **FR-WEB-9 SEO and sharing.**
   - A title and meta description for each route, a canonical URL, Open Graph and Twitter card tags with a static `og.png`, a favicon set and `theme-color`.
   - `robots.txt` allows marketing pages and disallows `/app` and `/api`. `sitemap.xml` lists the marketing routes.
   - *P2:* prerender the marketing routes to static HTML at build time.
 - **FR-WEB-10 Legal pages.**
-  - **Privacy** explains what is stored: account email, password hash, monitored URLs and page text, waitlist emails, and no ads or tracking.
+  - **Privacy** explains what is stored: account email, password hash, monitored URLs and page text, and no ads or tracking.
   - **Terms** cover acceptable use (no monitoring that breaks a site's terms) and the public preview (no SLA).
   - Both are marked as drafts to be reviewed before any commercial launch.
 - **FR-WEB-11 Analytics.** None by default (NFR-SEC-10). *P2:* optional self-hosted, cookieless analytics (for example Umami or Plausible Community Edition), enabled only through an environment variable.
@@ -484,7 +465,7 @@ The guideline's role triple (ADMIN, SELLER, BUYER) is applied as **domain-equiva
 ## 8. UX, screens and design language
 
 ### 8.1 Design direction (DEC-12)
-- **Feel.** Dark-first, modern developer-tool aesthetic, in the style of current AI/infra SaaS consoles: calm, dense, precise and fast.
+- **Feel.** Dark-only, modern developer-tool aesthetic, in the style of current AI/infra SaaS consoles: calm, dense, precise and fast.
 - **Reference.** The **Hatchet** dashboard and site (hatchet.run, MIT-licensed repo `hatchet-dev/hatchet`, dashboard in `frontend/app`).
   - Its dashboard stack is very close to ours: React, Vite, Tailwind with class-based dark mode, shadcn/ui on Radix, TanStack Query/Table/Router, cmdk, React Flow with dagre, Recharts, React Hook Form with Zod, and lucide icons.
   - Its dark theme uses a deep navy base, `--background: 226 82% 6%`, with slate borders and muted surfaces (`217.2 32.6% 17.5%`).
@@ -508,12 +489,12 @@ The guideline's role triple (ADMIN, SELLER, BUYER) is applied as **domain-equiva
 | Package manager | pnpm (via corepack) | Lockfile committed |
 | Routing | React Router v7 | Route-level code splitting; role-guarded routes |
 | Server state | **TanStack Query v5** | All API data lives here; query-key factory per feature; no server data in Zustand |
-| Client/UI state | **Zustand** (with `persist` for preferences) | Theme, sidebar collapsed, active org/project, inbox filters, diff view mode, command-palette open |
+| Client/UI state | **Zustand** (with `persist` for preferences) | Sidebar collapsed, active org/project, inbox filters, diff view mode, command-palette open |
 | API client | `openapi-typescript` + `openapi-fetch`, generated from `/v3/api-docs` | Typed contract shared with the backend; sends cookies and the CSRF header automatically |
-| Styling | **Tailwind CSS v4** (CSS-first `@theme` tokens) | Dark default; tokens in §8.3 |
+| Styling | **Tailwind CSS v4** (CSS-first `@theme` tokens) | Dark only; tokens in §8.3 |
 | Components | **shadcn/ui** (copied into the repo) on **Radix UI** primitives | Accessible dialogs, sheets, menus, tabs, tooltips, popovers |
 | Motion | **Motion** (motion.dev) | Honors `prefers-reduced-motion` |
-| Accent effects | Selected **Magic UI** components (MIT): animated beam, border beam, dot/grid pattern, shimmer button, bento grid, number ticker | Mostly on the marketing site (§8.6); in the app only on auth pages, empty states and overview tiles. Never inside data tables. |
+| Accent effects | Selected **Magic UI** components (MIT): dot/grid pattern and bento grid, only where the mockups show them | Marketing site (§8.6). No animated beams, shimmer buttons or number tickers anywhere. Never inside data tables. |
 | Code highlighting | **Shiki** (MIT), lazy-loaded | Marketing code tabs and the webhook payload viewer |
 | Tables | TanStack Table v8 (shadcn data-table pattern) | Server-side pagination, column visibility, sticky header |
 | Forms | React Hook Form + Zod | Schemas mirror the backend validation |
@@ -526,22 +507,39 @@ The guideline's role triple (ADMIN, SELLER, BUYER) is applied as **domain-equiva
 | Fonts | **Geist Sans / Geist Mono** (SIL OFL, self-hosted) | No external font CDN |
 | Quality | ESLint (typescript-eslint), Prettier, `tsc --noEmit`; *P2:* Vitest + Testing Library, Playwright smoke test | Lint, typecheck and build gate CI |
 
-### 8.3 Design tokens ("Midnight" theme, dark default)
-These are starting values. The frontend owner may tune them, but every text pair must pass WCAG 2.1 AA contrast.
+### 8.3 Design tokens ("Midnight" theme, dark only)
+These are the final values, taken from `docs/product/mockups/assets/tokens.css`. They go into `frontend/src/styles/globals.css` one to one. Every text pair passes WCAG 2.1 AA contrast.
 
 | Token | Value | Use |
 |---|---|---|
-| `--background` | `hsl(226 82% 6%)` | App background (deep navy, in Hatchet's family) |
-| `--surface-1` / `--card` | `hsl(224 60% 9%)` | Cards, sidebar |
-| `--surface-2` | `hsl(222 45% 12%)` | Hovered rows, inputs, popovers |
-| `--border` | `hsl(217 33% 17%)` | 1 px hairlines; cards also get a `white/5%` top inner highlight |
-| `--foreground` | `hsl(210 40% 98%)` | Primary text |
-| `--muted-foreground` | `hsl(215 20% 65%)` | Secondary text |
-| `--primary` (Ripple Cyan) | `hsl(188 86% 53%)` | Primary actions, focus ring, links |
-| `--accent` (Ripple Violet) | `hsl(258 90% 66%)` | Gradient partner: `linear-gradient(135deg, cyan → violet)`, used sparingly (logo, hero, primary CTA border beam) |
-| `--radius` | `0.5rem` (cards `0.75rem`) | |
+| `--bg` | `#080a0f` | App background |
+| `--surface-1` | `#0e1117` | Cards, sidebar |
+| `--surface-2` | `#141821` | Inputs, hovered rows, popovers |
+| `--surface-3` | `#1b202b` | Raised controls, skeletons |
+| `--border` | `#1e2330` | 1 px hairlines |
+| `--border-strong` | `#2b3242` | Input and button borders, menu outlines |
+| `--fg` | `#e8ebf1` | Primary text |
+| `--fg-muted` | `#8a92a4` | Secondary text |
+| `--fg-subtle` | `#78819a` | Labels, meta text, empty values |
+| `--primary` (Ripple Cyan) | `#2dcbe3` | Primary action, focus, links, active nav, brand |
+| `--primary-hover` | `#5ad8ec` | Primary hover |
+| `--primary-fg` | `#031318` | Text on the primary color |
+| `--primary-soft` | `rgba(45, 203, 227, 0.1)` | Focus ring (`0 0 0 3px`), selected backgrounds |
+| `--primary-line` | `rgba(45, 203, 227, 0.35)` | Cyan borders |
+| `--violet` (Ripple Violet) | `#8d7cf7` | Gradient partner (`cyan → violet`), only for the logo and one hero accent |
+| `--amber` | `#f2b54a` | New, or needs attention |
+| `--sky` | `#5cb6f0` | Investigating, checking |
+| `--emerald` | `#3ccf8e` | Healthy, added, resolved |
+| `--zinc` | `#8a92a4` | Dismissed or neutral |
+| `--rose` | `#f0667c` | Failed or removed |
+| `--orange` | `#f39248` | Uncertain (dashed) |
+| `--radius-sm` / `--radius` / `--radius-lg` / `--radius-pill` | `6px` / `8px` / `12px` / `999px` | Small controls / default / cards, sheets and dialogs / pills |
+| `--shadow-pop` | `0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--border-strong)` | Menus, popovers, dialogs |
+| `--highlight` | `inset 0 1px 0 rgba(255, 255, 255, 0.04)` | Top inner highlight on cards |
+| `--font-sans` / `--font-mono` | `"Geist"` / `"Geist Mono"` | Interface text / IDs, URLs, section keys, numbers, times |
+| `--sidebar` / `--sidebar-rail` / `--topbar` | `240px` / `64px` / `56px` | Shell sizes |
 
-**Semantic status colors.** Each has a tinted background (15% alpha), colored text and a dot.
+**Semantic status colors.** Each has a tinted background (12% alpha), colored text and a dot.
 
 | Status | Color |
 |---|---|
@@ -556,7 +554,7 @@ These are starting values. The frontend owner may tune them, but every text pair
 | Webhook DELIVERED | emerald |
 | Webhook RETRYING | amber, pulsing |
 | Webhook FAILED | rose |
-| Check running | cyan, pulsing |
+| Check running | sky, pulsing |
 | Source ERROR | rose |
 | Source UNSUPPORTED | zinc |
 
@@ -576,18 +574,23 @@ These are starting values. The frontend owner may tune them, but every text pair
 - List rows enter with a 4 px slide and fade.
 - Skeleton shimmer for loading.
 - A pulse on running and retrying states.
-- Number tickers on overview tiles.
 - All of it is disabled under reduced motion.
 
-**Light theme.** P2: the same tokens remapped. Dark is the only theme required for submission.
+**Theme.** Dark only. There is no light theme.
 
 ### 8.4 App shell and interaction patterns
-- **Two shells, one SPA.** The **marketing shell** (top nav and footer) serves `/`, `/pricing`, `/privacy` and `/terms`. The **app shell** (below) serves `/app/**`. The auth pages use a split layout. Each shell is code-split, so marketing visitors never download the dashboard bundle.
+- **Two shells, one SPA.** The **marketing shell** (top nav and footer) serves `/`, `/privacy` and `/terms`. The **app shell** (below) serves `/app/**`. The auth pages use a split layout. Each shell is code-split, so marketing visitors never download the dashboard bundle.
 - **Sidebar** (240 px, collapsible to 64 px):
-  - Top: organization switcher.
+  - Top-left: organization switcher, with the ripple mark.
   - Main navigation: Overview · Projects · Sources · Changes · Dependency Map · Impact Inbox (with an unread badge) · Integrations · Admin (ADMIN only).
-  - Bottom: notifications bell, user menu (profile, logout) and a GitHub link.
-- **Top bar.** Breadcrumbs, project switcher, ⌘K search field and a primary **New watch** button (MAINTAINER only).
+  - Bottom: Notifications (bell with an unread dot), Settings and the user row. The user row shows the person's roles, e.g. "MAINTAINER · ADMIN", and opens the user menu: Profile · Docs · GitHub · Log out.
+  - The GitHub link appears in the app only in that user menu, never in the sidebar itself.
+- **Top bar.**
+  - Left: the project switcher on top-level pages. Top-level pages have no breadcrumbs, because the sidebar already shows where you are. Deep pages (project, watch/source, change) show short breadcrumbs instead.
+  - Centre: the ⌘K search field.
+  - Right: **New watch** as a secondary button (MAINTAINER only), so each page keeps its own single primary action.
+- **Theme.** Dark only (§8.3).
+- **Phones.** Below 720 px the sidebar becomes a top bar with search and a menu button. The menu button opens the sidebar as a left drawer (300 px, dimmed backdrop, close button, 44 px rows).
 - **Detail sheet.** Selecting a row in Changes, Inbox or the delivery log opens a right-hand sheet (`Sheet`, 560–720 px) without leaving the list. The URL updates (`?selected=<id>`), so links can be shared.
 - **Command palette (⌘K).** Jump to a project, watch or change; run "New watch", "Open Impact Inbox" and "Check now on …"; switch organization.
 - **Keyboard.**
@@ -611,15 +614,17 @@ These are starting values. The frontend owner may tune them, but every text pair
 - **Time.** Relative times ("3m ago") with an exact UTC tooltip. Server timestamps are always UTC.
 
 ### 8.5 Screens
+**The mockups are the final UI.** The PNGs in `docs/product/mockups/` are the final UI for the screens below. Build each screen exactly as its mockup shows. That folder's `README.md` holds the conventions and build notes, and maps each PNG to its screen ID. Where a mockup and this PRD disagree on looks, the mockup wins; on behaviour or data, this PRD wins.
+
 | ID | Screen | Content and key interactions | Priority |
 |---|---|---|---|
 | S1 | Landing (`/`, public) | Full marketing page as specified in §8.6 | **P0** (rich motion P1) |
-| S16 | Pricing (`/pricing`, public) | Plan cards with a monthly/yearly toggle, comparison table, FAQ, waitlist dialog for Cloud plans (§8.6) | **P0** |
+| S16 | Pricing | Removed for the lab version. | — |
 | S17 | Privacy and Terms (public) | Plain-language draft legal pages (FR-WEB-10) | P0 |
-| S18 | Admin → Waitlist | Search, CSV export, delete on request (FR-WEB-6) | P1 |
+| S18 | Admin → Waitlist | Removed for the lab version. | — |
 | S2 | Login / Register | Split layout (form + glow panel). Register asks for the role through two choice cards: "I maintain projects" (MAINTAINER) and "I review impacts" (REVIEWER) | P0 |
 | S3 | Onboarding | First login with no organization: stepper Create organization → Create project → Add first watch. A REVIEWER with no organization sees "Ask a maintainer to add you (your email: …)" | P0 |
-| S4 | Overview | Stat tiles (active watches, changes in 7 days, open impacts, failing sources) with sparklines; recent changes feed; impacts by status chart; check activity | P0 (basic), P1 (charts) |
+| S4 | Overview | A stats strip with sparklines (active watches, changes in 7 days, open impacts, failing sources); a **Latest change** card showing the diff and the projects it affects; Recent changes; Source health over 14 days | P0 (basic), P1 (charts) |
 | S5 | Projects list → Project detail | Cards or table with watch count, open impacts and last check. Detail tabs: Watches · Dependencies · Changes · Impacts · Webhooks · API Keys · Settings | P0 |
 | S6 | New watch wizard | Step 1: URL with live preview (skeleton, then detected kind, title and warnings). Step 2: choose WHOLE_PAGE or tick sections (key, title, excerpt). Step 3: interval and notify, confirm. Result: inline baseline status | P0 |
 | S7 | Watch / source detail | Status pill, schedule, next check, **Check now** (inline run progress, then outcome), monitor-run timeline, versions list, current sections | P0 |
@@ -635,6 +640,7 @@ These are starting values. The frontend owner may tune them, but every text pair
 **Responsive behavior.**
 - Desktop-first (≥ 1280 px shows everything).
 - Tablet: the sidebar collapses.
+- Phones (below 720 px): the sidebar becomes a left drawer, opened from the menu button in the top bar (§8.4).
 - Mobile: tables become cards, the sheet becomes a bottom drawer, and the diff uses unified mode.
 
 **Accessibility.**
@@ -644,64 +650,39 @@ These are starting values. The frontend owner may tune them, but every text pair
 - Every icon-only button has a label.
 - Color is never the only signal: badges also carry text or an icon.
 
-### 8.6 Marketing site: landing and pricing (DEC-15)
-**Goal.** It should look and feel like a top-tier developer-infrastructure SaaS, in the class of hatchet.run, while staying **honest** (FR-WEB-2) and entirely our own brand.
+### 8.6 Marketing site: landing (DEC-15)
+**Goal.** It should look and feel like a top-tier developer-infrastructure SaaS, in the class of hatchet.run, while staying **honest** (FR-WEB-2) and entirely our own brand. The final design is the landing mockup in `docs/product/mockups/` (`marketing/60-landing.png`, plus the phone and menu variants); build it exactly as shown.
 
 **Visual language.** The Midnight tokens (§8.3), scaled up for marketing:
-- **Hero headline:** Geist 56–64 px, semibold, tracking −0.03em, gradient text (white → cyan → violet) on the key phrase.
-- **Section titles and body:** section titles 36–40 px; body 16–18 px in `--muted-foreground`.
+- **Hero headline:** Geist 56–64 px, semibold, tracking −0.03em, plain text (no gradient text).
+- **Section titles and body:** section titles 36–40 px; body 16–18 px in `--fg-muted`.
 - **Layout:** content up to 1200 px wide; sections spaced 96–128 px apart.
 - **Navigation:** a sticky glass nav (`backdrop-blur`, hairline border).
-- **Texture:** a faint dot grid, a radial cyan-violet glow behind the hero, and hairline-bordered cards with a top highlight.
-- **Motion:** sections fade and slide in on scroll, 200–300 ms with Motion, once per section, respecting reduced motion.
-- **Animated beams:** these draw the core idea. One *source* node sends ripples to several *project* nodes, and only the dependent ones light up. The visual itself explains the product.
+- **Texture:** a static ripple-field SVG behind the hero (rings, one dotted ring, one tick ring and a few brighter arcs, faded out with a radial mask), a faint dot grid, and hairline-bordered cards with a top highlight.
+- **Motion:** nothing animates except an optional fade-in on scroll, once per section, respecting reduced motion.
 
 **Landing page (`/`) sections, in order:**
-1. **Nav:** logo (ripple mark), Product, How it works, Pricing, Docs (GitHub), live GitHub stars, Log in, and a primary **Start free** button.
+1. **Nav:** logo (ripple mark), Product, How it works, Developers, Docs, GitHub with the live star count (FR-WEB-8), Log in, and a primary **Get started** button.
 2. **Hero:**
-   - Eyebrow: "Open source · Agent-ready".
-   - Headline, for example *"When the web changes, know which projects it touches."*
-   - Subhead: watches the docs, policies and pages your products rely on, shows exactly what changed, and flags the projects that depend on it, in your dashboard, by signed webhook or to your AI agents over MCP. No paid AI required.
-   - Buttons: **Start free**, **Try the live demo** (FR-WEB-7), plus a secondary "Star on GitHub".
-   - Visual: a **real screenshot of our Impact Inbox** in a browser frame with a border beam, next to the animated-beam ripple diagram.
-3. **Problem → answer:** "Generic monitors say a page changed. SourceRipple says which of your projects to check." A side-by-side "page changed" alert versus a SourceRipple impact card.
-4. **How it works:** four steps, Monitor → Compare → Map → Deliver, each with a small looping illustration (URL pulse → section diff → dependency link → webhook/MCP).
-5. **Feature bento grid:**
+   - A pill: "Public preview · Open source · Agent-ready".
+   - Headline: *"Know which projects a web change touches."*
+   - A one-line subhead: watch the docs and pages your code relies on, and see the exact section that changed and every project that depends on it.
+   - Buttons: **Get started** and **Try the live demo** (FR-WEB-7).
+   - Visual: a **real screenshot of our Impact Inbox** in a browser frame, over the ripple-field background. On phones it switches to the phone Inbox in a device frame.
+3. **Kinds of pages watched:** one row (API docs, changelogs, status pages, policies, pricing pages, RSS feeds).
+4. **Problem → answer:** "Not every change matters." A generic page-monitor alert next to a SourceRipple impact that names the affected projects.
+5. **How it works:** four steps, Monitor → Compare → Map → Deliver.
+6. **Feature grid:**
    - Section-level diffs
-   - Dependency mapping across projects
-   - Impact inbox and triage
-   - Signed webhooks with retries
-   - MCP for AI agents
+   - Dependency mapping
+   - Impact triage
    - Roles and teams
-   - Safe-by-design fetching (SSRF-protected)
-   - Self-hostable, no paid AI
-6. **Developer section:** tabbed code panels highlighted with Shiki:
-   - webhook payload;
-   - signature verification in Node, Python and Java;
-   - a REST `curl` example;
-   - MCP client configuration.
-7. **Open source:** Apache-2.0, `docker compose up` in one copyable command, links to GitHub and the contribution guide.
-8. **Pricing teaser:** the three main plans in compact form, linking to `/pricing`.
-9. **FAQ:** an accordion of 6–8 questions (self-host vs Cloud, what counts as a watch, how often checks run, JS-heavy pages, data and privacy, when Cloud launches).
-10. **Final call to action** and a **footer** with columns Product, Developers, Company and Legal, plus the license and GitHub link.
-
-**Pricing page (`/pricing`).** Prices are **illustrative** until validation (§24 Q9), are configured in `plans.ts` and are shown in USD.
-
-| Plan | Price | For | Includes | Button (lab) |
-|---|---|---|---|---|
-| **Community** (self-hosted) | Free forever | Developers who run it themselves | Every core feature, Apache-2.0; limits set by your own infrastructure; community support on GitHub | "Self-host on GitHub" |
-| **Cloud Hobby** | $0 | Trying it hosted | 1 organization, 3 projects, 10 watches, checks at least 24 h apart, 30-day history, dashboard and webhooks | "Start free" (public preview) |
-| **Cloud Pro** | $19 / month (illustrative) | Small teams and agencies | 5 members, 100 watches, checks at least 1 h apart, 1-year history, API keys and MCP, email support | "Join waitlist" |
-| **Cloud Business** | $99 / month (illustrative) | Growing teams | 25 members, 1,000 watches, checks at least 15 min apart; JS rendering, SSO and audit export marked *Coming soon*; priority support | "Join waitlist" |
-| **Enterprise** | Custom | Large or regulated organizations | Support contract for self-hosting or a dedicated cloud, SLA, custom limits | "Contact us" (waitlist form with `plan=ENTERPRISE`) |
-
-**Pricing page details:**
-- A monthly/yearly toggle (yearly shows "2 months free").
-- The **Recommended** tag on Pro is a choice we make, not a popularity claim.
-- A full feature comparison table with sticky plan headers.
-- A pricing FAQ.
-- A note that SourceRipple Cloud is not yet available and the public instance is a free preview.
-- The waitlist dialog (FR-WEB-5) has email, plan, optional company and message, a consent checkbox and the hidden honeypot.
+   - Safe by design (SSRF-protected fetching, robots.txt, size caps)
+7. **Developer section:** webhooks and MCP. Code panels highlighted with Shiki (payload, signature verification in Node, Python and Java, and a `curl` example) next to an MCP agent exchange and the client configuration.
+8. **Open source:** Apache-2.0, a GitHub link with the star count, and the contributing guide.
+9. **FAQ:** an accordion (what counts as a watch, how often pages are checked, JS-heavy pages, whether AI is used, what data is stored, whether it is free to use).
+10. **Closing call to action:** **Get started** and **Try the live demo**.
+11. **Footer:** columns Product, Developers, Company and Legal, plus the license.
 
 **Quality bar.**
 - Meets PG7: Lighthouse ≥ 90, LCP < 2.5 s.
@@ -727,7 +708,7 @@ These are starting values. The frontend owner may tune them, but every text pair
 - Enumerations stored as `varchar` with check constraints.
 - JSON columns are `jsonb`, mapped with `@JdbcTypeCode(SqlTypes.JSON)`.
 
-### 9.1 Tables (20 domain tables plus framework tables)
+### 9.1 Tables (19 domain tables plus framework tables)
 | # | Table | Key columns | Relationships |
 |---|---|---|---|
 | 1 | `users` | id, email (unique, lower-cased), password_hash, display_name, enabled, created_at, last_login_at | |
@@ -749,7 +730,6 @@ These are starting values. The frontend owner may tune them, but every text pair
 | 17 | `webhook_deliveries` (the **outbox**) | id, endpoint_id, change_event_id, event_id (unique), event_type, payload (jsonb), state, attempt_count, next_attempt_at, last_response_code, last_error, delivered_at, created_at; unique (endpoint_id, change_event_id, event_type) | M:1 → webhook_endpoints, change_events |
 | 18 | `api_keys` | id, project_id, name, key_prefix, key_hash (unique), scopes, created_by, created_at, last_used_at, revoked_at | M:1 → projects, users |
 | 19 | `monitor_runs` | id, source_id, trigger (BASELINE/SCHEDULED/MANUAL/TICK), started_at, finished_at, outcome, http_status, error_code, duration_ms, bytes | M:1 → sources |
-| 20 | `waitlist_signups` | id, email (unique, normalized), plan (CLOUD_PRO/CLOUD_BUSINESS/ENTERPRISE), company, message, consent_at, source_page, created_at, updated_at | Standalone (public marketing) |
 | – | `app_settings` | key, value (jsonb), used for the demo fixture version and similar | |
 | – | `spring_session`, `spring_session_attributes` | Spring Session JDBC (schema added as a Flyway migration; `spring.session.jdbc.initialize-schema=never`) | |
 
@@ -888,9 +868,6 @@ CRUD-complete entities: **Organization, Project, Watch, Dependency, WebhookEndpo
 | | `PUT /admin/demo/fixture` | ADMIN | 200 |
 | | `GET /admin/demo/receiver/events` | ADMIN | 200 |
 | | `POST /admin/demo/reset` (P1) | ADMIN | 200 |
-| | `GET /admin/waitlist`, `GET /admin/waitlist/export.csv` | ADMIN | 200 |
-| | `DELETE /admin/waitlist/{id}` | ADMIN | 204 |
-| **PublicController** | `POST /public/waitlist` | public, rate-limited, honeypot | 202 (always) |
 | **SchedulerController** | `POST /internal/scheduler/tick` (not under `/api/v1`) | tick token | 200 / 401 / 409 |
 | **DemoController** | `GET /demo/vendor/{page}`, `POST /demo/receiver` (only when the demo is enabled) | public | 200 |
 
@@ -986,7 +963,6 @@ flowchart LR
 | `integration` | API keys, MCP tools |
 | `admin` | Admin services and controller |
 | `demo` | Fixture pages, demo receiver, seeder, demo login and reset (`@ConditionalOnProperty`) |
-| `marketing` | Waitlist sign-ups (public endpoint, admin list and export) |
 | `shared` | Error envelope, global exception handler, request-ID filter, config properties, `GlobalFetchLimits` (Singleton), time and ID utilities |
 
 **Layering rules.**
@@ -1093,11 +1069,11 @@ Three-layer enforcement (§6.3). Every endpoint has a role or membership test (�
 ### NFR-SEC-7 Abuse controls on a public instance (open registration)
 - Quotas (FR-ORG-3, FR-WCH-3).
 - Minimum interval of 6 h in production.
-- Rate limits (Bucket4j or an in-memory token bucket; one instance per deployment): login 10 attempts per 15 min per IP and per email; preview, manual check, waitlist and demo login as set in FR-WCH-1, FR-WCH-5, FR-WEB-5 and FR-WEB-7. Exceeding a limit returns 429 `RATE_LIMITED` (`CHECK_RATE_LIMITED` for manual checks).
+- Rate limits (Bucket4j or an in-memory token bucket; one instance per deployment): login 10 attempts per 15 min per IP and per email; preview, manual check and demo login as set in FR-WCH-1, FR-WCH-5 and FR-WEB-7. Exceeding a limit returns 429 `RATE_LIMITED` (`CHECK_RATE_LIMITED` for manual checks).
 - Admins can pause watches and disable users.
 - Per-host pacing.
 - A global cap of 200 active sources per instance (configurable).
-- Public marketing endpoints: the waitlist is limited to 5 per hour per IP with a honeypot field, and demo login to 10 per hour per IP. Request bodies are capped at 4 KB.
+- Public marketing endpoints: demo login is limited to 10 per hour per IP. Request bodies are capped at 4 KB.
 
 ### NFR-SEC-8 HTTP hardening
 - Security headers: CSP `default-src 'self'`; `script-src 'self' 'wasm-unsafe-eval'` (Shiki); `style-src 'self' 'unsafe-inline'` (Radix, Sonner and Motion set inline styles); `img-src 'self' data:`; `connect-src 'self' https://api.github.com` (FR-WEB-8); `frame-ancestors 'none'`. Also `X-Content-Type-Options` and `Referrer-Policy`. No inline scripts.
@@ -1111,7 +1087,6 @@ Three-layer enforcement (§6.3). Every endpoint has a role or membership test (�
 
 ### NFR-SEC-10 Privacy
 - No analytics or telemetry sent to vendors (no PostHog or Sentry by default). The marketing site sets no tracking cookies.
-- Waitlist data is the email, plan, optional company and message, and the consent timestamp. It is used only for launch contact and deleted on request (FR-WEB-6).
 - Only the necessary page text is kept, under the retention policy (FR-EXT-8).
 - No third-party passwords are stored.
 
@@ -1201,7 +1176,7 @@ Three-layer enforcement (§6.3). Every endpoint has a role or membership test (�
 | U28 | `ExtractionRuleSetPool` returns the same instance for equal rule signatures (Flyweight) |
 | U29 | `ApiKeyService` stores only a hash, verifies a key, and rejects a revoked key |
 | U30 | `MonitorScheduler` claims only due, unleased sources and applies backoff and jitter |
-| U31 | `WaitlistService` normalizes and upserts emails, requires consent, and drops honeypot submissions |
+| U31 | Removed for the lab version. |
 
 ### 14.2 Planned integration tests (MockMvc + Testcontainers)
 | ID | Test |
@@ -1222,7 +1197,7 @@ Three-layer enforcement (§6.3). Every endpoint has a role or membership test (�
 | I14 | Project A's API key reading project B → 404; a revoked key → 401 |
 | I15 | Error envelope shape (error, message, requestId, retryable) for 400, 404 and 409 |
 | I16 | Tick without a token or with a wrong token → 401; with a valid token, due sources are processed |
-| I17 | `POST /public/waitlist` works unauthenticated → 202 and the same body for new and duplicate emails; missing consent → 400; non-admin `/admin/waitlist` → 403 |
+| I17 | Removed for the lab version. |
 
 The frontend gate is lint, typecheck and build. Vitest component tests and a Playwright smoke test are P2.
 
@@ -1496,7 +1471,7 @@ Use **Singapore** everywhere, the nearest major region to the team (UTC+6): Rend
 | Role-based authorization (3 roles), URL and method-level | ADMIN / MAINTAINER / REVIEWER; `SecurityFilterChain` rules + `@PreAuthorize` + `AccessPolicy` | §6 | I4, I5, I6; live 403 demo |
 | REST principles, proper methods and status codes, global exception handling | §10 conventions, error envelope, `@RestControllerAdvice` | §10, FR-API | Swagger UI, I15 |
 | ≥ 5 controllers; CRUD for ≥ 3 entities | 15 controllers; CRUD for 5 entities | §10.3 | Swagger UI |
-| PostgreSQL, ≥ 6 tables, 1:M / M:1 / M:M, JPA | 20 domain tables; `@ManyToMany` users↔roles and orgs↔users; association entity `watches` | §9 | ER diagram, entities |
+| PostgreSQL, ≥ 6 tables, 1:M / M:1 / M:M, JPA | 19 domain tables; `@ManyToMany` users↔roles and orgs↔users; association entity `watches` | §9 | ER diagram, entities |
 | ≥ 20 unit (service) + ≥ 10 integration (controller) tests; JUnit, Mockito, SpringBootTest, MockMvc; run in CI | 31 planned + 17 planned | §14 | CI test summary |
 | Dockerfile + `docker-compose.yml` (app + PostgreSQL); environment variables; `docker compose up --build` | Root multi-stage Dockerfile; Compose with db, app, prometheus, grafana; `.env` | §16 | Live run; CI `docker` job |
 | Branches `main` (protected) / `develop` / feature; no direct push; PR with ≥ 1 approval | §15.2 rules, admins included | §15.2 | Branch settings screenshot, PR list |
@@ -1561,7 +1536,7 @@ Use **Singapore** everywhere, the nearest major region to the team (UTC+6): Rend
 ### 20.2 15-minute demo script
 | Time | Segment | What is shown |
 |---|---|---|
-| 0:00–1:00 | Problem and pitch | Presented **on the live landing page**: hero, animated ripple, "how it works", and a quick look at pricing and the open-core vision |
+| 0:00–1:00 | Problem and pitch | Presented **on the live landing page**: hero, "how it works", the developer section and the open-source section |
 | 1:00–2:00 | Architecture | Diagram, execution model, stack |
 | 2:00–6:30 | **Golden flow live on Render** | 1. Log in as the maintainer; Demo Org with 3 projects. 2. Watch detail with its baseline. 3. Admin switches the fixture to v2. 4. **Check now** shows the CHANGED run. 5. Change detail: diff `customer_id → customer_reference`, footer ignored. 6. Impact Inbox: **2 NEW impacts, 0 for Fitness**. 7. Webhook delivery log: DELIVERED, plus the demo receiver with "signature valid". |
 | 6:30–8:00 | **Roles** | The reviewer resolves an impact with a note, sees no "New watch", and a forced API call returns 403 (DevTools). The admin console shows users and roles and monitor runs. A reviewer calling `/admin` gets 403. |
@@ -1596,8 +1571,8 @@ Use **Singapore** everywhere, the nearest major region to the team (UTC+6): Rend
 | 6 | Change detection, dependencies and impacts | Ajoy | Lead pairs on I9 | FR-EXT-6..9, FR-DEP, FR-IMP; tests U19–U24, I6, I9–I11 | **Golden flow (Appendix A, version, change and impact results) green in CI**; the webhook and MCP results are verified in Phase 8 |
 | 7 | Baseline product screens | Ajoy | Imrul reviews UI conventions | Functional S3, S4 (tiles), S5, S6, S7, S8 (basic diff), S9 (table view), S10 (basic triage), S14 on the Phase 3 shells | The whole core loop is usable in the browser end to end |
 | 8 | Integrations and admin | Imrul + Lead | Ajoy reviews | **Imrul:** FR-NTF + S12, FR-WHK + S11 webhooks UI, S13 admin UI. **Lead:** FR-KEY, FR-MCP, FR-ADM-2..4 backend; extends the Phase 6 change transaction with notification and outbox rows (FR-NTF, FR-WHK-3). Tests U25–U27, U29, I12, I14 | Signed webhook DELIVERED to the demo receiver; admin console works |
-| 9 | Observability and marketing site | Lead + Imrul | Ajoy reviews | **Lead:** §18 (Actuator, metrics, Prometheus, Grafana), FR-WEB-5..7 (waitlist API, admin waitlist, demo login and reset), U31, I17. **Imrul:** §8.6 landing, pricing, legal and SEO (FR-WEB-1..4, 8..11) | Grafana dashboard live through Compose; landing and pricing reach Lighthouse ≥ 90 locally |
-| 10 | Polish and hardening | Imrul + Lead | **Ajoy:** core bug fixes, pattern diagrams | **Imrul:** app polish (Motion, ⌘K, keyboard triage, S9 graph, split/unified diff, S4 charts, responsive, accessibility). **Lead:** test audit (≥ 31 unit / 17 IT), security review, failing-then-fixed CI evidence, README (§20.1) except the deployment section, demo script | All P0 and P1 items done except deployment; CI green |
+| 9 | Observability and marketing site | Lead + Imrul | Ajoy reviews | **Lead:** §18 (Actuator, metrics, Prometheus, Grafana), FR-WEB-7 (demo login and reset). **Imrul:** §8.6 landing, legal and SEO (FR-WEB-1..3, 8..11), built to the mockups | Grafana dashboard live through Compose; landing and legal pages reach Lighthouse ≥ 90 locally |
+| 10 | Polish and hardening | Imrul + Lead | **Ajoy:** core bug fixes, pattern diagrams | **Imrul:** app polish (Motion, ⌘K, keyboard triage, S9 graph, split/unified diff, S4 charts, responsive, accessibility). **Lead:** test audit (≥ 30 unit / 16 IT), security review, failing-then-fixed CI evidence, README (§20.1) except the deployment section, demo script | All P0 and P1 items done except deployment; CI green |
 | 11 | Deployments and release | Lead | **Imrul:** Cloud Run and docs. **Ajoy:** production smoke tests | §17.3 Render web service + Render Postgres, `deploy-render` job with SHA check, `scheduler-tick.yml`; §17.4 Cloud Run + Neon B + Cloud Scheduler + `deploy-cloudrun`; README deployment section; §17.5 runbook; two rehearsals; backup video; release `develop → main` | Both public URLs serve the release SHA; the golden flow passes on Render; the demo has been rehearsed |
 
 **Deployment timing.** Deploying in Phase 11 is the team's choice. To keep the "App not deployed" automatic fail from ever being at risk:
@@ -1627,7 +1602,7 @@ An optional one-off smoke deploy is allowed at any earlier point.
 ### 21.5 Scope-cut order (if behind schedule)
 Cut in this order:
 1. MCP write tools (P2), then MCP read tools (keep API keys).
-2. Heavy marketing animations and in-app Magic UI accents. The landing and pricing pages stay, as static but polished pages.
+2. Heavy marketing animations and in-app Magic UI accents. The landing page stays, as a static but polished page.
 3. Dependency Map graph (keep the table view).
 4. Overview charts (keep the stat tiles).
 5. Webhook test ping and redelivery.
@@ -1691,8 +1666,8 @@ The core idea is unchanged. These are compliance fixes (C), feasibility fixes (F
 | 28 | §19 | Basic observability | Actuator + Prometheus + Grafana (bonus) | S |
 | 29 | §05 | UI aesthetics unspecified | Dark-first, Hatchet-inspired design language and frontend stack (§8) | S |
 | 30 | §25 | Apache-2.0 as a candidate | Apache-2.0, public from day one (DEC-01) | S |
-| 31 | §25 | "Optional hosted offering" as a vague future | Open-core vision: Community (self-hosted) plus SourceRipple Cloud (subscriptions later) (DEC-14) | S |
-| 32 | §05 | No public site | Production-quality landing and pricing pages, waitlist, demo login, legal pages, SEO; no payments (DEC-15, FR-WEB) | S |
+| 31 | §25 | "Optional hosted offering" as a vague future | Open source; hosted paid plans could come after the course and are out of scope (DEC-14) | S |
+| 32 | §05 | No public site | Production-quality landing page, demo login, legal pages, SEO; no pricing or payments (DEC-15, FR-WEB) | S |
 
 ### Decision register
 | ID | Decision |
@@ -1710,8 +1685,8 @@ The core idea is unchanged. These are compliance fixes (C), feasibility fixes (F
 | DEC-11 | Cloud Run + Neon secondary; Cloudflare rejected for app hosting |
 | DEC-12 | Hatchet-inspired dark design language |
 | DEC-13 | Frontend stack (§8.2) |
-| DEC-14 | Open-core business model; Cloud subscriptions later; no payments in the lab |
-| DEC-15 | Public marketing site (landing, pricing with waitlist, legal pages) in the same SPA |
+| DEC-14 | Open source; hosted paid plans could come after the course and are out of scope; no pricing or payments in the lab |
+| DEC-15 | Public marketing site (landing and legal pages) in the same SPA |
 
 ---
 
@@ -1725,8 +1700,8 @@ The core idea is unchanged. These are compliance fixes (C), feasibility fixes (F
 | Q5 | Spring Boot version compatible with the Spring AI MCP starter at implementation time. | Ajoy | Phase 1 |
 | Q6 | ~~License and Lead name~~ **Resolved:** Apache-2.0; the Lead is Khalid (§21.1). | Khalid | Done |
 | Q7 | Trademark and domain clearance for "SourceRipple" before any paid launch, and the choice of a production domain for the public site. | Lead | Before public launch |
-| Q8 | Licensing strategy for commercialization. Apache-2.0 lets anyone host the product commercially. Decide whether paid Cloud features live in a separate proprietary module or stay hosting-only. | Team | Before Cloud launch |
-| Q9 | Final plan limits and prices, set after pilot interviews (blueprint §22); payment provider choice (post-lab). | Team | Before Cloud launch |
+| Q8 | Licensing strategy for commercialization. Apache-2.0 lets anyone host the product commercially. Decide whether paid hosted features would live in a separate proprietary module or stay hosting-only. | Team | After the course |
+| Q9 | Removed for the lab version. | — | — |
 
 ## Appendix A: Golden fixture and expected results
 ```
@@ -1770,6 +1745,4 @@ Required result
 | **Delivery** | One webhook event to one endpoint (outbox row), retried until DELIVERED or FAILED. |
 | **Tick** | An external HTTP trigger that runs due monitoring and delivery work, used on hosts that sleep or throttle CPU. |
 | **Demo kit** | Built-in fixture pages and a verifying webhook receiver, used for deterministic demos and tests. |
-| **Community edition** | The open-source, self-hosted SourceRipple (this repository, Apache-2.0). |
-| **SourceRipple Cloud** | The planned managed, subscription-based service. Shown on the pricing page with a waitlist; not sold in the lab version. |
 | **Public preview** | The free public deployment on Render and Cloud Run, with no SLA. |
