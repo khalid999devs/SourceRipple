@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Get started · SourceRipple</title>
+  <link rel="stylesheet" href="../../assets/tokens.css">
+  <link rel="stylesheet" href="../../assets/components.css">
+  <link rel="stylesheet" href="../../assets/shell.css">
+  <script src="../../assets/lucide.min.js"></script>
+  <style>
+    .bare {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bare-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: var(--topbar);
+      padding: 0 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .bare-bar .brand {
+      width: 20px;
+      height: 20px;
+    }
+
+    .bare-bar strong {
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .user-menu {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 36px;
+      padding: 0 8px 0 4px;
+      margin-left: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      line-height: 1.2;
+    }
+
+    .user-menu .avatar {
+      width: 26px;
+      height: 26px;
+      font-size: 11px;
+    }
+
+    .user-menu .name {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .user-menu .role {
+      font: 500 11px/1.3 var(--font-mono);
+      letter-spacing: 0.06em;
+      color: var(--fg-subtle);
+    }
+
+    .user-menu .lucide {
+      color: var(--fg-subtle);
+    }
+
+    .center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 40px 24px 72px;
+    }
+
+    .intro {
+      text-align: center;
+    }
+
+    .intro .page-sub {
+      margin-top: 6px;
+    }
+
+    .stepper {
+      font-size: 13px;
+    }
+
+    .step-line {
+      width: 56px;
+    }
+
+    .step.is-done {
+      color: var(--fg-muted);
+    }
+
+    .step.is-done .step-dot .lucide {
+      width: 12px;
+      height: 12px;
+      stroke-width: 2.5;
+    }
+
+    .setup {
+      width: 520px;
+    }
+
+    .setup-head {
+      padding: 20px 24px 0;
+    }
+
+    .setup-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .setup-text {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+
+    .setup-body {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 20px 24px 24px;
+    }
+
+    .done-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .done-row .lucide {
+      color: var(--emerald);
+    }
+
+    .done-row .btn {
+      margin-left: auto;
+    }
+
+    .input .prefix {
+      color: var(--fg-subtle);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .input .mono {
+      font-size: 12px;
+    }
+
+    .textarea {
+      height: 64px;
+      align-items: flex-start;
+      padding-top: 9px;
+    }
+
+    .caret {
+      display: inline-block;
+      width: 1px;
+      height: 16px;
+      margin-left: -7px;
+      background: var(--primary);
+    }
+
+    .setup-foot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .setup-foot .hint {
+      margin-right: auto;
+    }
+
+    .invite {
+      width: 480px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0;
+    }
+
+    .invite .setup-text {
+      max-width: 380px;
+      margin-top: 8px;
+      line-height: 1.6;
+    }
+
+    .email-field {
+      width: 100%;
+      margin-top: 24px;
+      text-align: left;
+    }
+
+    .email-field .input {
+      padding-right: 4px;
+    }
+
+    .email-field .input .mono {
+      flex: 1;
+      font-size: 13px;
+    }
+
+    .invite-foot {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 24px;
+    }
+
+    .signed {
+      font-size: 12px;
+      color: var(--fg-subtle);
+    }
+
+    [data-view="reviewer"] .for-maintainer,
+    [data-view="maintainer"] .for-reviewer {
+      display: none;
+    }
+  </style>
+</head>
+<body data-view="maintainer">
+  <div class="bare">
+    <header class="bare-bar">
+      <span data-brand></span>
+      <strong>SourceRipple</strong>
+      <div class="user-menu for-maintainer">
+        <span class="avatar">KH</span>
+        <div><div class="name">Khalid</div><div class="role">MAINTAINER · ADMIN</div></div>
+        <i data-lucide="chevron-down"></i>
+      </div>
+      <div class="user-menu for-reviewer">
+        <span class="avatar">RI</span>
+        <div><div class="name">Rina</div><div class="role">REVIEWER</div></div>
+        <i data-lucide="chevron-down"></i>
+      </div>
+    </header>
+
+    <main class="center for-maintainer">
+      <div class="intro">
+        <h1 class="page-title">Set up your workspace</h1>
+        <p class="page-sub">Three steps. Your first check runs when you create the watch.</p>
+      </div>
+
+      <div class="stepper">
+        <span class="step is-done"><span class="step-dot"><i data-lucide="check"></i></span>Organization</span>
+        <span class="step-line"></span>
+        <span class="step is-current"><span class="step-dot">2</span>Project</span>
+        <span class="step-line"></span>
+        <span class="step"><span class="step-dot">3</span>First watch</span>
+      </div>
+
+      <section class="card setup">
+        <div class="setup-head">
+          <h2 class="setup-title">Create a project</h2>
+          <p class="setup-text">A project groups the pages one codebase or team depends on.</p>
+        </div>
+        <div class="setup-body">
+          <div class="done-row">
+            <i data-lucide="circle-check"></i>
+            <span>Organization <strong>Demo Org</strong> created</span>
+            <a class="btn btn-ghost btn-sm">Edit</a>
+          </div>
+          <label class="field">
+            <span class="label">Project name</span>
+            <span class="input is-focus">E-commerce<span class="caret"></span></span>
+          </label>
+          <label class="field">
+            <span class="label">Slug</span>
+            <span class="input"><span class="prefix">demo-org /</span><span class="mono">e-commerce</span></span>
+            <span class="hint">Unique within Demo Org. Used in URLs and the API.</span>
+          </label>
+          <label class="field">
+            <span class="label">Description <span class="subtle">(optional)</span></span>
+            <span class="input textarea">Storefront checkout and the payment provider integration.</span>
+          </label>
+        </div>
+        <div class="setup-foot">
+          <span class="spacer"></span>
+          <a class="btn btn-ghost">Back</a>
+          <a class="btn btn-primary">Create project<i data-lucide="arrow-right"></i></a>
+        </div>
+      </section>
+    </main>
+
+    <main class="center for-reviewer">
+      <section class="card invite">
+        <h1 class="page-title">Ask the owner to add you</h1>
+        <p class="setup-text">You're not in an organization yet. Send this email to the organization owner; they add you in Settings › Members.</p>
+
+        <div class="field email-field">
+          <span class="label">Your email</span>
+          <span class="input"><span class="mono">reviewer@demo.local</span><a class="btn btn-secondary btn-sm"><i data-lucide="copy"></i>Copy</a></span>
+        </div>
+
+
+        <div class="invite-foot">
+          <span class="signed">Signed in as Rina</span>
+          <div class="row">
+            <a class="btn btn-ghost"><i data-lucide="log-out"></i>Sign out</a>
+            <a class="btn btn-secondary"><i data-lucide="refresh-cw"></i>Check again</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    if (new URLSearchParams(location.search).get("role") === "reviewer") document.body.dataset.view = "reviewer";
+  </script>
+  <script src="../../assets/shell.js"></script>
+</body>
+</html>

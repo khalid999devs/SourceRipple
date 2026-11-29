@@ -13,21 +13,23 @@ Every P0 and P1 item except deployment is done and polished. The UI reaches the 
 ## PRD references
 §8.2–§8.5 (polish items, keyboard, responsive, accessibility) · §8.5 S4 charts, S9 graph · NFR-A11Y-1, NFR-COMP-1, NFR-MAINT-1, NFR-PERF-1/2 · §11.5 (diagrams, call paths, tests) · §12 (review checklist) · §14 TST-R1..R7 · §19 · §20.1, §20.2 · §21.5.
 
+Mockups: the PNGs in [`docs/product/mockups/`](../../../product/mockups/) are the final UI; build each screen exactly as its mockup. That folder's [README](../../../product/mockups/README.md) holds the conventions and build notes.
+
 ## Ordered task checklist — app polish (Lead)
 - [ ] Command palette (cmdk) `src/components/shared/CommandPalette.tsx`, ⌘K / Ctrl-K: jump to project, watch, change; "New watch", "Open Impact Inbox", "Check now on …"; switch organization (§8.4).
 - [ ] Keyboard shortcuts `src/hooks/useShortcuts.ts`: `g o`, `g p`, `g i`, `n`, `j`/`k`, `e`, `r`, `d` (asks for note), `?` shortcut sheet; disabled while typing in inputs (§8.4).
 - [ ] Diff viewer split and unified modes with word highlights; mode saved in `preferences-store`; unified forced on mobile (S8, §8.5).
 - [ ] S9 Dependency Map graph: `@xyflow/react` + dagre, Source → Section → Dependency → Project, nodes colored by open-impact status, click opens the sheet, toggle to table (P1; third in the cut order).
-- [ ] S4 charts (Recharts via shadcn chart wrappers): sparklines, impacts-by-status, check activity (P1; fourth in the cut order).
-- [ ] Motion: 150 ms hover/press, 200–250 ms sheets, 4 px row entrance, skeleton shimmer, pulse on running/retrying, number tickers on overview tiles; all disabled under `prefers-reduced-motion` (§8.3).
-- [ ] Magic UI accents only on auth pages, empty states and overview tiles; never in data tables (§8.2).
-- [ ] Responsive: tablet collapses the sidebar; mobile tables become cards and the sheet a bottom drawer (§8.5).
+- [ ] S4 charts (Recharts via shadcn chart wrappers): stats-strip sparklines and Source health over 14 days, as `workspace/10-overview.png` (P1; fourth in the cut order).
+- [ ] Motion: 150 ms hover/press, 200–250 ms sheets, 4 px row entrance, skeleton shimmer, pulse on running/retrying; all disabled under `prefers-reduced-motion` (§8.3).
+- [ ] Magic UI only where the mockups show it (dot pattern, bento grid on the marketing site); never in data tables (§8.2).
+- [ ] Responsive: tablet collapses the sidebar; phones open the sidebar as a left drawer from the top-bar menu button (`foundations/03-app-drawer-phone.png`); mobile tables become cards and the sheet a bottom drawer (§8.4, §8.5).
 - [ ] Accessibility pass on S2, S6, S8, S10: keyboard-only flow, visible focus ring, labels on icon buttons, `aria-live` toasts, contrast AA for every token pair (NFR-A11Y-1, §8.3).
 - [ ] State coverage audit: every data view has loading, empty, error (with `requestId`), forbidden, blocked, uncertain and unsupported states where applicable (§8.4).
 - [ ] Payload viewer in S11 uses Shiki (lazy) (§8.2).
 
 ## Ordered task checklist — quality and docs (Lead)
-- [ ] Test audit: every U1–U31 and I1–I17 present, named per [testing.md](../../guides/engineering/testing.md), mapped in [PHASE_PLAN.md](../../PHASE_PLAN.md#test-id-ownership-tracker-prd-14); CI summary shows ≥ 31 unit IDs and 17 IT IDs (§21.2); I4 and I6 have every case; JaCoCo ≥ 70% lines for `monitor`, `diff`, `impact`, `notify`, `identity` services (TST-R6, soft target).
+- [ ] Test audit: every U1–U30 and I1–I16 present (U31 and I17 are removed), named per [testing.md](../../guides/engineering/testing.md), mapped in [PHASE_PLAN.md](../../PHASE_PLAN.md#test-id-ownership-tracker-prd-14); CI summary shows ≥ 30 unit IDs and 16 IT IDs (§21.2); I4 and I6 have every case; JaCoCo ≥ 70% lines for `monitor`, `diff`, `impact`, `notify`, `identity` services (TST-R6, soft target).
 - [ ] Every endpoint in §10.3 has a role or membership test (NFR-SEC-3); add cases to `RoleAccessIT` / `TenantIsolationIT` where missing.
 - [ ] Security review against §12 (record results in the PR):
   - [ ] NFR-SEC-1: IP literals, redirects re-validated, DNS guard, interceptor, caps, prod refuses `allow-private-targets`.
@@ -66,7 +68,7 @@ Every P0 and P1 item except deployment is done and polished. The UI reaches the 
 
 ## Exit criteria
 - [ ] All P0 and P1 items in §5 done except deployment (Render, Cloud Run), or cut per §21.5 with the cut recorded.
-- [ ] CI green on `develop`; summary shows ≥ 31 unit and 17 integration test IDs.
+- [ ] CI green on `develop`; summary shows ≥ 30 unit and 16 integration test IDs.
 - [ ] Failing-then-fixed run links captured.
 - [ ] Six diagrams merged; README complete except deployment.
 - [ ] Lighthouse ≥ 90 still holds after polish (PG7).

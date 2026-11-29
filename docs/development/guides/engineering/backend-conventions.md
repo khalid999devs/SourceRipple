@@ -68,7 +68,7 @@ All errors leave through `shared/api/GlobalExceptionHandler` as `{error, message
 | `UNSUPPORTED_CONTENT` | 422 | `content.application.UnsupportedContentException` | `SourceAdapterFactory` |
 | `SECTION_NOT_FOUND` | 422 | `UnprocessableException(SECTION_NOT_FOUND)` | `DependencyService` |
 | `CHECK_RATE_LIMITED` | 429 | `RateLimitedException(CHECK_RATE_LIMITED, retryAfter)` + `Retry-After` | manual check (FR-WCH-5) |
-| `RATE_LIMITED` | 429 | `RateLimitedException(RATE_LIMITED, retryAfter)` + `Retry-After` | login, preview, waitlist, demo login (NFR-SEC-7) |
+| `RATE_LIMITED` | 429 | `RateLimitedException(RATE_LIMITED, retryAfter)` + `Retry-After` | login, preview, demo login (NFR-SEC-7) |
 | `INTERNAL_ERROR` | 500 | any other `Exception` (logged with stack trace) | handler fallback |
 
 The PRD lists this as the *initial* set; new codes need a PRD change first. `ErrorCode` is an enum in `shared/api/ErrorCode.java`; exceptions carry an `ErrorCode`, never a free-text code.
@@ -96,7 +96,7 @@ public ImpactResponse review(UUID impactId, ReviewImpactRequest req) { ... }
 - Compile with `-parameters` (the Spring Boot parent does) so `#projectId` resolves.
 
 ## Configuration (`sourceripple.*`, PRD §13)
-- One `@ConfigurationProperties("sourceripple")` record tree in `shared/infrastructure/SourceRippleProperties`, validated with `@Validated`. Groups: `publicBaseUrl`, `encryptionKey`, `admin`, `metrics`, `tick`, `scheduler` (`mode`, `claimBatch`, `lease`, `tickBudget`), `watch` (`defaultIntervalHours`, `minIntervalHours`, `perProject`, `perOrganization`), `organizationsPerUser`, `sources.maxActive`, `fetch` (timeouts, caps, redirects, concurrency, `perHostGap`, `allowPrivateTargets`, ports), `rateLimit` (preview, manualCheck, waitlist, demoLogin, login), `webhook` (`timeout`, `attempts`), `retention.versionsPerSource`, `demo` (`enabled`, `webhookSecret`, `userPassword`).
+- One `@ConfigurationProperties("sourceripple")` record tree in `shared/infrastructure/SourceRippleProperties`, validated with `@Validated`. Groups: `publicBaseUrl`, `encryptionKey`, `admin`, `metrics`, `tick`, `scheduler` (`mode`, `claimBatch`, `lease`, `tickBudget`), `watch` (`defaultIntervalHours`, `minIntervalHours`, `perProject`, `perOrganization`), `organizationsPerUser`, `sources.maxActive`, `fetch` (timeouts, caps, redirects, concurrency, `perHostGap`, `allowPrivateTargets`, ports), `rateLimit` (preview, manualCheck, demoLogin, login), `webhook` (`timeout`, `attempts`), `retention.versionsPerSource`, `demo` (`enabled`, `webhookSecret`, `userPassword`).
 - Env vars map by relaxed binding (`SOURCERIPPLE_FETCH_ALLOW_PRIVATE_TARGETS` → `sourceripple.fetch.allow-private-targets`). Defaults equal §13; full table in [local-setup-and-environments.md](../operations/local-setup-and-environments.md#environment-variables).
 - Secrets have no defaults in `application.yml`; dev values live only in `.env.example` and `application-local.yml`.
 
@@ -121,6 +121,5 @@ Files live in area folders under `backend/src/main/resources/db/migration/` (Fly
 | V6 | `monitoring/V6__changes_dependencies_impacts.sql` | 6 / Ajoy | `change_events`, `change_event_sections`, `dependencies`, `impacts` + 3 indexes |
 | V7 | `integrations/V7__notifications_and_webhooks.sql` | 8 / Imrul | `notifications`, `webhook_endpoints`, `webhook_deliveries` + 2 indexes |
 | V8 | `integrations/V8__api_keys.sql` | 8 / Lead | `api_keys` |
-| V9 | `marketing/V9__waitlist.sql` | 9 / Lead | `waitlist_signups` |
 
-Total: 20 domain tables + `app_settings` + 2 session tables. Numbers are a plan, not a reservation: when two PRs race, the second to merge renumbers its **unmerged** file to the next free number. After pulling a renumbered migration locally, reset the dev DB (`docker compose down -v`).
+Total: 19 domain tables + `app_settings` + 2 session tables. Numbers are a plan, not a reservation: when two PRs race, the second to merge renumbers its **unmerged** file to the next free number. After pulling a renumbered migration locally, reset the dev DB (`docker compose down -v`).

@@ -4,8 +4,7 @@
 A content change produces exactly one change event with durable section evidence. Registered dependencies on the changed sections (or whole page) produce impacts in the same transaction, and impacts can be reviewed. The golden flow of Appendix A passes in CI. This is the core-loop milestone.
 
 ## People
-- **Owner:** Ajoy. Reviewers alternate Imrul / Lead.
-- **Pairing:** Lead pairs with Ajoy on I9 (`GoldenFlowIT`) and adds the Appendix A dependencies to the demo seeder.
+- **Owner:** Ajoy, including the golden flow (I9, `GoldenFlowIT`) and the Appendix A dependencies in the demo seeder. Reviewer: Imrul.
 
 ## Prerequisites
 - Phase 5 exit criteria met (watches, baseline, checks, demo kit with fixture switch).
@@ -42,7 +41,7 @@ FR-EXT-6..9 (builds on Phase 5's FR-EXT-5) · FR-DEP-1..3 · FR-IMP-1..5 · §9.
 ### E. Retention (FR-EXT-8)
 - [ ] `monitor/application/RetentionService.java`: keep the last 10 versions per source (configurable); pruning relies on `ON DELETE SET NULL` and never deletes `change_event_sections`. Run it inside the loop/tick budget, never after a response.
 
-### F. Demo seeder and golden flow (Lead with Ajoy)
+### F. Demo seeder and golden flow (Ajoy)
 - [ ] `DemoSeeder`: add Appendix A dependencies: E-commerce `SERVICE payment-service @ payments/parameters`; Mobile Checkout `CODE_COMPONENT checkout-module @ payments/parameters` on a WHOLE_PAGE watch; Fitness App `SERVICE workout-planner` (whole page on nutrition).
 - [ ] Confirm the section key the HTML adapter produces for the fixture's Parameters heading is exactly `payments/parameters` (give the heading an `id` in the fixture if needed).
 - [ ] `GoldenFlowIT` (I9) per [testing.md](../../guides/engineering/testing.md#golden-flow-it).
@@ -50,11 +49,11 @@ FR-EXT-6..9 (builds on Phase 5's FR-EXT-5) · FR-DEP-1..3 · FR-IMP-1..5 · §9.
 ## Suggested PR breakdown
 | # | Branch | Author | Scope | Reviewer |
 |---|---|---|---|---|
-| 1 | `feature/p6-changes-schema` | Ajoy | A | Lead |
+| 1 | `feature/p6-changes-schema` | Ajoy | A | Imrul |
 | 2 | `feature/p6-section-diff` | Ajoy | B, E, U19, U20 | Imrul |
-| 3 | `feature/p6-dependencies` | Ajoy | C, I10 | Lead |
+| 3 | `feature/p6-dependencies` | Ajoy | C, I10 | Imrul |
 | 4 | `feature/p6-impacts` | Ajoy | D, U21–U24, I6, I11 | Imrul |
-| 5 | `feature/p6-golden-flow` | Lead (pairing with Ajoy; each commits their own work) | F, I9 | Imrul |
+| 5 | `feature/p6-golden-flow` | Ajoy | F, I9 | Imrul |
 
 ## Tests to write
 | ID | Class | Intent |
