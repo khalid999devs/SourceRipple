@@ -95,7 +95,7 @@ Take the patterns, not the brand: sidebar shell with workspace switcher, dense t
 
 ## Marketing site
 - Landing and legal pages are built exactly as the marketing mockups (`marketing/60-landing.png`, `60a`, `60b`, `61-legal.png`) and the landing build notes in the mockups README (§8.6).
-- No pricing page, plan config or waitlist in the lab version (FR-WEB-4..6 removed). Calls to action are "Get started" and "Try the live demo", never "Start free".
+- No pricing page, plan config, waitlist or live demo in the lab version (FR-WEB-4..7 removed). The call to action is "Get started", never "Start free" or "Try the live demo".
 - Honest copy (FR-WEB-2): no AI-powered claims, fake logos, testimonials, counts, uptime or "most popular". *Coming soon* for planned features; every claim true on the day it ships.
 - GitHub link with stars in the marketing nav; stars fetched from the browser and cached 1 h in `sessionStorage` (FR-WEB-8).
 - Per-route `<title>`, description, canonical, Open Graph and Twitter tags (React 19 hoists `<title>`/`<meta>` rendered in components); `public/og.png`, favicon set, `theme-color`, `robots.txt`, `sitemap.xml` (FR-WEB-9).

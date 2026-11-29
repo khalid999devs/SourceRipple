@@ -21,7 +21,7 @@ Root package `io.sourceripple`. Modules are listed bottom-up: a module may depen
 | 8 | `monitor` | Claims, `MonitorService`, scheduler loop, tick, monitor runs, backoff, pacing, retention, `CheckOutcomeService` | 5, 6 |
 | 9 | `integration` | API keys, API-key chain, MCP tools | 8 |
 | 9 | `admin` | `AdminService`, `AdminController` | 2 (FR-ADM-1 users and roles), 5 (demo fixture endpoints), 8 (FR-ADM-2..4) |
-| 9 | `demo` | Fixture pages, receiver, seeder, demo login and reset (`@ConditionalOnProperty`) | 5, 6, 8, 9 |
+| 9 | `demo` | Fixture pages, receiver and seeder (`@ConditionalOnProperty`) | 5, 6, 8, 9 |
 
 Note: `source_versions`/`source_sections` entities live in `diff` because `ChangeDetectionService` owns version creation (FR-EXT-5); `source` reads latest sections through `diff/application/VersionQueryService` via the API layer rule below.
 
