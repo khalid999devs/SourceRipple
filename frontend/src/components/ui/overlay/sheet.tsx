@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
-type SheetSide = 'right' | 'left' | 'bottom';
+type SheetSide = 'right' | 'left' | 'bottom' | 'top';
 
 const SIDE_CLASSES: Record<SheetSide, string> = {
   right:
@@ -12,6 +12,7 @@ const SIDE_CLASSES: Record<SheetSide, string> = {
   left: 'inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm data-[state=closed]:animate-sheet-out-left data-[state=open]:animate-sheet-in-left',
   bottom:
     'inset-x-0 bottom-0 max-h-[85dvh] rounded-t-lg border-t data-[state=closed]:animate-sheet-out-bottom data-[state=open]:animate-sheet-in-bottom',
+  top: 'inset-0 h-dvh data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in',
 };
 
 export const Sheet = SheetPrimitive.Root;
@@ -33,9 +34,16 @@ function SheetOverlay({ className, ...props }: ComponentProps<typeof SheetPrimit
 
 interface SheetContentProps extends ComponentProps<typeof SheetPrimitive.Content> {
   side?: SheetSide;
+  showClose?: boolean;
 }
 
-export function SheetContent({ className, children, side = 'right', ...props }: SheetContentProps) {
+export function SheetContent({
+  className,
+  children,
+  side = 'right',
+  showClose = true,
+  ...props
+}: SheetContentProps) {
   return (
     <SheetPrimitive.Portal>
       <SheetOverlay />
@@ -49,10 +57,12 @@ export function SheetContent({ className, children, side = 'right', ...props }: 
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="absolute top-4 right-4 rounded-sm text-muted-foreground transition-colors hover:text-foreground">
-          <X aria-hidden className="size-4" />
-          <span className="sr-only">Close</span>
-        </SheetPrimitive.Close>
+        {showClose && (
+          <SheetPrimitive.Close className="absolute top-4 right-4 rounded-sm text-muted-foreground transition-colors hover:text-foreground">
+            <X aria-hidden className="size-4" />
+            <span className="sr-only">Close</span>
+          </SheetPrimitive.Close>
+        )}
       </SheetPrimitive.Content>
     </SheetPrimitive.Portal>
   );
