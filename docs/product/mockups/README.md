@@ -152,7 +152,8 @@ The Phase 3 screens already exist in code. They get restyled to these mockups in
 ## Product decisions shown here
 
 - **No self-hosting pitch.** The code is open source (Apache-2.0), but we don't market self-hosting.
-- **No pricing in the lab version.** There is no pricing page, pricing section, plan list or waitlist. Marketing calls to action say "Get started" and "Try the live demo". `frontend/src/marketing/plans.ts`, the waitlist endpoint and PRD §8.6 pricing move out of scope.
+- **No pricing in the lab version.** There is no pricing page, pricing section, plan list or waitlist.
+- **No live demo in the lab version.** There is no demo login, demo reset or "Try the live demo" button. The only marketing call to action is "Get started". The seeded demo accounts sign in with their passwords. `frontend/src/marketing/plans.ts`, the waitlist endpoint and PRD §8.6 pricing move out of scope.
 - **Impact confidence** is `MATCHED` or `UNCERTAIN` (FR-IMP-1). There is no HIGH/LOW scale.
 - **Webhook signature headers** follow the PRD: `X-SR-Timestamp` plus `X-SR-Signature: v1=…`.
 

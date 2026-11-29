@@ -46,7 +46,7 @@ const MOCKS = [
   ["account/54-system-pages", "account/system.html", [1440, 1000]],
 
   ["marketing/60-landing", "marketing/landing.html", [1440, 6944]],
-  ["marketing/60a-landing-phone", "marketing/landing.html", [390, 10255]],
+  ["marketing/60a-landing-phone", "marketing/landing.html", [390, 10135]],
   ["marketing/60b-landing-menu-phone", "marketing/landing.html?menu=1", PHONE],
   ["marketing/61-legal", "marketing/legal.html", DESKTOP],
 ];
