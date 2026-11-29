@@ -160,7 +160,7 @@
       height: 649px;
       margin: 0 auto;
       overflow: hidden;
-      border-radius: 36px;
+      border-radius: 16px;
       border: 1px solid var(--border-strong);
       box-shadow:
         var(--highlight),
