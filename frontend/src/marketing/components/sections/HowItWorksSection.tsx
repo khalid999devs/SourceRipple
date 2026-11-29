@@ -6,12 +6,9 @@ export function HowItWorksSection() {
       <div className="m-wrap">
         <div className="m-head">
           <h2 className="m-h2">How it works</h2>
-          <p className="m-text">
-            Four steps from a vendor edit to the team that needs to know.
-          </p>
+          <p className="m-text">Four steps from a vendor edit to the team that needs to know.</p>
         </div>
         <div className="m-panel steps">
-          {/* Step 1 */}
           <div className="step-cell">
             <div className="step-art">
               <div className="mini mini-url">
@@ -24,14 +21,9 @@ export function HowItWorksSection() {
             <div className="step-copy">
               <span className="num">01</span>
               <h3 className="m-h3">Monitor</h3>
-              <p>
-                Add a URL. We fetch it safely, on your schedule, and keep every
-                version.
-              </p>
+              <p>Add a URL. We fetch it safely, on your schedule, and keep every version.</p>
             </div>
           </div>
-
-          {/* Step 2 */}
           <div className="step-cell">
             <div className="step-art">
               <div className="mini mini-sections">
@@ -56,39 +48,29 @@ export function HowItWorksSection() {
             <div className="step-copy">
               <span className="num">02</span>
               <h3 className="m-h3">Compare</h3>
-              <p>
-                Pages are split into sections, so a footer edit never reads as an
-                API change.
-              </p>
+              <p>Pages are split into sections, so a footer edit never reads as an API change.</p>
             </div>
           </div>
-
-          {/* Step 3 */}
           <div className="step-cell">
             <div className="step-art">
-              <svg
-                className="graph"
-                viewBox="0 0 260 150"
-                fill="none"
-                aria-hidden="true"
-              >
+              <svg className="graph" viewBox="0 0 260 150" fill="none" aria-hidden="true">
                 <path
                   d="M88 75 C 114 75, 114 25, 140 25"
-                  stroke="#2dcbe3"
+                  stroke="var(--primary)"
                   strokeWidth="1.25"
                 />
-                <path d="M88 75 L 140 75" stroke="#2dcbe3" strokeWidth="1.25" />
+                <path d="M88 75 L 140 75" stroke="var(--primary)" strokeWidth="1.25" />
                 <rect
                   x="0.5"
                   y="62.5"
                   width="87"
                   height="25"
                   rx="6"
-                  fill="#141821"
-                  stroke="#f2b54a"
+                  fill="var(--surface-2)"
+                  stroke="var(--amber)"
                   strokeOpacity="0.6"
                 />
-                <text x="12" y="79" fill="#e8ebf1">
+                <text x="12" y="79" fill="var(--fg)">
                   parameters
                 </text>
                 <rect
@@ -97,11 +79,11 @@ export function HowItWorksSection() {
                   width="119"
                   height="25"
                   rx="6"
-                  fill="#141821"
-                  stroke="#2dcbe3"
+                  fill="var(--surface-2)"
+                  stroke="var(--primary)"
                   strokeOpacity="0.5"
                 />
-                <text x="152" y="29" fill="#e8ebf1">
+                <text x="152" y="29" fill="var(--fg)">
                   payment-service
                 </text>
                 <rect
@@ -110,11 +92,11 @@ export function HowItWorksSection() {
                   width="119"
                   height="25"
                   rx="6"
-                  fill="#141821"
-                  stroke="#2dcbe3"
+                  fill="var(--surface-2)"
+                  stroke="var(--primary)"
                   strokeOpacity="0.5"
                 />
-                <text x="152" y="79" fill="#e8ebf1">
+                <text x="152" y="79" fill="var(--fg)">
                   checkout-module
                 </text>
                 <rect
@@ -123,10 +105,10 @@ export function HowItWorksSection() {
                   width="119"
                   height="25"
                   rx="6"
-                  fill="#0e1117"
-                  stroke="#2b3242"
+                  fill="var(--surface-1)"
+                  stroke="var(--border-strong)"
                 />
-                <text x="152" y="129" fill="#78819a">
+                <text x="152" y="129" fill="var(--fg-subtle)">
                   api-throttle
                 </text>
               </svg>
@@ -137,8 +119,6 @@ export function HowItWorksSection() {
               <p>Say once which services depend on which sections of a page.</p>
             </div>
           </div>
-
-          {/* Step 4 */}
           <div className="step-cell">
             <div className="step-art">
               <div className="mini mini-out">
@@ -162,9 +142,7 @@ export function HowItWorksSection() {
             <div className="step-copy">
               <span className="num">04</span>
               <h3 className="m-h3">Deliver</h3>
-              <p>
-                Impacts reach your inbox, your webhooks and your agents.
-              </p>
+              <p>Impacts reach your inbox, your webhooks and your agents.</p>
             </div>
           </div>
         </div>
