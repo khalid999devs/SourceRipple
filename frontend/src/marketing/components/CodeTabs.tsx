@@ -1,212 +1,167 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 
-type Tab = 'payload' | 'verify' | 'curl';
-type Lang = 'node' | 'python' | 'java';
+import { Badge } from '@/components/ui/display/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/display/tabs';
 
-const CODE_EXAMPLES: Record<Tab, Record<Lang, { lines: Array<{ ln: number; content: string }> }>> = {
-  verify: {
-    node: {
-      lines: [
-        { ln: 1, content: 'import crypto from "node:crypto";' },
-        { ln: 2, content: '' },
-        { ln: 3, content: 'export function verify(req, secret) {' },
-        { ln: 4, content: '  const ts = req.headers["x-sr-timestamp"];' },
-        { ln: 5, content: '  const sig = req.headers["x-sr-signature"].slice(3);' },
-        { ln: 6, content: '  const mac = crypto' },
-        { ln: 7, content: '    .createHmac("sha256", secret)' },
-        { ln: 8, content: '    .update(`${ts}.${req.rawBody}`)' },
-        { ln: 9, content: '    .digest("hex");' },
-        { ln: 10, content: '' },
-        { ln: 11, content: '  const fresh = Date.now() / 1000 - Number(ts) < 300;' },
-        { ln: 12, content: '  return fresh && crypto.timingSafeEqual(' },
-        { ln: 13, content: '    Buffer.from(mac), Buffer.from(sig),' },
-        { ln: 14, content: '  );' },
-        { ln: 15, content: '}' },
-      ],
-    },
-    python: {
-      lines: [
-        { ln: 1, content: 'import hmac, hashlib, time' },
-        { ln: 2, content: '' },
-        { ln: 3, content: 'def verify(headers, body: bytes, secret: str) -> bool:' },
-        { ln: 4, content: '    ts = headers.get("x-sr-timestamp", "")' },
-        { ln: 5, content: '    sig = headers.get("x-sr-signature", "")[3:]' },
-        { ln: 6, content: '    mac = hmac.new(' },
-        { ln: 7, content: '        secret.encode(), f"{ts}.".encode() + body, hashlib.sha256' },
-        { ln: 8, content: '    ).hexdigest()' },
-        { ln: 9, content: '' },
-        { ln: 10, content: '    fresh = abs(time.time() - float(ts)) < 300' },
-        { ln: 11, content: '    return fresh and hmac.compare_digest(mac, sig)' },
-      ],
-    },
-    java: {
-      lines: [
-        { ln: 1, content: 'import javax.crypto.Mac;' },
-        { ln: 2, content: 'import javax.crypto.spec.SecretKeySpec;' },
-        { ln: 3, content: 'import java.security.MessageDigest;' },
-        { ln: 4, content: '' },
-        { ln: 5, content: 'public boolean verify(String ts, String sig, byte[] body, String secret) {' },
-        { ln: 6, content: '  Mac mac = Mac.getInstance("HmacSHA256");' },
-        { ln: 7, content: '  mac.init(new SecretKeySpec(secret.getBytes(), "HmacSHA256"));' },
-        { ln: 8, content: '  mac.update((ts + ".").getBytes());' },
-        { ln: 9, content: '  byte[] expected = mac.doFinal(body);' },
-        { ln: 10, content: '  return MessageDigest.isEqual(expected, HexFormat.of().parseHex(sig.substring(3)));' },
-        { ln: 11, content: '}' },
-      ],
-    },
+const PAYLOAD = `{
+  "event": "impact.detected",
+  "id": "evt_01JF8Q2K9X",
+  "timestamp": "2026-11-28T22:30:00Z",
+  "project": { "id": "prj_ecom", "name": "E-commerce" },
+  "dependency": { "name": "payment-service" },
+  "source": { "url": "https://docs.vendor.com/payments" },
+  "section": "payments/parameters",
+  "impact": { "id": "imp_91AbC", "status": "NEW" }
+}`;
+
+const CURL = `curl -fsS https://app.sourceripple.dev/api/v1/projects/prj_ecom/impacts \\
+  -H "Authorization: Bearer sr_live_..." \\
+  -H "Accept: application/json"`;
+
+const VERIFY = [
+  {
+    value: 'node',
+    label: 'Node',
+    code: `import crypto from "node:crypto";
+
+export function verify(req, secret) {
+  const ts = req.headers["x-sr-timestamp"];
+  const sig = req.headers["x-sr-signature"].slice(3);
+  const mac = crypto
+    .createHmac("sha256", secret)
+    .update(\`\${ts}.\${req.rawBody}\`)
+    .digest("hex");
+
+  const fresh = Date.now() / 1000 - Number(ts) < 300;
+  return fresh && crypto.timingSafeEqual(
+    Buffer.from(mac), Buffer.from(sig),
+  );
+}`,
   },
-  payload: {
-    node: {
-      lines: [
-        { ln: 1, content: '{' },
-        { ln: 2, content: '  "event": "impact.detected",' },
-        { ln: 3, content: '  "id": "evt_01JF8Q2K9X",' },
-        { ln: 4, content: '  "timestamp": "2026-11-28T22:30:00Z",' },
-        { ln: 5, content: '  "project": { "id": "prj_ecom", "name": "E-commerce" },' },
-        { ln: 6, content: '  "dependency": { "name": "payment-service" },' },
-        { ln: 7, content: '  "source": { "url": "https://docs.vendor.com/payments" },' },
-        { ln: 8, content: '  "section": "payments/parameters",' },
-        { ln: 9, content: '  "impact": { "id": "imp_91AbC", "status": "NEW" }' },
-        { ln: 10, content: '}' },
-      ],
-    },
-    python: {
-      lines: [
-        { ln: 1, content: '{' },
-        { ln: 2, content: '  "event": "impact.detected",' },
-        { ln: 3, content: '  "id": "evt_01JF8Q2K9X",' },
-        { ln: 4, content: '  "timestamp": "2026-11-28T22:30:00Z",' },
-        { ln: 5, content: '  "project": { "id": "prj_ecom", "name": "E-commerce" },' },
-        { ln: 6, content: '  "dependency": { "name": "payment-service" },' },
-        { ln: 7, content: '  "source": { "url": "https://docs.vendor.com/payments" },' },
-        { ln: 8, content: '  "section": "payments/parameters",' },
-        { ln: 9, content: '  "impact": { "id": "imp_91AbC", "status": "NEW" }' },
-        { ln: 10, content: '}' },
-      ],
-    },
-    java: {
-      lines: [
-        { ln: 1, content: '{' },
-        { ln: 2, content: '  "event": "impact.detected",' },
-        { ln: 3, content: '  "id": "evt_01JF8Q2K9X",' },
-        { ln: 4, content: '  "timestamp": "2026-11-28T22:30:00Z",' },
-        { ln: 5, content: '  "project": { "id": "prj_ecom", "name": "E-commerce" },' },
-        { ln: 6, content: '  "dependency": { "name": "payment-service" },' },
-        { ln: 7, content: '  "source": { "url": "https://docs.vendor.com/payments" },' },
-        { ln: 8, content: '  "section": "payments/parameters",' },
-        { ln: 9, content: '  "impact": { "id": "imp_91AbC", "status": "NEW" }' },
-        { ln: 10, content: '}' },
-      ],
-    },
+  {
+    value: 'python',
+    label: 'Python',
+    code: `import hmac, hashlib, time
+
+def verify(headers, body: bytes, secret: str) -> bool:
+    ts = headers.get("x-sr-timestamp", "")
+    sig = headers.get("x-sr-signature", "")[3:]
+    mac = hmac.new(
+        secret.encode(), f"{ts}.".encode() + body, hashlib.sha256
+    ).hexdigest()
+
+    fresh = abs(time.time() - float(ts)) < 300
+    return fresh and hmac.compare_digest(mac, sig)`,
   },
-  curl: {
-    node: {
-      lines: [
-        { ln: 1, content: 'curl -fsS https://app.sourceripple.dev/api/v1/projects/prj_ecom/impacts \\' },
-        { ln: 2, content: '  -H "Authorization: Bearer sr_live_..." \\' },
-        { ln: 3, content: '  -H "Accept: application/json"' },
-      ],
-    },
-    python: {
-      lines: [
-        { ln: 1, content: 'curl -fsS https://app.sourceripple.dev/api/v1/projects/prj_ecom/impacts \\' },
-        { ln: 2, content: '  -H "Authorization: Bearer sr_live_..." \\' },
-        { ln: 3, content: '  -H "Accept: application/json"' },
-      ],
-    },
-    java: {
-      lines: [
-        { ln: 1, content: 'curl -fsS https://app.sourceripple.dev/api/v1/projects/prj_ecom/impacts \\' },
-        { ln: 2, content: '  -H "Authorization: Bearer sr_live_..." \\' },
-        { ln: 3, content: '  -H "Accept: application/json"' },
-      ],
-    },
+  {
+    value: 'java',
+    label: 'Java',
+    code: `import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+
+boolean verify(String ts, String sig, byte[] body, String secret) throws Exception {
+  Mac mac = Mac.getInstance("HmacSHA256");
+  mac.init(new SecretKeySpec(secret.getBytes(), "HmacSHA256"));
+  mac.update((ts + ".").getBytes());
+  byte[] expected = mac.doFinal(body);
+  return MessageDigest.isEqual(expected, HexFormat.of().parseHex(sig.substring(3)));
+}`,
   },
-};
+];
+
+const TOKEN =
+  /("(?:[^"\\]|\\.)*"|`[^`]*`|\b(?:import|from|export|function|const|return|def|and|boolean|byte|new|throws)\b|\b\d+\b)/g;
+
+function tokenClass(token: string): string {
+  if (/^["`]/.test(token)) {
+    return 's';
+  }
+  return /^\d/.test(token) ? 'n' : 'k';
+}
+
+function Code({ source }: { source: string }) {
+  return (
+    <pre className="code">
+      {source.split('\n').map((line, index) => (
+        <Fragment key={index}>
+          <span className="ln">{index + 1}</span>
+          {line.split(TOKEN).map((part, partIndex) =>
+            partIndex % 2 === 1 ? (
+              <span key={partIndex} className={tokenClass(part)}>
+                {part}
+              </span>
+            ) : (
+              part
+            ),
+          )}
+          {'\n'}
+        </Fragment>
+      ))}
+    </pre>
+  );
+}
+
+const WINDOW_TAB =
+  '-mb-px h-auto rounded-none border-b border-transparent px-0 text-[14px] font-medium text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground';
+
+const LANGUAGE_TAB =
+  'h-[26px] rounded-[6px] px-[10px] text-[12px] font-medium text-muted-foreground data-[state=active]:bg-surface-3 data-[state=active]:text-foreground data-[state=active]:shadow-card';
 
 export function CodeTabs() {
-  const [tab, setTab] = useState<Tab>('verify');
-  const [lang, setLang] = useState<Lang>('node');
-
-  const lines = CODE_EXAMPLES[tab][lang].lines;
+  const [tab, setTab] = useState('verify');
 
   return (
-    <article className="m-panel window">
+    <Tabs value={tab} onValueChange={setTab} className="m-panel window relative gap-0">
       <div className="panel-head">
-        <div className="win-tabs" role="tablist">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'payload'}
-            className={tab === 'payload' ? 'is-active' : undefined}
-            onClick={() => setTab('payload')}
-          >
+        <TabsList
+          aria-label="Webhook example"
+          className="h-full items-stretch gap-[20px] rounded-none border-0 bg-transparent p-0"
+        >
+          <TabsTrigger value="payload" className={WINDOW_TAB}>
             Payload
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'verify'}
-            className={tab === 'verify' ? 'is-active' : undefined}
-            onClick={() => setTab('verify')}
-          >
+          </TabsTrigger>
+          <TabsTrigger value="verify" className={WINDOW_TAB}>
             Verify
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'curl'}
-            className={tab === 'curl' ? 'is-active' : undefined}
-            onClick={() => setTab('curl')}
-          >
+          </TabsTrigger>
+          <TabsTrigger value="curl" className={WINDOW_TAB}>
             curl
-          </button>
-        </div>
-        {tab === 'verify' && (
-          <div className="seg" role="radiogroup" aria-label="Language">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={lang === 'node'}
-              className={lang === 'node' ? 'is-on' : undefined}
-              onClick={() => setLang('node')}
-            >
-              Node
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={lang === 'python'}
-              className={lang === 'python' ? 'is-on' : undefined}
-              onClick={() => setLang('python')}
-            >
-              Python
-            </button>
-            <button
-              type="button"
-              role="radio"
-              aria-checked={lang === 'java'}
-              className={lang === 'java' ? 'is-on' : undefined}
-              onClick={() => setLang('java')}
-            >
-              Java
-            </button>
-          </div>
-        )}
+          </TabsTrigger>
+        </TabsList>
       </div>
-      <pre className="code">
-        {lines.map((line) => (
-          <div key={line.ln} className="diff-line">
-            <span className="ln">{line.ln}</span>
-            <span>{line.content}</span>
-          </div>
-        ))}
-      </pre>
+      <TabsContent value="payload" className="flex">
+        <Code source={PAYLOAD} />
+      </TabsContent>
+      <TabsContent value="verify" className="flex">
+        <Tabs defaultValue="node" className="contents">
+          <TabsList
+            aria-label="Language"
+            className="absolute top-[8px] right-[20px] h-auto gap-0 rounded-[8px] border-border bg-surface-2 p-[2px] max-[720px]:hidden"
+          >
+            {VERIFY.map((example) => (
+              <TabsTrigger key={example.value} value={example.value} className={LANGUAGE_TAB}>
+                {example.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {VERIFY.map((example) => (
+            <TabsContent key={example.value} value={example.value} className="flex">
+              <Code source={example.code} />
+            </TabsContent>
+          ))}
+        </Tabs>
+      </TabsContent>
+      <TabsContent value="curl" className="flex">
+        <Code source={CURL} />
+      </TabsContent>
       <div className="panel-foot">
         evt_01JF8Q2K9X
         <span className="hide-sm">· impact.detected · 200 · 142 ms</span>
-        <span className="badge badge-emerald">DELIVERED</span>
+        <Badge variant="emerald" className="ml-auto">
+          DELIVERED
+        </Badge>
       </div>
-    </article>
+    </Tabs>
   );
 }

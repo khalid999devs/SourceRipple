@@ -177,7 +177,7 @@ cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local   # needs 
 cd frontend && pnpm install && pnpm dev                                 # http://localhost:5173, proxies /api to :8080
 ```
 
-Demo accounts: _added with the demo kit._
+Demo accounts: the seeder creates `maintainer@demo.local` and `reviewer@demo.local` (password from `SOURCERIPPLE_DEMO_USER_PASSWORD`) in Demo Org. Sign in with them on the normal login page to try the working version.
 
 ## Testing
 

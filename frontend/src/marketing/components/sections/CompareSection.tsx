@@ -1,5 +1,7 @@
 import { CircleHelp, EyeOff, Mail } from 'lucide-react';
+
 import { BrandIcon } from '@/components/shared/BrandIcon';
+import { Badge } from '@/components/ui/display/badge';
 
 export function CompareSection() {
   return (
@@ -8,8 +10,8 @@ export function CompareSection() {
         <div className="m-head">
           <h2 className="m-h2">Not every change matters.</h2>
           <p className="m-text">
-            Generic monitors flag any edit on a page. SourceRipple flags only the
-            projects that use the part that changed.
+            Generic monitors flag any edit on a page. SourceRipple flags only the projects that use
+            the part that changed.
           </p>
         </div>
         <div className="compare">
@@ -22,9 +24,7 @@ export function CompareSection() {
               <span className="t">2h ago</span>
             </div>
             <div className="cmp-body">
-              <p className="cmp-subject">
-                demo.sourceripple.dev/demo/vendor/payments changed
-              </p>
+              <p className="cmp-subject">demo.sourceripple.dev/demo/vendor/payments changed</p>
               <p className="cmp-meta">41 lines changed</p>
               <div className="noise">
                 <div data-op="-">Last updated 28 Nov 2026</div>
@@ -75,12 +75,12 @@ export function CompareSection() {
                 <div className="hit">
                   <span className="name">E-commerce</span>
                   <span className="dep">payment-service</span>
-                  <span className="badge badge-amber">NEW</span>
+                  <Badge variant="amber">NEW</Badge>
                 </div>
                 <div className="hit">
                   <span className="name">Mobile Checkout</span>
                   <span className="dep">checkout-module</span>
-                  <span className="badge badge-amber">NEW</span>
+                  <Badge variant="amber">NEW</Badge>
                 </div>
                 <div className="hit is-dim">
                   <span className="name">Fitness App</span>

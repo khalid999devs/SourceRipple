@@ -100,7 +100,7 @@ for U in "$RENDER_APP_URL" "$CLOUD_RUN_URL"; do
 done
 curl -fsS -X POST -H "X-SR-Tick-Token: $TICK_TOKEN" "$RENDER_APP_URL/internal/scheduler/tick"  # 200 JSON
 ```
-Then Ajoy's smoke list in [phase-11-deployments.md](../../phases/release/phase-11-deployments.md#d-production-smoke-tests-ajoy): golden flow on Render, roles and 403s, SSRF block, landing/legal pages/demo login.
+Then Ajoy's smoke list in [phase-11-deployments.md](../../phases/release/phase-11-deployments.md#d-production-smoke-tests-ajoy): golden flow on Render, roles and 403s, SSRF block, landing/legal pages, seeded accounts log in.
 
 ## Demo-day runbook
 **T-24 h** (§17.5):

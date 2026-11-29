@@ -82,12 +82,13 @@ openssl rand -base64 32      # SOURCERIPPLE_ENCRYPTION_KEY
 openssl rand -hex 24         # tick token, demo webhook secret, metrics password
 ```
 
-## Demo accounts and demo kit (FR-DEMO, FR-WEB-7)
+## Demo accounts and demo kit (FR-DEMO)
+The seeder creates these accounts so the working version can be tried with real data. All of them sign in through the normal login page.
 | Account | Role | Password |
 |---|---|---|
 | `SOURCERIPPLE_ADMIN_EMAIL` | ADMIN | `SOURCERIPPLE_ADMIN_PASSWORD` |
 | `maintainer@demo.local` | MAINTAINER (owner of Demo Org) | `SOURCERIPPLE_DEMO_USER_PASSWORD` |
-| `reviewer@demo.local` | REVIEWER (member of Demo Org) | same; or **Try the live demo** (demo login, no password) |
+| `reviewer@demo.local` | REVIEWER (member of Demo Org) | same |
 
 Golden flow by hand (Appendix A):
 1. Log in as the maintainer; open Demo Org → E-commerce → the payments watch (baseline present).
@@ -95,7 +96,7 @@ Golden flow by hand (Appendix A):
 3. As maintainer: **Check now** → CHANGED → change detail shows `customer_id → customer_reference`, footer ignored.
 4. Impact Inbox: 2 NEW (payment-service, checkout-module), none for Fitness App.
 5. Integrations → E-commerce webhook delivery log: DELIVERED; Admin → receiver events: signature valid.
-6. Reset: fixture back to **v1** (or `POST /api/v1/admin/demo/reset`, P1).
+6. Reset: fixture back to **v1**.
 
 Fixture pages: `/demo/vendor/payments`, `/demo/vendor/nutrition`, `/demo/vendor/feed.xml`. With `SOURCERIPPLE_DEMO_ENABLED=false`, every `/demo/**` route returns 404.
 

@@ -1,5 +1,10 @@
 import { Check, X } from 'lucide-react';
 
+import { Badge } from '@/components/ui/display/badge';
+
+const AVATAR =
+  'inline-flex size-[24px] flex-none items-center justify-center rounded-full bg-surface-3 text-[10px] leading-none font-semibold text-foreground';
+
 export function BentoSection() {
   return (
     <section className="m-section" id="product">
@@ -11,7 +16,6 @@ export function BentoSection() {
           </p>
         </div>
         <div className="bento">
-          {/* Tile 1: Section-level diffs (is-wide) */}
           <article className="m-panel tile is-wide">
             <div className="tile-art">
               <div className="page-art">
@@ -70,13 +74,11 @@ export function BentoSection() {
             <div className="tile-copy">
               <h3 className="m-h3">Section-level diffs</h3>
               <p>
-                Each section is hashed on its own, so you read the one line that
-                changed instead of forty.
+                Each section is hashed on its own, so you read the one line that changed instead of
+                forty.
               </p>
             </div>
           </article>
-
-          {/* Tile 2: Dependency mapping */}
           <article className="m-panel tile">
             <div className="tile-art is-tight">
               <div className="mini">
@@ -123,28 +125,26 @@ export function BentoSection() {
               <p>Which service relies on which section, across every project.</p>
             </div>
           </article>
-
-          {/* Tile 3: Impact triage */}
           <article className="m-panel tile">
             <div className="tile-art">
               <div className="mini rows">
                 <div>
-                  <span className="badge badge-amber">NEW</span>
+                  <Badge variant="amber">NEW</Badge>
                   payment-service
                   <span className="t">2h ago</span>
                 </div>
                 <div>
-                  <span className="badge badge-amber">NEW</span>
+                  <Badge variant="amber">NEW</Badge>
                   checkout-module
                   <span className="t">2h ago</span>
                 </div>
                 <div>
-                  <span className="badge badge-sky">INVESTIGATING</span>
+                  <Badge variant="sky">INVESTIGATING</Badge>
                   api-throttle
                   <span className="t">4d ago</span>
                 </div>
                 <div>
-                  <span className="badge badge-emerald">RESOLVED</span>
+                  <Badge variant="emerald">RESOLVED</Badge>
                   meal-sync
                   <span className="t">9d ago</span>
                 </div>
@@ -155,24 +155,22 @@ export function BentoSection() {
               <p>Every impact gets a status, a note and a full history.</p>
             </div>
           </article>
-
-          {/* Tile 4: Roles and teams */}
           <article className="m-panel tile">
             <div className="tile-art">
               <div className="mini rows">
                 <div>
-                  <span className="avatar">KH</span>
+                  <span className={AVATAR}>KH</span>
                   Khalid
-                  <span className="tag">Owner</span>
+                  <Badge variant="tag">Owner</Badge>
                   <span className="role">MAINTAINER</span>
                 </div>
                 <div>
-                  <span className="avatar">AJ</span>
+                  <span className={AVATAR}>AJ</span>
                   Ajoy
                   <span className="role">MAINTAINER</span>
                 </div>
                 <div>
-                  <span className="avatar">IM</span>
+                  <span className={AVATAR}>IM</span>
                   Imrul
                   <span className="role">REVIEWER</span>
                 </div>
@@ -180,13 +178,9 @@ export function BentoSection() {
             </div>
             <div className="tile-copy">
               <h3 className="m-h3">Roles and teams</h3>
-              <p>
-                Maintainers configure, reviewers triage, admins run the instance.
-              </p>
+              <p>Maintainers configure, reviewers triage, admins run the instance.</p>
             </div>
           </article>
-
-          {/* Tile 5: Safe by design */}
           <article className="m-panel tile">
             <div className="tile-art">
               <div className="mini guard">
@@ -215,8 +209,7 @@ export function BentoSection() {
             <div className="tile-copy">
               <h3 className="m-h3">Safe by design</h3>
               <p>
-                Private addresses are blocked, robots.txt is honored and every
-                response is capped.
+                Private addresses are blocked, robots.txt is honored and every response is capped.
               </p>
             </div>
           </article>

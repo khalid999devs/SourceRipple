@@ -1,29 +1,23 @@
-function computeCells(): number[] {
-  let seed = 7;
-  const result: number[] = [];
-  for (let i = 0; i < 252; i++) {
-    seed = (seed * 9301 + 49297) % 233280;
-    const roll = seed / 233280;
-    const week = Math.floor(i / 7);
-    const busy = week > 26 ? 0.62 : week > 18 ? 0.3 : 0.08;
-    const level = roll > busy ? 0 : roll > busy * 0.55 ? 1 : roll > busy * 0.2 ? 2 : 3;
-    result.push(level);
+function level(commits: number): string | undefined {
+  if (commits === 0) {
+    return undefined;
   }
-  return result;
+  if (commits === 1) {
+    return 'l1';
+  }
+  return commits <= 3 ? 'l2' : 'l3';
 }
 
-const CELLS = computeCells();
-
-export function ActivityGrid() {
+export function ActivityGrid({ weeks }: { weeks: number[][] }) {
   return (
     <div
       className="activity-grid"
-      aria-label="Commit activity over the last 36 weeks"
       role="img"
+      aria-label={`Commit activity over the last ${weeks.length} weeks`}
     >
-      {CELLS.map((level, i) => (
-        <i key={i} className={level ? `l${level}` : undefined} />
-      ))}
+      {weeks.flatMap((days, week) =>
+        days.map((commits, day) => <i key={`${week}-${day}`} className={level(commits)} />),
+      )}
     </div>
   );
 }

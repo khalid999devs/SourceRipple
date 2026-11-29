@@ -139,7 +139,7 @@ No webhook, API key or MCP is needed.
 - G1. Meet every mandatory requirement of the CSE 3220 guideline and avoid every automatic-failure condition (§19).
 - G2. Score fully on the 100-mark rubric with evidence that can be shown live and in GitHub.
 - G3. Earn both bonuses (+20): Monitoring & Observability (Actuator, Prometheus, Grafana) and Additional Deployment (Google Cloud Run).
-- G4. Launch a public, production-quality marketing site (landing and legal pages) that opens the live demo (§1.1, §8.6).
+- G4. Launch a public, production-quality marketing site (landing and legal pages) that leads visitors into the working product (§1.1, §8.6).
 
 ### 4.2 Product goals
 | ID | Metric | Target |
@@ -182,7 +182,7 @@ No webhook, API key or MCP is needed.
 | P0 | Demo kit (fixture pages and a verifying webhook receiver) | FR-DEMO |
 | P0 | Global exception handling and OpenAPI docs | FR-API |
 | P0 | ≥20 unit and ≥10 integration tests in CI; Docker/Compose; Git flow with protection; CI/CD auto-deploy to Render; README | §14–§17, §20 |
-| P0 | **Public marketing site**: landing, privacy and terms, demo login, SEO basics | FR-WEB, §8.6 |
+| P0 | **Public marketing site**: landing, privacy and terms, SEO basics | FR-WEB, §8.6 |
 | **P1 (bonus / should)** | Actuator, Prometheus and Grafana with a provisioned dashboard | §18 |
 | P1 | Second deployment on Google Cloud Run (with a Cloud Scheduler tick) | §17 |
 | P1 | Project API keys; MCP read tools (`list_projects`, `list_impacts`, `get_change`) | FR-KEY, FR-MCP |
@@ -230,7 +230,7 @@ The guideline's role triple (ADMIN, SELLER, BUYER) is applied as **domain-equiva
 
 ### 6.3 Enforcement: three layers, all MUST
 1. **URL rules** in the Spring Security `SecurityFilterChain`:
-   - `/api/v1/auth/register`, `/api/v1/auth/login` and `/api/v1/auth/demo-login` (demo only) are public and rate-limited.
+   - `/api/v1/auth/register` and `/api/v1/auth/login` are public and rate-limited.
    - `/api/v1/admin/**` requires `hasRole('ADMIN')`.
    - `/internal/scheduler/tick` requires the tick token (FR-MON-9).
    - `/mcp/**` requires an API key.
@@ -423,7 +423,7 @@ The guideline's role triple (ADMIN, SELLER, BUYER) is applied as **domain-equiva
 - **FR-DEMO-6 Seeding.** An idempotent demo seeder (enabled only with the demo) creates:
   - the organization "Demo Org" with projects E-commerce, Mobile Checkout and Fitness App;
   - the watches and dependencies from Appendix A;
-  - demo users `maintainer@demo.local` and `reviewer@demo.local`, with passwords taken from environment variables.
+  - demo users `maintainer@demo.local` and `reviewer@demo.local`, with passwords taken from environment variables. They sign in through the normal login (FR-AUTH) to try the working version.
 
 ### FR-API: Cross-cutting API behavior
 - **FR-API-1 Global exceptions.** A `@RestControllerAdvice` maps every exception to the error envelope (§10.2) with the right status. Stack traces are never returned.
@@ -442,13 +442,11 @@ The guideline's role triple (ADMIN, SELLER, BUYER) is applied as **domain-equiva
   - **No made-up customer logos, testimonials, user counts, uptime figures or "most popular" badges.**
   - Social proof comes only from real sources, such as the live GitHub star count (FR-WEB-8).
   - Planned features are labeled *Coming soon*.
-- **FR-WEB-3 Landing page.** Sections as specified in §8.6. Every call to action works: Get started, Try the live demo, the GitHub link, Star on GitHub and the contributing guide.
+- **FR-WEB-3 Landing page.** Sections as specified in §8.6. Every call to action works: Get started, the GitHub link, Star on GitHub and the contributing guide.
 - **FR-WEB-4 Pricing page.** Removed for the lab version.
 - **FR-WEB-5 Waitlist.** Removed for the lab version.
 - **FR-WEB-6 Waitlist admin.** Removed for the lab version.
-- **FR-WEB-7 Live demo access.** `POST /api/v1/auth/demo-login` exists only when the demo is enabled.
-  - It starts a session as the demo REVIEWER without exposing any password. Rate limit: 10 per hour per IP.
-  - *P1:* ADMIN can **reset demo data** (`POST /api/v1/admin/demo/reset`), which re-runs the seeder and sets the fixture back to v1.
+- **FR-WEB-7 Live demo access.** Removed for the lab version.
 - **FR-WEB-8 GitHub stars.** The public GitHub API is called from the browser, cached for one hour in `sessionStorage`. The count shows next to the GitHub link in the marketing nav and in the open-source section. If the call fails, the links simply show no number.
 - **FR-WEB-9 SEO and sharing.**
   - A title and meta description for each route, a canonical URL, Open Graph and Twitter card tags with a static `og.png`, a favicon set and `theme-color`.
@@ -667,7 +665,7 @@ These are the final values, taken from `docs/product/mockups/assets/tokens.css`.
    - A pill: "Public preview · Open source · Agent-ready".
    - Headline: *"Know which projects a web change touches."*
    - A one-line subhead: watch the docs and pages your code relies on, and see the exact section that changed and every project that depends on it.
-   - Buttons: **Get started** and **Try the live demo** (FR-WEB-7).
+   - Button: **Get started**.
    - Visual: a **real screenshot of our Impact Inbox** in a browser frame, over the ripple-field background. On phones it switches to the phone Inbox in a device frame.
 3. **Kinds of pages watched:** one row (API docs, changelogs, status pages, policies, pricing pages, RSS feeds).
 4. **Problem → answer:** "Not every change matters." A generic page-monitor alert next to a SourceRipple impact that names the affected projects.
@@ -681,7 +679,7 @@ These are the final values, taken from `docs/product/mockups/assets/tokens.css`.
 7. **Developer section:** webhooks and MCP. Code panels highlighted with Shiki (payload, signature verification in Node, Python and Java, and a `curl` example) next to an MCP agent exchange and the client configuration.
 8. **Open source:** Apache-2.0, a GitHub link with the star count, and the contributing guide.
 9. **FAQ:** an accordion (what counts as a watch, how often pages are checked, JS-heavy pages, whether AI is used, what data is stored, whether it is free to use).
-10. **Closing call to action:** **Get started** and **Try the live demo**.
+10. **Closing call to action:** **Get started**.
 11. **Footer:** columns Product, Developers, Company and Legal, plus the license.
 
 **Quality bar.**
@@ -810,7 +808,6 @@ CRUD-complete entities: **Organization, Project, Watch, Dependency, WebhookEndpo
 | | `POST /auth/login` | public | 200 |
 | | `POST /auth/logout` | authenticated | 204 |
 | | `GET /auth/me` | authenticated | 200 |
-| | `POST /auth/demo-login` (only when the demo is enabled) | public, rate-limited | 200 |
 | **OrganizationController** | `POST /organizations` | MAINTAINER | 201 |
 | | `GET /organizations` | member | 200 |
 | | `GET /organizations/{orgId}` | member | 200 |
@@ -867,7 +864,6 @@ CRUD-complete entities: **Organization, Project, Watch, Dependency, WebhookEndpo
 | | `GET /admin/stats` | ADMIN | 200 |
 | | `PUT /admin/demo/fixture` | ADMIN | 200 |
 | | `GET /admin/demo/receiver/events` | ADMIN | 200 |
-| | `POST /admin/demo/reset` (P1) | ADMIN | 200 |
 | **SchedulerController** | `POST /internal/scheduler/tick` (not under `/api/v1`) | tick token | 200 / 401 / 409 |
 | **DemoController** | `GET /demo/vendor/{page}`, `POST /demo/receiver` (only when the demo is enabled) | public | 200 |
 
@@ -962,7 +958,7 @@ flowchart LR
 | `notify` | `ChangeNotification` abstractions and `NotificationChannel`s (InApp, Webhook) (Bridge); notifications; webhook endpoints; outbox dispatcher; signer |
 | `integration` | API keys, MCP tools |
 | `admin` | Admin services and controller |
-| `demo` | Fixture pages, demo receiver, seeder, demo login and reset (`@ConditionalOnProperty`) |
+| `demo` | Fixture pages, demo receiver and seeder (`@ConditionalOnProperty`) |
 | `shared` | Error envelope, global exception handler, request-ID filter, config properties, `GlobalFetchLimits` (Singleton), time and ID utilities |
 
 **Layering rules.**
@@ -1069,11 +1065,11 @@ Three-layer enforcement (§6.3). Every endpoint has a role or membership test (�
 ### NFR-SEC-7 Abuse controls on a public instance (open registration)
 - Quotas (FR-ORG-3, FR-WCH-3).
 - Minimum interval of 6 h in production.
-- Rate limits (Bucket4j or an in-memory token bucket; one instance per deployment): login 10 attempts per 15 min per IP and per email; preview, manual check and demo login as set in FR-WCH-1, FR-WCH-5 and FR-WEB-7. Exceeding a limit returns 429 `RATE_LIMITED` (`CHECK_RATE_LIMITED` for manual checks).
+- Rate limits (Bucket4j or an in-memory token bucket; one instance per deployment): login 10 attempts per 15 min per IP and per email; preview and manual check as set in FR-WCH-1 and FR-WCH-5. Exceeding a limit returns 429 `RATE_LIMITED` (`CHECK_RATE_LIMITED` for manual checks).
 - Admins can pause watches and disable users.
 - Per-host pacing.
 - A global cap of 200 active sources per instance (configurable).
-- Public marketing endpoints: demo login is limited to 10 per hour per IP. Request bodies are capped at 4 KB.
+- Public endpoints: request bodies are capped at 4 KB.
 
 ### NFR-SEC-8 HTTP hardening
 - Security headers: CSP `default-src 'self'`; `script-src 'self' 'wasm-unsafe-eval'` (Shiki); `style-src 'self' 'unsafe-inline'` (Radix, Sonner and Motion set inline styles); `img-src 'self' data:`; `connect-src 'self' https://api.github.com` (FR-WEB-8); `frame-ancestors 'none'`. Also `X-Content-Type-Options` and `Referrer-Policy`. No inline scripts.
@@ -1488,7 +1484,7 @@ Use **Singapore** everywhere, the nearest major region to the team (UTC+6): Rend
 | Exception handling | 5 | Error envelope, codes, global handler, request IDs (FR-API) |
 | Spring Security implemented | 5 | Session auth, CSRF, four authentication mechanisms in dedicated filter chains (session, API key, tick token, metrics basic auth) |
 | Password encryption | 3 | BCrypt (FR-AUTH-1) |
-| Role-based access enforced | 7 | Three-layer enforcement (§6.3); I4–I6; live demo |
+| Role-based access enforced | 7 | Three-layer enforcement (§6.3); I4–I6; seeded MAINTAINER and REVIEWER accounts on the deployment |
 | Unit test quality | 7 | 31 focused Mockito tests on real logic (§14.1) |
 | Integration tests | 5 | 17 MockMvc + Testcontainers tests (§14.2) |
 | Tests run in CI | 3 | `backend` job, required check; failing-then-fixed run kept |
@@ -1571,7 +1567,7 @@ Use **Singapore** everywhere, the nearest major region to the team (UTC+6): Rend
 | 6 | Change detection, dependencies and impacts | Ajoy | Imrul reviews | FR-EXT-6..9, FR-DEP, FR-IMP, golden flow; tests U19–U24, I6, I9–I11 | **Golden flow (Appendix A, version, change and impact results) green in CI**; the webhook and MCP results are verified in Phase 8 |
 | 7 | Baseline product screens | Ajoy | Imrul reviews UI conventions | Functional S3, S4 (tiles), S5, S6, S7, S8 (basic diff), S9 (table view), S10 (basic triage), S14 on the Phase 3 shells | The whole core loop is usable in the browser end to end |
 | 8 | Integrations and admin | Imrul | Ajoy reviews | FR-NTF + S12, FR-WHK + S11, FR-KEY, FR-MCP, FR-ADM-2..4 + S13; extends the Phase 6 change transaction with notification and outbox rows (FR-NTF, FR-WHK-3). Tests U25–U27, U29, I12, I14 | Signed webhook DELIVERED to the demo receiver; admin console works |
-| 9 | Observability and marketing site | Imrul | Ajoy reviews | §18 (Actuator, metrics, Prometheus, Grafana), FR-WEB-7 (demo login and reset), §8.6 landing, legal and SEO (FR-WEB-1..3, 8..11), built to the mockups | Grafana dashboard live through Compose; landing and legal pages reach Lighthouse ≥ 90 locally |
+| 9 | Observability and marketing site | Imrul | Ajoy reviews | §18 (Actuator, metrics, Prometheus, Grafana), §8.6 landing, legal and SEO (FR-WEB-1..3, 8..11), built to the mockups | Grafana dashboard live through Compose; landing and legal pages reach Lighthouse ≥ 90 locally |
 | 10 | Polish and hardening | Lead | **Imrul:** motion and accessibility pass. **Ajoy:** core bug fixes, pattern diagrams | Polish against the mockups (⌘K, keyboard triage, S9 graph, split/unified diff, responsive), test audit (≥ 30 unit / 16 IT), security review, failing-then-fixed CI evidence, README (§20.1), demo script | All P0 and P1 items done except deployment; CI green |
 | 11 | Deployments and release | Lead | **Ajoy:** production smoke tests. **Imrul** reviews | §17.3 Render web service + Render Postgres, `deploy-render` job with SHA check, `scheduler-tick.yml`; §17.4 Cloud Run + Neon B + Cloud Scheduler + `deploy-cloudrun`; README deployment section; §17.5 runbook; two rehearsals; backup video; release `develop → main` | Both public URLs serve the release SHA; the golden flow passes on Render; the demo has been rehearsed |
 
@@ -1667,7 +1663,7 @@ The core idea is unchanged. These are compliance fixes (C), feasibility fixes (F
 | 29 | §05 | UI aesthetics unspecified | Dark-first, Hatchet-inspired design language and frontend stack (§8) | S |
 | 30 | §25 | Apache-2.0 as a candidate | Apache-2.0, public from day one (DEC-01) | S |
 | 31 | §25 | "Optional hosted offering" as a vague future | Open source; hosted paid plans could come after the course and are out of scope (DEC-14) | S |
-| 32 | §05 | No public site | Production-quality landing page, demo login, legal pages, SEO; no pricing or payments (DEC-15, FR-WEB) | S |
+| 32 | §05 | No public site | Production-quality landing page, legal pages, SEO; no pricing or payments (DEC-15, FR-WEB) | S |
 
 ### Decision register
 | ID | Decision |

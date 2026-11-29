@@ -1,5 +1,7 @@
-import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
+import { useState } from 'react';
+
+import { REPO_URL } from '@/marketing/hooks/useGitHubRepo';
 
 interface FaqItem {
   id: string;
@@ -17,14 +19,13 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'frequency',
     question: 'How often are pages checked?',
-    answer:
-      'Checks run on schedules you choose: as fast as every 15 minutes, or daily. Each watch sets its own interval.',
+    answer: 'Each watch sets its own interval: daily by default, and as often as every 6 hours.',
   },
   {
     id: 'javascript',
     question: 'Does it work on JavaScript-heavy pages?',
     answer:
-      'We fetch static HTML and RSS feeds directly. For client-rendered pages, we capture the rendered DOM without executing untrusted scripts.',
+      'We read server-rendered HTML and RSS feeds, and never run page scripts. A page that only renders in the browser is marked unsupported, so you can watch its feed instead.',
   },
   {
     id: 'ai',
@@ -61,8 +62,10 @@ export function FaqAccordion() {
           <div key={item.id} className="faq-item">
             <button
               type="button"
+              id={`faq-q-${item.id}`}
               className="faq-q"
               aria-expanded={isOpen}
+              aria-controls={`faq-a-${item.id}`}
               onClick={() => toggle(item.id)}
             >
               {item.question}
@@ -72,7 +75,11 @@ export function FaqAccordion() {
                 <Plus className="lucide" aria-hidden="true" />
               )}
             </button>
-            {isOpen && <p className="faq-a">{item.answer}</p>}
+            {isOpen && (
+              <p id={`faq-a-${item.id}`} className="faq-a" aria-labelledby={`faq-q-${item.id}`}>
+                {item.answer}
+              </p>
+            )}
           </div>
         );
       })}
@@ -88,12 +95,7 @@ export function FaqSection() {
           <h2 className="m-h2">Questions</h2>
           <p className="m-text">
             Something else?{' '}
-            <a
-              href="https://github.com/khalid999devs/SourceRipple/issues"
-              target="_blank"
-              rel="noreferrer"
-              className="link"
-            >
+            <a href={`${REPO_URL}/issues`} target="_blank" rel="noreferrer" className="link">
               Ask on GitHub
             </a>
             .

@@ -35,7 +35,7 @@ Users can register, log in, log out and read `/auth/me` with server sessions in 
 - [ ] `identity/application/UserAccountService.java`: `setEnabled` deletes the user's sessions via `FindByIndexNameSessionRepository` (FR-AUTH-7); `replaceRoles` enforces R4 (used by the FR-ADM-1 API in section G).
 
 ### D. Security filter chain and CSRF (§6.3 layer 1, FR-AUTH-6)
-- [ ] `identity/infrastructure/SecurityConfig.java`: session chain with the URL rules of §6.3 (`/api/v1/auth/register|login|demo-login`, `/api/v1/public/**`, `/actuator/health|info`, `/v3/api-docs/**`, `/swagger-ui/**`, SPA assets and marketing routes public; `/api/v1/admin/**` `hasRole('ADMIN')`; rest authenticated). Tick, metrics and API-key chains are added in Phases 5, 9 and 8 with `@Order` before this one.
+- [ ] `identity/infrastructure/SecurityConfig.java`: session chain with the URL rules of §6.3 (`/api/v1/auth/register|login`, `/api/v1/public/**`, `/actuator/health|info`, `/v3/api-docs/**`, `/swagger-ui/**`, SPA assets and marketing routes public; `/api/v1/admin/**` `hasRole('ADMIN')`; rest authenticated). Tick, metrics and API-key chains are added in Phases 5, 9 and 8 with `@Order` before this one.
 - [ ] CSRF: SPA cookie-to-header (`XSRF-TOKEN` / `X-XSRF-TOKEN`) using the documented setup for the pinned Spring Security version (built-in SPA option, or `CookieCsrfTokenRepository.withHttpOnlyFalse()` + SPA request handler + `CsrfCookieFilter`). CORS disabled (NFR-SEC-8).
 - [ ] `JsonAuthenticationEntryPoint` (401 `UNAUTHENTICATED`) and `JsonAccessDeniedHandler` (403 `FORBIDDEN`) writing the §10.2 envelope; no login page or redirects.
 - [ ] `DatabaseUserDetailsService`: authorities `ROLE_<name>`; disabled users rejected.

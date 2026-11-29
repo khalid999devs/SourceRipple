@@ -68,7 +68,7 @@ All errors leave through `shared/api/GlobalExceptionHandler` as `{error, message
 | `UNSUPPORTED_CONTENT` | 422 | `content.application.UnsupportedContentException` | `SourceAdapterFactory` |
 | `SECTION_NOT_FOUND` | 422 | `UnprocessableException(SECTION_NOT_FOUND)` | `DependencyService` |
 | `CHECK_RATE_LIMITED` | 429 | `RateLimitedException(CHECK_RATE_LIMITED, retryAfter)` + `Retry-After` | manual check (FR-WCH-5) |
-| `RATE_LIMITED` | 429 | `RateLimitedException(RATE_LIMITED, retryAfter)` + `Retry-After` | login, preview, demo login (NFR-SEC-7) |
+| `RATE_LIMITED` | 429 | `RateLimitedException(RATE_LIMITED, retryAfter)` + `Retry-After` | login, preview (NFR-SEC-7) |
 | `INTERNAL_ERROR` | 500 | any other `Exception` (logged with stack trace) | handler fallback |
 
 The PRD lists this as the *initial* set; new codes need a PRD change first. `ErrorCode` is an enum in `shared/api/ErrorCode.java`; exceptions carry an `ErrorCode`, never a free-text code.

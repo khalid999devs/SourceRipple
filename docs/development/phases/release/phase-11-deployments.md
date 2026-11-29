@@ -45,7 +45,7 @@ Step-by-step commands and click paths are in [deployment-runbook.md](../../guide
 - [ ] Golden flow on Render (Appendix A): admin switches fixture to v2 → maintainer **Check now** → change detail → 2 NEW impacts, 0 Fitness → delivery DELIVERED, receiver "signature valid" → reset fixture to v1.
 - [ ] Roles: reviewer has no New watch; forced write → 403; reviewer `/api/v1/admin/users` → 403.
 - [ ] SSRF: preview `http://169.254.169.254/` → 422 `SOURCE_FETCH_BLOCKED`.
-- [ ] Landing, legal pages and demo login work on the public URL.
+- [ ] Landing and legal pages work on the public URL, and the seeded demo accounts log in with their passwords.
 - [ ] Record results as a checklist comment on the release PR.
 
 ### E. Demo readiness (Lead, all present) (§17.5, §20.2)

@@ -5,8 +5,8 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground hover:bg-primary/90',
-        secondary: 'border border-border bg-surface-2 text-foreground hover:bg-surface-2/80',
+        default: 'bg-primary text-primary-foreground hover:bg-primary-hover',
+        secondary: 'border border-border-strong bg-surface-2 text-foreground hover:bg-surface-3',
         ghost: 'text-muted-foreground hover:bg-surface-2 hover:text-foreground',
         outline: 'border border-border bg-transparent hover:bg-surface-2',
         destructive: 'bg-destructive text-white hover:bg-destructive/90',
@@ -15,13 +15,20 @@ export const buttonVariants = cva(
       size: {
         default: 'h-9 px-4 py-2',
         sm: 'h-8 px-3',
+        md: 'h-[32px] gap-1.5 px-[12px] text-[13px]',
         lg: 'h-10 px-6',
+        xl: 'h-[44px] gap-1.5 px-[20px] text-[15px]',
         icon: 'size-9',
+      },
+      shape: {
+        default: '',
+        pill: 'rounded-full',
       },
     },
     defaultVariants: {
       variant: 'default',
       size: 'default',
+      shape: 'default',
     },
   },
 );

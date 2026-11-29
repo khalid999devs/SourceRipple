@@ -507,9 +507,12 @@
 }
 
 @media (max-width: 720px) {
+  .bento,
   .dev,
   .oss,
-  .duo,
+  .duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
 
   .activity-grid {
     grid-template-columns: repeat(36, minmax(0, 1fr));

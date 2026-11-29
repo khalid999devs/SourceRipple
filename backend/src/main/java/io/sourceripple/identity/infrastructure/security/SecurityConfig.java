@@ -92,8 +92,7 @@ public class SecurityConfig {
 
         auth.dispatcherTypeMatchers(DispatcherType.FORWARD, DispatcherType.ERROR)
                 .permitAll()
-                .requestMatchers(
-                        HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/demo-login")
+                .requestMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login")
                 .permitAll()
                 .requestMatchers("/api/v1/public/**")
                 .permitAll()
