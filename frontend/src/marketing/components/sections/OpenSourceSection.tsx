@@ -1,10 +1,16 @@
 import { ArrowRight, GitFork, Scale, Star, Users } from 'lucide-react';
-import { ActivityGrid } from '../ActivityGrid';
-import { GitHubIcon } from '../GitHubStars';
-import { useGitHubStars } from '../../hooks/useGitHubStars';
+
+import { Badge } from '@/components/ui/display/badge';
+import { Button } from '@/components/ui/form/button';
+import { ActivityGrid } from '@/marketing/components/ActivityGrid';
+import { CTA_CLASS } from '@/marketing/components/cta';
+import { GitHubIcon } from '@/marketing/components/GitHubStars';
+import { REPO_URL, useGitHubRepo } from '@/marketing/hooks/useGitHubRepo';
+
+const LANGUAGE_COLORS = ['var(--violet)', 'var(--primary)', 'var(--surface-3)'];
 
 export function OpenSourceSection() {
-  const stars = useGitHubStars() ?? 54;
+  const repo = useGitHubRepo();
 
   return (
     <section className="m-section">
@@ -12,21 +18,17 @@ export function OpenSourceSection() {
         <div>
           <h2 className="m-h2">Open source, Apache-2.0</h2>
           <p className="m-text">
-            Read the code, open an issue or send a pull request. The roadmap
-            lives in the open.
+            Read the code, open an issue or send a pull request. The roadmap lives in the open.
           </p>
           <div className="m-ctas">
+            <Button asChild variant="secondary" size="xl" shape="pill" className={CTA_CLASS}>
+              <a href={REPO_URL} target="_blank" rel="noreferrer">
+                <GitHubIcon />
+                Star on GitHub
+              </a>
+            </Button>
             <a
-              href="https://github.com/khalid999devs/SourceRipple"
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-secondary btn-lg btn-pill"
-            >
-              <Star className="lucide fill-current" aria-hidden="true" />
-              Star on GitHub
-            </a>
-            <a
-              href="https://github.com/khalid999devs/SourceRipple/blob/develop/CONTRIBUTING.md"
+              href={`${REPO_URL}/blob/develop/CONTRIBUTING.md`}
               target="_blank"
               rel="noreferrer"
               className="link more"
@@ -40,10 +42,10 @@ export function OpenSourceSection() {
         <article className="m-panel">
           <div className="panel-head">
             <span className="who">
-              <GitHubIcon className="lucide" />
+              <GitHubIcon />
               khalid999devs / SourceRipple
             </span>
-            <span className="tag">Public</span>
+            <Badge variant="tag">Public</Badge>
           </div>
 
           <div className="repo-body">
@@ -51,43 +53,48 @@ export function OpenSourceSection() {
               Change intelligence for the web dependencies of software teams.
             </p>
 
-            <div>
-              <div className="langs">
-                <span style={{ width: '58%', background: 'var(--violet)' }} />
-                <span style={{ width: '38%', background: 'var(--primary)' }} />
-                <span style={{ flex: 1, background: 'var(--surface-3)' }} />
+            {repo?.languages && (
+              <div>
+                <div className="langs">
+                  {repo.languages.map((language, index) => (
+                    <span
+                      key={language.name}
+                      style={{ width: `${language.percent}%`, background: LANGUAGE_COLORS[index] }}
+                    />
+                  ))}
+                </div>
+                <div className="langs-key">
+                  {repo.languages.map((language, index) => (
+                    <span key={language.name}>
+                      <i style={{ background: LANGUAGE_COLORS[index] }} />
+                      {language.name} {language.percent}%
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="langs-key">
-                <span>
-                  <i style={{ background: 'var(--violet)' }} />
-                  Java 58%
-                </span>
-                <span>
-                  <i style={{ background: 'var(--primary)' }} />
-                  TypeScript 38%
-                </span>
-                <span>
-                  <i style={{ background: 'var(--surface-3)' }} />
-                  Other 4%
-                </span>
-              </div>
-            </div>
+            )}
 
-            <ActivityGrid />
+            {repo?.weeks && repo.weeks.length > 0 && <ActivityGrid weeks={repo.weeks} />}
 
             <div className="repo-stats">
-              <span>
-                <Star className="lucide" aria-hidden="true" />
-                {stars}
-              </span>
-              <span>
-                <GitFork className="lucide" aria-hidden="true" />
-                6
-              </span>
-              <span>
-                <Users className="lucide" aria-hidden="true" />
-                3 contributors
-              </span>
+              {repo?.stars != null && (
+                <span>
+                  <Star className="lucide" aria-hidden="true" />
+                  {repo.stars}
+                </span>
+              )}
+              {repo?.forks != null && (
+                <span>
+                  <GitFork className="lucide" aria-hidden="true" />
+                  {repo.forks}
+                </span>
+              )}
+              {repo?.contributors != null && (
+                <span>
+                  <Users className="lucide" aria-hidden="true" />
+                  {repo.contributors} {repo.contributors === 1 ? 'contributor' : 'contributors'}
+                </span>
+              )}
               <span>
                 <Scale className="lucide" aria-hidden="true" />
                 Apache-2.0

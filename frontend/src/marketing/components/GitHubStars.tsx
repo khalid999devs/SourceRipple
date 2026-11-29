@@ -1,7 +1,6 @@
 import { Star } from 'lucide-react';
-import { useGitHubStars } from '../hooks/useGitHubStars';
 
-export function GitHubIcon({ className }: { className?: string }) {
+export function GitHubIcon({ className = 'lucide' }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -10,7 +9,7 @@ export function GitHubIcon({ className }: { className?: string }) {
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={className ?? 'lucide'}
+      className={className}
       aria-hidden="true"
     >
       <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
@@ -19,16 +18,13 @@ export function GitHubIcon({ className }: { className?: string }) {
   );
 }
 
-export function GitHubStarsBadge({ className }: { className?: string }) {
-  const stars = useGitHubStars();
-
+export function GitHubStarsBadge({ stars }: { stars: number | null }) {
   if (stars === null) {
     return null;
   }
-
   return (
-    <span className={className ?? 'stars'}>
-      <Star className="size-3.5 fill-current" />
+    <span className="stars">
+      <Star className="lucide" aria-hidden="true" />
       {stars}
     </span>
   );
