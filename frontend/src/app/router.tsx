@@ -26,11 +26,6 @@ export const router = createBrowserRouter([
               import('@/marketing/pages/LandingPage').then((m) => ({ Component: m.LandingPage })),
           },
           {
-            path: 'pricing',
-            lazy: () =>
-              import('@/marketing/pages/PricingPage').then((m) => ({ Component: m.PricingPage })),
-          },
-          {
             path: 'privacy',
             lazy: () =>
               import('@/marketing/pages/PrivacyPage').then((m) => ({ Component: m.PrivacyPage })),

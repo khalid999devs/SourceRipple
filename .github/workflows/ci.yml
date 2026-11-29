@@ -138,7 +138,7 @@ jobs:
       - name: Smoke test
         run: |
           curl -fsS http://localhost:8080/ | grep -q '<div id="root"></div>'
-          curl -fsS http://localhost:8080/pricing | grep -q '<div id="root"></div>'
+          curl -fsS http://localhost:8080/login | grep -q '<div id="root"></div>'
           curl -fsS http://localhost:8080/actuator/info | grep -q "${GITHUB_SHA}"
           status="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/actuator/prometheus)"
           test "$status" = "401"

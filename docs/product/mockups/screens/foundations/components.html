@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Components · SourceRipple</title>
+  <link rel="stylesheet" href="../../assets/tokens.css">
+  <link rel="stylesheet" href="../../assets/components.css">
+  <script src="../../assets/lucide.min.js"></script>
+  <style>
+    body {
+      padding: 56px 64px 72px;
+    }
+
+    .board-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .board-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .board-title .brand {
+      width: 30px;
+      height: 30px;
+    }
+
+    .board-meta {
+      text-align: right;
+      font: 400 12px/1.7 var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .block {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 40px;
+      padding: 32px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .block-name {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .block-desc {
+      margin-top: 8px;
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+
+    .demo {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .demo + .demo {
+      margin-top: 16px;
+    }
+
+    .demo-label {
+      width: 96px;
+      font: 400 11px var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .cols-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .cols-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .spin {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(3, 19, 24, 0.3);
+      border-top-color: var(--primary-fg);
+    }
+
+    .tip-wrap {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .textarea {
+      height: 72px;
+      align-items: flex-start;
+      padding-top: 9px;
+    }
+
+    .prefix {
+      color: var(--fg-subtle);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font: 400 12px var(--font-mono);
+      color: var(--fg-muted);
+    }
+
+    .static {
+      position: relative;
+      inset: auto;
+      transform: none;
+      top: auto;
+      left: auto;
+    }
+
+    .mini-sheet {
+      position: relative;
+      height: 260px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .mini-sheet .sheet {
+      position: absolute;
+      width: 72%;
+    }
+
+    .mini-sheet .ghost-row {
+      height: 10px;
+      margin: 18px 16px;
+      width: 30%;
+      border-radius: 4px;
+      background: var(--surface-2);
+    }
+
+    .state {
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .state .card-head {
+      padding: 10px 14px;
+    }
+
+    .state-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .state-icon {
+      display: inline-flex;
+      color: var(--fg-muted);
+    }
+
+    .state-icon .lucide {
+      width: 22px;
+      height: 22px;
+      stroke-width: 1.5;
+    }
+
+    .state-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .state-text {
+      max-width: 260px;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .sk-row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+      padding: 8px 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="board-head">
+    <div>
+      <div class="board-title"><span data-brand></span>Components</div>
+      <p class="muted" style="margin-top:8px">Built on shadcn/ui and Radix primitives, styled with the Midnight tokens. Class names match <span class="mono">assets/components.css</span>.</p>
+    </div>
+    <div class="board-meta">Every interactive element has hover, focus and disabled states<br>Focus ring · 3 px Ripple Cyan at 10%</div>
+  </header>
+
+  <section class="block">
+    <div>
+      <div class="block-name">Buttons</div>
+      <p class="block-desc">One primary per view. Destructive actions are never primary and always confirm. Disabled controls explain why.</p>
+    </div>
+    <div>
+      <div class="demo"><span class="demo-label">variants</span><a class="btn btn-primary"><i data-lucide="plus"></i>New watch</a><a class="btn btn-secondary">Edit</a><a class="btn btn-ghost">Cancel</a><a class="btn btn-danger"><i data-lucide="trash-2"></i>Revoke key</a></div>
+      <div class="demo"><span class="demo-label">sizes</span><a class="btn btn-primary btn-lg">Check now</a><a class="btn btn-primary">Check now</a><a class="btn btn-primary btn-sm">Check now</a><a class="btn btn-secondary btn-icon"><i data-lucide="ellipsis"></i></a><a class="btn btn-secondary btn-sm btn-icon" style="width:26px"><i data-lucide="copy"></i></a></div>
+      <div class="demo"><span class="demo-label">states</span><a class="btn btn-primary"><span class="spin"></span>Checking…</a><a class="btn btn-primary" style="box-shadow:0 0 0 3px var(--primary-soft),0 0 0 1px var(--primary-hover) inset">Focused</a><span class="tip-wrap"><span class="tooltip">Requires MAINTAINER</span><a class="btn btn-primary" disabled><i data-lucide="plus"></i>New watch</a></span><a class="btn btn-primary btn-lg btn-pill">Get started</a><span class="hint">pill · marketing only</span></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div>
+      <div class="block-name">Inputs</div>
+      <p class="block-desc">Every input has a visible label. Errors name the problem and how to fix it, under the field.</p>
+    </div>
+    <div>
+    <div class="cols-3">
+      <div class="field"><span class="label">Organization name</span><div class="input">Demo Org</div><span class="hint">Shown to members you invite.</span></div>
+      <div class="field"><span class="label">URL to watch</span><div class="input is-focus"><span class="mono" style="font-size:12.5px">https://demo.sourceripple.dev/demo/vendor/payments</span></div><span class="hint">HTML pages and RSS/Atom feeds.</span></div>
+      <div class="field"><span class="label">Password</span><div class="input is-error">••••••</div><span class="error-text">Use at least 10 characters.</span></div>
+      <div class="field"><span class="label">Search</span><div class="input"><i data-lucide="search" class="subtle"></i><span class="placeholder">Filter by name or URL</span></div></div>
+      <div class="field"><span class="label">Check interval</span><div class="input"><span>Every 24 hours</span><span class="spacer"></span><i data-lucide="chevron-down" class="subtle"></i></div></div>
+      <div class="field"><span class="label">Note <span class="subtle">· required to dismiss</span></span><div class="input textarea"><span class="placeholder">Why is this not relevant?</span></div></div>
+    </div>
+    <div class="demo" style="margin-top:20px">
+      <span class="toggle-row"><span class="checkbox is-on"><i data-lucide="check"></i></span>payments/parameters</span>
+      <span class="toggle-row"><span class="checkbox"></span>payments/errors</span>
+      <span class="toggle-row"><span class="radio is-on"></span>Selected sections</span>
+      <span class="toggle-row"><span class="radio"></span>Whole page</span>
+      <span class="toggle-row"><span class="switch is-on"></span>Notify on change</span>
+      <span class="toggle-row"><span class="switch"></span>Paused</span>
+    </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div>
+      <div class="block-name">Data marks</div>
+      <p class="block-desc">Badges carry status (caps). Tags carry type in plain words. Counts carry attention. Confidence shows only when UNCERTAIN. Anything copyable shows a copy icon and toasts on click.</p>
+    </div>
+    <div>
+      <div class="demo"><span class="demo-label">badges</span><span class="badge badge-amber">NEW</span><span class="badge badge-sky">INVESTIGATING</span><span class="badge badge-emerald">RESOLVED</span><span class="badge">DISMISSED</span><span class="badge badge-orange">UNCERTAIN</span><span class="badge badge-amber badge-pulse">RETRYING</span><span class="badge badge-sky">CHECKING</span></div>
+      <div class="demo"><span class="demo-label">tags</span><span class="tag">Service</span><span class="tag">Code component</span><span class="tag">Whole page</span><span class="tag">Sections · 1</span><span class="tag">HTML</span><span class="tag">RSS</span><span class="tag">v12</span></div>
+      <div class="demo"><span class="demo-label">misc</span><span class="count">2</span><span class="kbd">⌘K</span><span class="kbd">j</span><span class="kbd">k</span><span class="avatar">KH</span><span class="avatar">RI</span><span class="avatar avatar-sq">D</span><span class="copy">chg_7Hk2pQ<i data-lucide="copy"></i></span><span class="copy">sr_k3x9_••••••••<i data-lucide="copy"></i></span><span class="mono muted" style="font-size:12px">2h ago</span><span class="tip-wrap"><span class="tooltip mono">2026-11-29 14:02:11 UTC</span><span class="mono" style="font-size:12px;border-bottom:1px dashed var(--border-strong)">2h ago</span></span></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div>
+      <div class="block-name">Navigation</div>
+      <p class="block-desc">Tabs switch views of one object. Segmented controls switch display modes. Dashed chips are unset filters; solid chips are set.</p>
+    </div>
+    <div>
+      <div class="tabs" style="max-width:720px"><span class="tab is-active">Watches <span class="count" style="background:var(--surface-3);color:var(--fg-muted)">4</span></span><span class="tab">Dependencies</span><span class="tab">Changes</span><span class="tab">Impacts</span><span class="tab">Webhooks</span><span class="tab">API keys</span><span class="tab">Settings</span></div>
+      <div class="demo" style="margin-top:20px">
+        <span class="seg"><span class="is-on"><i data-lucide="columns-2"></i>Split</span><span><i data-lucide="rows-2"></i>Unified</span></span>
+        <span class="seg"><span class="is-on">Table</span><span>Graph</span></span>
+        <span class="chip is-set"><i data-lucide="circle-dot"></i>Status: NEW<i data-lucide="x"></i></span>
+        <span class="chip"><i data-lucide="plus"></i>Project</span>
+        <span class="chip"><i data-lucide="plus"></i>Confidence</span>
+        <span class="spacer"></span>
+        <span class="pager"><a class="btn btn-secondary btn-sm btn-icon" style="width:26px"><i data-lucide="chevron-left"></i></a>1–20 of 48<a class="btn btn-secondary btn-sm btn-icon" style="width:26px"><i data-lucide="chevron-right"></i></a></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div>
+      <div class="block-name">Table</div>
+      <p class="block-desc">48 px rows, mono caps headers, hairline dividers. Hover lifts the row; selection adds a cyan edge and opens the detail sheet.</p>
+    </div>
+    <div class="card">
+      <table class="table">
+        <thead><tr><th>Source</th><th>Mode</th><th>Status</th><th>Last check</th><th>Next check</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><div class="cell-title">Payments API docs</div><div class="cell-sub mono">demo.sourceripple.dev/demo/vendor/payments</div></td><td><span class="tag">Sections · 1</span></td><td><span class="badge badge-emerald">ACTIVE</span></td><td class="mono muted">2h ago</td><td class="mono muted">in 22h</td><td style="text-align:right"><i data-lucide="ellipsis" class="subtle"></i></td></tr>
+          <tr class="is-hover"><td><div class="cell-title">Vendor status feed</div><div class="cell-sub mono">demo.sourceripple.dev/demo/vendor/feed.xml</div></td><td><span class="tag">Whole page</span></td><td><span class="badge badge-emerald">ACTIVE</span></td><td class="mono muted">1h ago</td><td class="mono muted">in 5h</td><td style="text-align:right"><i data-lucide="ellipsis" class="subtle"></i></td></tr>
+          <tr class="is-selected"><td><div class="cell-title">Acme Shipping status</div><div class="cell-sub mono">status.acme-shipping.io</div></td><td><span class="tag">Whole page</span></td><td><span class="badge badge-rose">ERROR</span></td><td class="mono muted">15m ago · 503</td><td class="mono muted">retry in 15m</td><td style="text-align:right"><i data-lucide="ellipsis" class="subtle"></i></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="block">
+    <div>
+      <div class="block-name">Feedback</div>
+      <p class="block-desc">Alerts sit inline with the content they describe. Toasts confirm actions and always include the requestId on errors.</p>
+    </div>
+    <div class="cols-2">
+      <div class="stack" style="gap:10px">
+        <div class="alert alert-sky"><i data-lucide="info"></i><div><b>Robots.txt allows this page.</b> <span class="muted">We'll check at most once every 24 hours.</span></div></div>
+        <div class="alert alert-amber"><i data-lucide="triangle-alert"></i><div><b>This page renders with JavaScript.</b> <span class="muted">Some content may be missing from checks.</span></div></div>
+        <div class="alert alert-rose"><i data-lucide="octagon-x"></i><div><b>Check failed: 503 Service Unavailable.</b> <span class="muted">Retrying in 15m (attempt 2 of 5).</span></div></div>
+      </div>
+      <div class="stack" style="gap:10px">
+        <div class="toast"><i data-lucide="circle-check" style="color:var(--emerald)"></i><div><b>Copied</b><div class="muted">chg_7Hk2pQ</div></div></div>
+        <div class="toast"><i data-lucide="circle-x" style="color:var(--rose)"></i><div><b>Couldn't resolve impact</b><div class="muted">Someone changed it first. Refresh and try again.</div><div class="copy" style="margin-top:6px">req_8fK2m9<i data-lucide="copy"></i></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div>
+      <div class="block-name">Overlays</div>
+      <p class="block-desc">Menus for row actions, dialogs for confirmations, sheets for detail. Sheets keep the list visible and update <span class="mono">?selected=</span>.</p>
+    </div>
+    <div class="cols-3" style="align-items:start">
+      <div class="popover" style="padding:6px;width:220px">
+        <div class="menu-item is-hover"><i data-lucide="refresh-cw"></i>Check now</div>
+        <div class="menu-item"><i data-lucide="pencil"></i>Edit watch</div>
+        <div class="menu-item"><i data-lucide="pause"></i>Pause</div>
+        <div class="divider" style="margin:6px 4px"></div>
+        <div class="menu-item" style="color:var(--rose)"><i data-lucide="trash-2" style="color:var(--rose)"></i>Delete watch</div>
+      </div>
+      <div class="dialog static" style="width:auto">
+        <div class="dialog-head"><div class="dialog-title">Dismiss impact?</div><p class="muted" style="margin-top:6px;font-size:13px">checkout-module · Mobile Checkout. A note is required.</p></div>
+        <div class="dialog-body"><div class="input textarea"><span>Field rename doesn't affect the module's card flow.</span></div></div>
+        <div class="dialog-foot"><a class="btn btn-ghost">Cancel</a><a class="btn btn-secondary">Dismiss</a></div>
+      </div>
+      <div class="mini-sheet">
+        <div class="ghost-row"></div><div class="ghost-row" style="width:20%"></div><div class="ghost-row" style="width:26%"></div>
+        <div class="overlay" style="position:absolute"></div>
+        <div class="sheet" style="position:absolute">
+          <div class="sheet-head" style="padding:12px 14px"><span class="badge badge-amber">NEW</span><span class="cell-title" style="font-size:12px">payment-service</span><span class="spacer"></span><i data-lucide="x" class="subtle"></i></div>
+          <div class="sheet-body" style="padding:14px;gap:10px"><div class="skeleton" style="height:10px;width:70%"></div><div class="skeleton" style="height:56px"></div><div class="skeleton" style="height:10px;width:50%"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div>
+      <div class="block-name">Evidence</div>
+      <p class="block-desc">Diffs use word-level highlights in mono. Code and payloads use one block style with a copy button.</p>
+    </div>
+    <div class="cols-2">
+      <div class="card" style="overflow:hidden">
+        <div class="card-head"><span class="mono" style="font-size:12px">payments/parameters</span><span class="badge badge-amber">MODIFIED</span></div>
+        <div class="diff" style="padding:8px 0">
+          <div class="diff-line"><span class="ln">14</span><span>amount · integer · required</span></div>
+          <div class="diff-line del"><span class="ln">15</span><span><del>customer_id</del> · string · required — <del>The customer's ID.</del></span></div>
+          <div class="diff-line add"><span class="ln">15</span><span><ins>customer_reference</ins> · string · required — <ins>Your reference for the customer.</ins></span></div>
+          <div class="diff-line"><span class="ln">16</span><span>currency · string · optional</span></div>
+        </div>
+      </div>
+      <div class="code"><span class="c">// impact.detected · X-SR-Signature: t=1764424931,v1=5f2c…</span>
+{
+  <span class="k">"event"</span>: <span class="s">"impact.detected"</span>,
+  <span class="k">"eventId"</span>: <span class="s">"evt_01JF8Q2K9X"</span>,
+  <span class="k">"changeId"</span>: <span class="s">"chg_7Hk2pQ"</span>,
+  <span class="k">"impacts"</span>: <span class="n">2</span>
+}</div>
+    </div>
+  </section>
+
+  <section class="block" style="border-bottom:0">
+    <div>
+      <div class="block-name">Data view states</div>
+      <p class="block-desc">Every list and detail view designs all seven states. Messages say what happened and the next step.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      <div class="card state"><div class="card-head"><span class="section-label">Loading</span></div><div class="state-body" style="align-items:stretch">
+        <div class="sk-row"><div class="skeleton" style="width:56px;height:20px;border-radius:999px"></div><div class="skeleton" style="flex:1;height:10px"></div></div>
+        <div class="sk-row"><div class="skeleton" style="width:56px;height:20px;border-radius:999px"></div><div class="skeleton" style="flex:1;height:10px"></div></div>
+        <div class="sk-row"><div class="skeleton" style="width:56px;height:20px;border-radius:999px"></div><div class="skeleton" style="width:60%;height:10px"></div></div>
+      </div></div>
+      <div class="card state"><div class="card-head"><span class="section-label">Empty</span></div><div class="state-body"><div class="ripple-mark" style="width:48px;height:48px"><span></span><span style="inset:10px"></span><span style="inset:19px"></span></div><div class="state-title">No impacts to review</div><div class="state-text">When a watched section changes, affected dependencies show up here.</div></div></div>
+      <div class="card state"><div class="card-head"><span class="section-label">Error</span></div><div class="state-body"><span class="state-icon"><i data-lucide="circle-x" style="color:var(--rose)"></i></span><div class="state-title">Couldn't load changes</div><div class="state-text">The server didn't respond. <span class="copy">req_8fK2m9<i data-lucide="copy"></i></span></div><a class="btn btn-secondary btn-sm"><i data-lucide="refresh-cw"></i>Retry</a></div></div>
+      <div class="card state"><div class="card-head"><span class="section-label">Forbidden</span></div><div class="state-body"><span class="state-icon"><i data-lucide="lock"></i></span><div class="state-title">This needs the ADMIN role</div><div class="state-text">Ask an admin to change your roles.</div></div></div>
+      <div class="card state"><div class="card-head"><span class="section-label">Blocked</span></div><div class="state-body"><span class="state-icon"><i data-lucide="shield-ban" style="color:var(--rose)"></i></span><div class="state-title">We can't fetch this address</div><div class="state-text">It points to a private network. <span class="mono">SOURCE_FETCH_BLOCKED</span></div></div></div>
+      <div class="card state"><div class="card-head"><span class="section-label">Uncertain match</span></div><div class="state-body"><span class="badge badge-orange">UNCERTAIN</span><div class="state-title">Section may have moved</div><div class="state-text">"payments/limits" wasn't found by key. We matched it by content with 72% similarity.</div></div></div>
+      <div class="card state"><div class="card-head"><span class="section-label">Unsupported page</span></div><div class="state-body"><span class="state-icon"><i data-lucide="code-xml" style="color:var(--amber)"></i></span><div class="state-title">This page needs JavaScript</div><div class="state-text">We read the HTML the server sends. Try the vendor's RSS feed or API reference instead.</div></div></div>
+      <div class="card state"><div class="card-head"><span class="section-label">Offline</span></div><div class="state-body"><span class="state-icon"><i data-lucide="wifi-off"></i></span><div class="state-title">You're offline</div><div class="state-text">Showing data from 3m ago. We'll refresh when you reconnect.</div><a class="btn btn-secondary btn-sm">Retry now</a></div></div>
+    </div>
+  </section>
+
+  <script src="../../assets/shell.js"></script>
+</body>
+</html>

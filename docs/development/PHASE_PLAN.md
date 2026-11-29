@@ -6,9 +6,9 @@ Derived from PRD §21 (team, phases, calendar, collaboration, scope cuts) and §
 
 | Member | GitHub | Phases led | Role in other phases |
 |---|---|---|---|
-| **Khalid** (Lead, repository owner) | `khalid999devs` | 1, 8–11 (10 and 11 alone) | Frontend foundation in Phase 3; reviews Ajoy's PRs (alternating with Imrul); demo kit in Phase 5; pairs on I9 in Phase 6 |
-| **Ajoy** | `ajoycodes` | 2–7 | Reviews in 8–11; core bug fixes; pattern class diagrams (Phase 10); production smoke tests (Phase 11) |
-| **Imrul** | `kayes2207054` | 8–9 (with Lead) | Reviews Ajoy's PRs (alternating with Lead) and the Phase 3 frontend; reviews UI conventions in Phase 7; reviews in 10–11 |
+| **Khalid** (Lead, repository owner) | `khalid999devs` | 1, 3 (frontend foundation), 10–11 | Final UI mockups; app shell and tokens to the mockups before Phase 7 screens; then polish, verification and deployment once Ajoy and Imrul finish |
+| **Ajoy** | `ajoycodes` | 2–7, plus the demo receiver and seeder (Phase 5) and the golden flow (Phase 6) | Reviews and merges Imrul's PRs; core bug fixes and pattern class diagrams (Phase 10); production smoke tests (Phase 11) |
+| **Imrul** | `kayes2207054` | 8–9, plus the demo fixtures (Phase 5), in parallel with Ajoy | Reviews and merges Ajoy's PRs; motion and accessibility pass (Phase 10) |
 
 ## Phases at a glance
 
@@ -18,13 +18,15 @@ Derived from PRD §21 (team, phases, calendar, collaboration, scope cuts) and §
 | 2 | [Data model, identity and access](phases/core/phase-02-identity-access.md) | Ajoy | Lead reviews | 1 | §6, §9, FR-AUTH, FR-ADM-1, NFR-SEC-2/3 | RBAC and auth tests green in CI |
 | 3 | [Workspace and API foundation](phases/core/phase-03-workspace-api-frontend.md) | Ajoy | **Lead:** frontend foundation (§8.2–§8.4, S2, S15) | 2 | FR-ORG, FR-PRJ, FR-API | CRUD and error envelope green; login and logout work in the SPA |
 | 4 | [Safe fetching and extraction](phases/core/phase-04-safe-fetch-extraction.md) | Ajoy | Lead reviews | 3 | NFR-SEC-1, FR-EXT-1..4, FR-WCH-1, FR-MON-7 | Preview returns sections for HTML and RSS; private targets blocked |
-| 5 | [Monitoring engine and watches](phases/core/phase-05-monitoring-watches.md) | Ajoy | **Lead:** demo kit (FR-DEMO-1..6) | 4 | FR-WCH-2..7, FR-EXT-5, FR-MON, FR-DEMO | Fixture watched, baseline READY, a re-check creates no duplicate version |
-| 6 | [Change detection, dependencies, impacts](phases/core/phase-06-changes-impacts.md) | Ajoy | Lead pairs on I9 | 5 | FR-EXT-6..9, FR-DEP, FR-IMP | **Golden flow (Appendix A version, change and impact results) green in CI**; webhook and MCP results verified in Phase 8 |
+| 5 | [Monitoring engine and watches](phases/core/phase-05-monitoring-watches.md) | Ajoy | **Imrul:** demo fixtures; Ajoy also builds the demo receiver and seeder | 4 | FR-WCH-2..7, FR-EXT-5, FR-MON, FR-DEMO | Fixture watched, baseline READY, a re-check creates no duplicate version |
+| 6 | [Change detection, dependencies, impacts](phases/core/phase-06-changes-impacts.md) | Ajoy | Imrul reviews | 5 | FR-EXT-6..9, FR-DEP, FR-IMP | **Golden flow (Appendix A version, change and impact results) green in CI**; webhook and MCP results verified in Phase 8 |
 | 7 | [Baseline product screens](phases/core/phase-07-baseline-screens.md) | Ajoy | Imrul reviews UI conventions | 3 (shells), 6 | §8.5 S3–S8, S9 (table), S10, S14 | The whole core loop is usable in the browser end to end |
-| 8 | [Integrations and admin](phases/additions/phase-08-integrations-admin.md) | Imrul + Lead | Ajoy reviews | 6 | FR-NTF, FR-WHK (incl. extending the Phase 6 transaction), FR-KEY, FR-MCP, FR-ADM-2..4, S11–S13 | Signed webhook DELIVERED to the demo receiver; admin console works |
-| 9 | [Observability and marketing site](phases/additions/phase-09-observability-marketing.md) | Lead + Imrul | Ajoy reviews | 6 (start gate), 3 | §18, FR-WEB, §8.6 | Grafana dashboard live through Compose; landing and pricing reach Lighthouse ≥ 90 locally |
+| 8 | [Integrations and admin](phases/additions/phase-08-integrations-admin.md) | Imrul | Ajoy reviews | 6 (rows 1–3, 6–8), 3 + shell PR (UI rows) | FR-NTF, FR-WHK (incl. extending the Phase 6 transaction), FR-KEY, FR-MCP, FR-ADM-2..4, S11–S13 | Signed webhook DELIVERED to the demo receiver; admin console works |
+| 9 | [Observability and marketing site](phases/additions/phase-09-observability-marketing.md) | Imrul | Ajoy reviews | 3 (landing, legal, infra start now), 6 (metrics) | §18, FR-WEB, §8.6 | Grafana dashboard live through Compose; landing and legal pages reach Lighthouse ≥ 90 locally |
 | 10 | [Polish and hardening](phases/additions/phase-10-polish-hardening.md) | Lead | **Ajoy:** core bug fixes, pattern diagrams | 8, 9 | §8.4–§8.5, §11.5, §14, §20 | All P0 and P1 items done except deployment; CI green |
 | 11 | [Deployments and release](phases/release/phase-11-deployments.md) | Lead | **Ajoy:** prod smoke tests; Imrul reviews | 10 | §15.3 deploy jobs, §17, §20.1 item 10, §20.2 | Both public URLs serve the release SHA; golden flow passes on Render; demo rehearsed |
+
+**Screens.** The PNGs in [`docs/product/mockups/`](../product/mockups/) are the final UI. Each screen is built exactly as its mockup, and that folder's [README](../product/mockups/README.md) holds the conventions and build notes.
 
 ## Dependency graph
 
@@ -35,13 +37,13 @@ flowchart LR
   P2 --> P3F[3 Frontend foundation<br/>Lead]
   P3 --> P4[4 Safe fetch & extraction<br/>Ajoy]
   P4 --> P5[5 Monitoring & watches<br/>Ajoy]
-  P4 --> P5D[5 Demo kit<br/>Lead]
-  P5 --> P6[6 Changes & impacts<br/>Ajoy + Lead on I9]
+  P4 --> P5D[5 Demo fixtures<br/>Imrul]
+  P5 --> P6[6 Changes & impacts<br/>Ajoy]
   P5D --> P6
   P6 --> P7[7 Baseline screens<br/>Ajoy]
   P3F --> P7
-  P6 --> P8[8 Integrations & admin<br/>Imrul + Lead]
-  P6 --> P9[9 Observability & marketing<br/>Lead + Imrul]
+  P6 --> P8[8 Integrations & admin<br/>Imrul]
+  P6 --> P9[9 Observability & marketing<br/>Imrul]
   P3F --> P9
   P7 --> P10[10 Polish & hardening<br/>Lead]
   P8 --> P10
@@ -57,15 +59,15 @@ The full build fits in **2 weeks**. Exact dates follow the submission date (Q4).
 
 | Week | Phases | Notes |
 |---|---|---|
-| 1 | 1 (done), 2, 3, 4, 5 | Ajoy on the core; Khalid builds the Phase 3 frontend foundation and the demo kit, and reviews |
-| 2 | 6, 7 (Ajoy) overlapping 8, 9 (Khalid, Imrul), then 10 and 11 | Phase 11 starts at least 5 days before submission |
+| 1 | 1 (done), 2, 3, 4, 5 | Ajoy on the core; Khalid built the Phase 3 frontend foundation and the mockups |
+| 2 | 5, 6, 7 (Ajoy) in parallel with 8, 9 and the demo fixtures (Imrul), then 10 and 11 (Khalid) | Phase 11 starts at least 5 days before submission |
 
 ## Review rotation (PRD §21.4)
 
 - Nobody approves their own work. Every PR needs ≥ 1 approval from another member.
-- Phases 2–7: Ajoy's PRs **alternate** between Lead and Imrul. Odd-numbered PRs in a phase go to Lead, even-numbered to Imrul. UI PRs in Phase 7 always include Imrul.
-- Phases 8–9: Lead and Imrul review each other; Phases 10–11: Imrul and Ajoy review the Lead; Ajoy reviews at least one PR from each of them per phase.
-- Parallel tasks: the Lead's Phase 3 frontend PRs are reviewed by Imrul; Lead's Phase 5 demo-kit PRs are reviewed by Ajoy.
+- Phases 5–9: Ajoy and Imrul review each other. Ajoy's PRs go to Imrul, Imrul's PRs go to Ajoy. The author merges (squash) once the other has approved and CI is green.
+- Phases 10–11: Imrul and Ajoy review the Lead.
+- The Lead verifies everything against the mockups and the PRD in Phase 10.
 
 ## Collaboration minimums (PRD §21.4)
 
@@ -95,7 +97,7 @@ Deploying in Phase 11 is a team choice. These keep the "App not deployed" automa
 If behind schedule, cut in this order and record each cut in the affected issue:
 
 1. MCP write tools (P2), then MCP read tools (keep API keys).
-2. Heavy marketing animations and in-app Magic UI accents (landing and pricing stay, static but polished).
+2. Heavy marketing animations and in-app Magic UI accents (the landing page stays, static but polished).
 3. Dependency Map graph (keep the table view).
 4. Overview charts (keep the stat tiles).
 5. Webhook test ping and redelivery.
@@ -128,9 +130,9 @@ If behind schedule, cut in this order and record each cut in the affected issue:
 | U26 | `DeliveryServiceTest` | 8 | Imrul | |
 | U27 | `NotificationDispatcherTest` | 8 | Imrul | Bridge |
 | U28 | `ExtractionRuleSetPoolTest` | 4 | Ajoy | Flyweight |
-| U29 | `ApiKeyServiceTest` | 8 | Lead | |
+| U29 | `ApiKeyServiceTest` | 8 | Imrul | |
 | U30 | `MonitorSchedulerTest` | 5 | Ajoy | |
-| U31 | `WaitlistServiceTest` | 9 | Lead | |
+| U31 | — | — | — | Removed for the lab version. |
 | I1 | `AuthFlowIT` | 2 | Ajoy | |
 | I2 | `AuthValidationIT` | 2 | Ajoy | |
 | I3 | `UnauthenticatedAccessIT` | 2 | Ajoy | |
@@ -139,14 +141,14 @@ If behind schedule, cut in this order and record each cut in the affected issue:
 | I6 | `TenantIsolationIT` | 6 | Ajoy | Project, watch and impact cases |
 | I7 | `ProjectCrudIT` | 3 | Ajoy | |
 | I8 | `WatchCreateIT` | 5 | Ajoy | |
-| I9 | `GoldenFlowIT` | 6 | Ajoy + Lead | Webhook (and MCP) assertions added in Phase 8 |
+| I9 | `GoldenFlowIT` | 6 | Ajoy | Webhook (and MCP) assertions added in Phase 8 |
 | I10 | `DependencyCrudIT` | 6 | Ajoy | |
 | I11 | `ImpactReviewIT` | 6 | Ajoy | |
 | I12 | `WebhookDeliveryIT` | 8 | Imrul | |
 | I13 | `SsrfBlockIT` | 5 | Ajoy | Watch create; preview case may be added |
-| I14 | `ApiKeyAccessIT` | 8 | Lead | |
+| I14 | `ApiKeyAccessIT` | 8 | Imrul | |
 | I15 | `ErrorEnvelopeIT` | 3 | Ajoy | |
 | I16 | `SchedulerTickIT` | 5 | Ajoy | |
-| I17 | `WaitlistIT` | 9 | Lead | |
+| I17 | — | — | — | Removed for the lab version. |
 
-Totals: 31 unit IDs, 17 integration IDs. The Lead audits counts in Phase 10 (targets 31 / 17, TST-R1/R2).
+Totals: 30 unit IDs, 16 integration IDs (U31 and I17 are removed). The Lead audits counts in Phase 10 (targets 30 / 16, TST-R1/R2).

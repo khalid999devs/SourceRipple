@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notifications · SourceRipple</title>
+  <link rel="stylesheet" href="../../assets/tokens.css">
+  <link rel="stylesheet" href="../../assets/components.css">
+  <link rel="stylesheet" href="../../assets/shell.css">
+  <script src="../../assets/lucide.min.js"></script>
+  <style>
+    .backdrop {
+      position: fixed;
+      top: var(--topbar);
+      left: var(--sidebar);
+      right: 0;
+      bottom: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .backdrop iframe {
+      position: absolute;
+      top: calc(var(--topbar) * -1);
+      left: calc(var(--sidebar) * -1);
+      width: 1440px;
+      height: 1040px;
+      border: 0;
+    }
+
+    .backdrop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: rgba(3, 5, 9, 0.45);
+    }
+
+    .time {
+      font: 400 12px var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .notif {
+      position: fixed;
+      left: 248px;
+      bottom: 90px;
+      z-index: 30;
+      width: 432px;
+    }
+
+    .notif-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 48px;
+      padding: 0 8px 0 16px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .notif-head .card-title {
+      font-size: 14px;
+    }
+
+    .notif-head .time {
+      margin-left: 4px;
+    }
+
+    .notif-head .btn {
+      margin-left: auto;
+    }
+
+    .n-item {
+      position: relative;
+      display: grid;
+      grid-template-columns: 16px 1fr auto;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .n-item:last-child {
+      border-bottom: 0;
+    }
+
+    .n-item > .lucide {
+      margin-top: 2px;
+      color: var(--fg-subtle);
+    }
+
+    .n-item .lucide.rose {
+      color: var(--rose);
+    }
+
+    .n-item .lucide.amber {
+      color: var(--amber);
+    }
+
+    .n-title {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .n-sub {
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .n-sub .mono {
+      color: var(--fg);
+    }
+
+    .n-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .unread-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .n-item.is-read .n-title {
+      font-weight: 400;
+      color: var(--fg-muted);
+    }
+
+    .n-item.is-read .n-sub {
+      color: var(--fg-subtle);
+    }
+
+    .n-group {
+      padding: 10px 16px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body data-active="notifications" data-project="All projects">
+  <div class="page" data-page>
+    <div class="backdrop" aria-hidden="true"><iframe src="../workspace/overview.html" title="Overview" tabindex="-1"></iframe></div>
+
+    <section class="popover notif" role="dialog" aria-labelledby="notif-title">
+      <div class="notif-head">
+        <span class="card-title" id="notif-title">Notifications</span>
+        <span class="time">3 unread</span>
+        <a class="btn btn-ghost btn-sm"><i data-lucide="check-check"></i>Mark all read</a>
+      </div>
+      <a class="n-item">
+        <i data-lucide="triangle-alert" class="rose"></i>
+        <div>
+          <div class="n-title">Source failing · Acme Shipping status</div>
+          <div class="n-sub">ERROR <span class="mono">503</span>, retrying in 15m. Affects Mobile Checkout.</div>
+        </div>
+        <div class="n-side"><span class="time" title="29 Nov 2026, 09:27 UTC">15m ago</span><span class="unread-dot" aria-label="Unread"></span></div>
+      </a>
+      <a class="n-item">
+        <i data-lucide="inbox" class="amber"></i>
+        <div>
+          <div class="n-title">2 new impacts on Payments API docs</div>
+          <div class="n-sub">E-commerce, Mobile Checkout · <span class="mono">payments/parameters</span></div>
+        </div>
+        <div class="n-side"><span class="time" title="29 Nov 2026, 07:42 UTC">2h ago</span><span class="unread-dot" aria-label="Unread"></span></div>
+      </a>
+      <a class="n-item">
+        <i data-lucide="git-compare-arrows"></i>
+        <div>
+          <div class="n-title">Change detected · Vendor status feed</div>
+          <div class="n-sub">New item "Scheduled maintenance on 4 Dec, 02:00 UTC"</div>
+        </div>
+        <div class="n-side"><span class="time">1d ago</span><span class="unread-dot" aria-label="Unread"></span></div>
+      </a>
+      <div class="n-group section-label">Earlier</div>
+      <a class="n-item is-read">
+        <i data-lucide="inbox"></i>
+        <div>
+          <div class="n-title">1 new impact on Nutrition API docs</div>
+          <div class="n-sub">Fitness App · <span class="mono">nutrition/rate-limits</span></div>
+        </div>
+        <div class="n-side"><span class="time">4d ago</span></div>
+      </a>
+      <a class="n-item is-read">
+        <i data-lucide="git-compare-arrows"></i>
+        <div>
+          <div class="n-title">Change detected · Payments API docs</div>
+          <div class="n-sub">Section <span class="mono">payments/legacy-errors</span> removed</div>
+        </div>
+        <div class="n-side"><span class="time">6d ago</span></div>
+      </a>
+    </section>
+  </div>
+  <script src="../../assets/shell.js"></script>
+</body>
+</html>

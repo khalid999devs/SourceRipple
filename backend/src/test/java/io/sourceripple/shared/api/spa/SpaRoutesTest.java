@@ -8,7 +8,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class SpaRoutesTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"/", "/pricing", "/login", "/app", "/app/", "/app/projects/42", "/unknown-route"})
+    @ValueSource(strings = {"/", "/privacy", "/login", "/app", "/app/", "/app/projects/42", "/unknown-route"})
     void clientRoutesAreSpaPages(String path) {
         assertThat(SpaRoutes.isSpaPage(path)).isTrue();
     }

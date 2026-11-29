@@ -1,32 +1,29 @@
-import { Link } from 'react-router';
-
-import { Button } from '@/components/ui/form/button';
-import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { FaqSection } from '@/marketing/components/FaqAccordion';
+import { HeroSection } from '@/marketing/components/hero/HeroSection';
+import { PageMeta } from '@/marketing/components/PageMeta';
+import { BentoSection } from '@/marketing/components/sections/BentoSection';
+import { CloserSection } from '@/marketing/components/sections/CloserSection';
+import { CompareSection } from '@/marketing/components/sections/CompareSection';
+import { DevelopersSection } from '@/marketing/components/sections/DevelopersSection';
+import { HowItWorksSection } from '@/marketing/components/sections/HowItWorksSection';
+import { OpenSourceSection } from '@/marketing/components/sections/OpenSourceSection';
 
 export function LandingPage() {
-  useDocumentTitle('');
-
   return (
-    <section className="mx-auto flex max-w-[1200px] flex-col items-start gap-6 px-6 py-24">
-      <p className="font-mono text-xs tracking-wide text-primary uppercase">
-        Open source · Agent-ready
-      </p>
-      <h1 className="max-w-3xl text-5xl font-semibold tracking-tight">
-        When the web changes, know which projects it touches.
-      </h1>
-      <p className="max-w-2xl text-lg text-muted-foreground">
-        SourceRipple watches the docs, policies and pages your products rely on, shows exactly what
-        changed, and flags the projects that depend on it: in your dashboard, by signed webhook or
-        to your AI agents over MCP. No paid AI required.
-      </p>
-      <div className="flex flex-wrap gap-3">
-        <Button asChild size="lg">
-          <Link to="/register">Start free</Link>
-        </Button>
-        <Button asChild size="lg" variant="secondary">
-          <Link to="/pricing">View pricing</Link>
-        </Button>
-      </div>
-    </section>
+    <>
+      <PageMeta
+        title="SourceRipple · Know which projects a web change touches"
+        description="Open-source, agent-ready change intelligence. SourceRipple watches the pages your products depend on, shows exactly what changed and flags the projects that depend on it."
+        path="/"
+      />
+      <HeroSection />
+      <CompareSection />
+      <HowItWorksSection />
+      <BentoSection />
+      <DevelopersSection />
+      <OpenSourceSection />
+      <FaqSection />
+      <CloserSection />
+    </>
   );
 }

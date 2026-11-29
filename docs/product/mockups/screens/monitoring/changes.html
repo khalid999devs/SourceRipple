@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Changes · SourceRipple</title>
+  <link rel="stylesheet" href="../../assets/tokens.css">
+  <link rel="stylesheet" href="../../assets/components.css">
+  <link rel="stylesheet" href="../../assets/shell.css">
+  <script src="../../assets/lucide.min.js"></script>
+  <style>
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chip .val {
+      color: var(--fg);
+    }
+
+    .chip .lucide:last-child {
+      color: var(--fg-subtle);
+    }
+
+    .toolbar .total {
+      margin-left: auto;
+      font: 400 12px var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .changes {
+      table-layout: fixed;
+    }
+
+    .changes td {
+      height: 64px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .src {
+      line-height: 1.35;
+    }
+
+    .src .id {
+      font: 400 12px var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .secs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .secs .mono {
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .secs .more {
+      font: 400 12px var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .evidence {
+      margin-top: 6px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--fg-muted);
+    }
+
+    .evidence .mark {
+      color: var(--fg-subtle);
+      margin-right: 4px;
+    }
+
+    .impacts {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .impacts .none {
+      font-size: 12px;
+      color: var(--fg-subtle);
+    }
+
+    .changes th.r {
+      text-align: right;
+    }
+
+    .changes td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font: 400 12px var(--font-mono);
+      color: var(--fg-muted);
+      white-space: nowrap;
+    }
+
+    .changes td.go {
+      width: 40px;
+      color: var(--fg-subtle);
+    }
+
+    .match {
+      height: 20px;
+      font-size: 11px;
+    }
+
+    .table-foot {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .pager {
+      margin-right: 8px;
+      font: 400 12px var(--font-mono);
+      color: var(--fg-muted);
+    }
+
+    .table-foot .btn-icon {
+      width: 26px;
+    }
+
+    .toolbar .input {
+      width: 280px;
+      height: 32px;
+      color: var(--fg-subtle);
+    }
+
+    .impacts .none {
+      font-family: var(--font-mono);
+    }
+  </style>
+</head>
+<body data-active="changes" data-role="MAINTAINER" data-project="All projects">
+  <div class="page" data-page>
+    <section class="page-head">
+      <div>
+        <h1 class="page-title">Changes</h1>
+      </div>
+    </section>
+
+    <section class="stack" style="gap:16px">
+      <div class="toolbar">
+        <span class="input" aria-label="Search changes"><i data-lucide="search"></i>Search by source or section</span>
+        <span class="chip"><i data-lucide="plus-circle"></i>Source</span>
+        <span class="chip is-set">Detected: <span class="val">Last 30 days</span><i data-lucide="x"></i></span>
+        <span class="chip"><i data-lucide="plus-circle"></i>Change type</span>
+        <span class="chip"><i data-lucide="plus-circle"></i>Has impacts</span>
+        <span class="total">8 changes · 5 sources</span>
+      </div>
+
+
+      <div class="card">
+      <table class="table changes">
+        <thead>
+          <tr>
+            <th style="width:200px">Source</th>
+            <th>Change and evidence</th>
+            <th style="width:160px">Impacts</th>
+            <th style="width:112px" class="r">Versions</th>
+            <th style="width:96px" class="r">Detected</th>
+            <th style="width:48px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><div class="src"><div class="cell-title">Payments API docs</div><div class="id">#12</div></div></td>
+            <td><div class="secs"><span class="badge badge-amber">MODIFIED</span><span class="mono">payments/parameters</span></div><div class="evidence diff"><del>customer_id</del> → <ins>customer_reference</ins></div></td>
+            <td><div class="impacts"><span class="badge badge-amber">2 NEW</span></div></td>
+            <td class="num">v11 → v12</td>
+            <td class="num">2h ago</td>
+            <td class="go"><i data-lucide="chevron-right"></i></td>
+          </tr>
+          <tr>
+            <td><div class="src"><div class="cell-title">Vendor status feed</div><div class="id">#11</div></div></td>
+            <td><div class="secs"><span class="badge badge-emerald">ADDED</span><span class="muted">new item</span></div><div class="evidence diff"><span class="mark">+</span><ins>Scheduled maintenance on 4 Dec, 02:00 UTC</ins></div></td>
+            <td><div class="impacts"><span class="none">—</span></div></td>
+            <td class="num">v7 → v8</td>
+            <td class="num">1d ago</td>
+            <td class="go"><i data-lucide="chevron-right"></i></td>
+          </tr>
+          <tr>
+            <td><div class="src"><div class="cell-title">Nutrition API docs</div><div class="id">#10</div></div></td>
+            <td><div class="secs"><span class="badge badge-amber">MODIFIED</span><span class="mono">nutrition/rate-limits</span></div><div class="evidence diff">Free plan: <del>60</del> <ins>30</ins> requests per minute</div></td>
+            <td><div class="impacts"><span class="badge badge-sky">1 INVESTIGATING</span></div></td>
+            <td class="num">v4 → v5</td>
+            <td class="num">4d ago</td>
+            <td class="go"><i data-lucide="chevron-right"></i></td>
+          </tr>
+          <tr>
+            <td><div class="src"><div class="cell-title">Payments API docs</div><div class="id">#9</div></div></td>
+            <td><div class="secs"><span class="badge badge-rose">REMOVED</span><span class="mono">payments/legacy-errors</span></div><div class="evidence diff"><span class="mark">−</span><del>Error 4012: card issuer unavailable</del></div></td>
+            <td><div class="impacts"><span class="none">—</span></div></td>
+            <td class="num">v10 → v11</td>
+            <td class="num">6d ago</td>
+            <td class="go"><i data-lucide="chevron-right"></i></td>
+          </tr>
+          <tr>
+            <td><div class="src"><div class="cell-title">Card network rules</div><div class="id">#8</div></div></td>
+            <td><div class="secs"><span class="badge badge-amber">MODIFIED</span><span class="mono">rules/3ds</span></div><div class="evidence diff">Challenge required above <del>€30</del> <ins>€50</ins></div></td>
+            <td><div class="impacts"><span class="none">—</span></div></td>
+            <td class="num">v4 → v5</td>
+            <td class="num">8d ago</td>
+            <td class="go"><i data-lucide="chevron-right"></i></td>
+          </tr>
+          <tr>
+            <td><div class="src"><div class="cell-title">Nutrition API docs</div><div class="id">#7</div></div></td>
+            <td><div class="secs"><span class="badge badge-amber">MODIFIED</span><span class="mono">nutrition/endpoints</span><span class="badge badge-orange no-dot">UNCERTAIN</span></div><div class="evidence diff">GET /<del>v1</del><ins>v2</ins>/foods returns per-100g values</div></td>
+            <td><div class="impacts"><span class="badge badge-emerald">1 RESOLVED</span></div></td>
+            <td class="num">v3 → v4</td>
+            <td class="num">9d ago</td>
+            <td class="go"><i data-lucide="chevron-right"></i></td>
+          </tr>
+          <tr>
+            <td><div class="src"><div class="cell-title">Acme Shipping rates API</div><div class="id">#6</div></div></td>
+            <td><div class="secs"><span class="badge badge-amber">MODIFIED</span><span class="mono">rates/zones</span></div><div class="evidence diff">Zone 8 <ins>now includes Alaska and Hawaii</ins></div></td>
+            <td><div class="impacts"><span class="none">—</span></div></td>
+            <td class="num">v6 → v7</td>
+            <td class="num">11d ago</td>
+            <td class="go"><i data-lucide="chevron-right"></i></td>
+          </tr>
+          <tr>
+            <td><div class="src"><div class="cell-title">Payments API docs</div><div class="id">#5</div></div></td>
+            <td><div class="secs"><span class="badge badge-amber">MODIFIED</span><span class="mono">payments/errors</span><span class="more">+1</span></div><div class="evidence diff">402 card_declined — <ins>includes decline_code</ins></div></td>
+            <td><div class="impacts"><span class="badge badge-emerald">2 RESOLVED</span></div></td>
+            <td class="num">v9 → v10</td>
+            <td class="num">13d ago</td>
+            <td class="go"><i data-lucide="chevron-right"></i></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="table-foot">
+        <span class="pager">1–8 of 8</span>
+        <a class="btn btn-secondary btn-sm btn-icon" aria-label="Previous page" disabled><i data-lucide="chevron-left"></i></a>
+        <a class="btn btn-secondary btn-sm btn-icon" aria-label="Next page" disabled><i data-lucide="chevron-right"></i></a>
+      </div>
+      </div>
+    </section>
+  </div>
+  <script src="../../assets/shell.js"></script>
+</body>
+</html>

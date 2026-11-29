@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>E-commerce · SourceRipple</title>
+  <link rel="stylesheet" href="../../assets/tokens.css">
+  <link rel="stylesheet" href="../../assets/components.css">
+  <link rel="stylesheet" href="../../assets/shell.css">
+  <script src="../../assets/lucide.min.js"></script>
+  <style>
+    .title-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .title-row .mono {
+      font-size: 12px;
+      color: var(--fg-subtle);
+    }
+
+    .summary {
+      display: flex;
+      gap: 0;
+    }
+
+    .summary > div {
+      flex: 1;
+      padding: 12px 16px;
+      border-left: 1px solid var(--border);
+    }
+
+    .summary > div:first-child {
+      border-left: 0;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .summary-value {
+      margin-top: 4px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font: 500 20px/1 var(--font-mono);
+    }
+
+    .summary-value small {
+      font-size: 12px;
+      color: var(--fg-subtle);
+    }
+
+    .summary .is-attention .summary-value {
+      color: var(--amber);
+    }
+
+    .summary .is-zero .summary-value {
+      color: var(--fg-subtle);
+    }
+
+    .summary .is-time .summary-value {
+      font-size: 16px;
+      line-height: 20px;
+    }
+
+    .tab .tag {
+      height: 18px;
+      padding: 0 5px;
+      font-size: 11px;
+    }
+
+    .tab-body {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: -8px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar .input {
+      width: 260px;
+      height: 32px;
+      color: var(--fg-subtle);
+    }
+
+    .toolbar .quota {
+      margin-left: auto;
+      font: 400 12px var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .watches {
+      position: relative;
+    }
+
+    .watches .table td {
+      font-size: 13px;
+    }
+
+    .watches .table th.num {
+      text-align: right;
+    }
+
+    .watches .table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--fg-muted);
+      white-space: nowrap;
+    }
+
+    .src {
+      line-height: 1.35;
+    }
+
+    .src .cell-sub {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--fg-subtle);
+    }
+
+    .mode {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .key {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      font: 400 12px/1 var(--font-mono);
+      color: var(--fg-muted);
+    }
+
+    .mode-name {
+      font-size: 12px;
+      color: var(--fg-muted);
+      margin-right: 4px;
+    }
+
+    .row-btn {
+      width: 32px;
+      height: 32px;
+      color: var(--fg-subtle);
+    }
+
+    .row-btn.is-open {
+      background: var(--surface-3);
+      color: var(--fg);
+    }
+
+    .row-menu {
+      position: absolute;
+      top: 76px;
+      right: 16px;
+      width: 200px;
+      padding: 4px;
+      z-index: 2;
+    }
+
+    .row-menu .divider {
+      margin: 4px 0;
+    }
+
+    .row-menu .menu-item.is-danger,
+    .row-menu .menu-item.is-danger .lucide {
+      color: var(--rose);
+    }
+
+    .row-menu .kbd {
+      margin-left: auto;
+    }
+
+    .table-foot {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .table-foot .lucide {
+      width: 14px;
+      height: 14px;
+      color: var(--fg-subtle);
+    }
+
+    .is-failed-text {
+      color: var(--rose) !important;
+    }
+
+    body.no-menu .row-menu {
+      display: none;
+    }
+
+    body.no-menu .row-btn.is-open {
+      background: transparent;
+      color: var(--fg-subtle);
+    }
+  </style>
+</head>
+<body data-active="projects" data-role="MAINTAINER" data-crumbs="Projects|E-commerce">
+  <div class="page" data-page>
+    <section class="page-head">
+      <div>
+        <div class="title-row">
+          <h1 class="page-title">E-commerce</h1>
+          <span class="mono">e-commerce</span>
+        </div>
+        <p class="page-sub">Storefront checkout and the payment provider integration.</p>
+      </div>
+      <a class="btn btn-secondary"><i data-lucide="plus"></i>Add dependency</a>
+    </section>
+
+    <section class="card summary">
+      <div><div class="summary-label">Watches</div><div class="summary-value">6<small>/ 20</small></div></div>
+      <div class="is-attention"><div class="summary-label">Open impacts</div><div class="summary-value">1<small>1 new</small></div></div>
+      <div class="is-zero"><div class="summary-label">Failing sources</div><div class="summary-value">0</div></div>
+      <div class="is-time"><div class="summary-label">Last check</div><div class="summary-value">12m ago</div></div>
+    </section>
+
+    <nav class="tabs">
+      <a class="tab is-active">Watches<span class="tag">6</span></a>
+      <a class="tab">Dependencies<span class="tag">1</span></a>
+      <a class="tab">Changes<span class="tag">6</span></a>
+      <a class="tab">Impacts<span class="count">1</span></a>
+      <a class="tab">Webhooks<span class="tag">1</span></a>
+      <a class="tab">API keys<span class="tag">1</span></a>
+      <a class="tab">Settings</a>
+    </nav>
+
+    <section class="tab-body">
+      <div class="toolbar">
+        <span class="input" aria-label="Filter watches"><i data-lucide="search"></i>Filter by name or URL</span>
+        <span class="chip"><i data-lucide="plus-circle"></i>Status</span>
+        <span class="chip"><i data-lucide="plus-circle"></i>Mode</span>
+        <span class="quota">6 of 20 watches</span>
+      </div>
+
+      <div class="card watches">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Watch</th>
+              <th>Mode</th>
+              <th class="num">Interval</th>
+              <th>Status</th>
+              <th class="num">Last check</th>
+              <th class="num">Next check</th>
+              <th style="width:56px"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="is-hover">
+              <td><div class="src"><div class="cell-title">Payments API docs</div><div class="cell-sub">demo.sourceripple.dev/demo/vendor/payments</div></div></td>
+              <td><div class="mode"><span class="mode-name">Sections</span><span class="key">payments/parameters</span></div></td>
+              <td class="num">24h</td>
+              <td><span class="badge badge-emerald">ACTIVE</span></td>
+              <td class="num">2h ago</td>
+              <td class="num">in 4h</td>
+              <td><a class="btn btn-ghost btn-icon row-btn is-open" aria-label="Watch actions"><i data-lucide="ellipsis"></i></a></td>
+            </tr>
+            <tr>
+              <td><div class="src"><div class="cell-title">Vendor status feed</div><div class="cell-sub">demo.sourceripple.dev/demo/vendor/feed.xml</div></div></td>
+              <td><div class="mode"><span class="mode-name">Whole page</span><span class="tag">RSS</span></div></td>
+              <td class="num">6h</td>
+              <td><span class="badge badge-emerald">ACTIVE</span></td>
+              <td class="num">1h ago</td>
+              <td class="num">in 5h</td>
+              <td><a class="btn btn-ghost btn-icon row-btn" aria-label="Watch actions"><i data-lucide="ellipsis"></i></a></td>
+            </tr>
+            <tr>
+              <td><div class="src"><div class="cell-title">Card network rules</div><div class="cell-sub">docs.cardnet.example/rules</div></div></td>
+              <td><div class="mode"><span class="mode-name">Sections</span><span class="key">rules/3ds</span><span class="key">rules/refunds</span></div></td>
+              <td class="num">24h</td>
+              <td><span class="badge badge-emerald">ACTIVE</span></td>
+              <td class="num">12m ago</td>
+              <td class="num">in 23h</td>
+              <td><a class="btn btn-ghost btn-icon row-btn" aria-label="Watch actions"><i data-lucide="ellipsis"></i></a></td>
+            </tr>
+            <tr>
+              <td><div class="src"><div class="cell-title">Acme Shipping rates API</div><div class="cell-sub">developer.acme-shipping.io/rates</div></div></td>
+              <td><div class="mode"><span class="mode-name">Sections</span><span class="key">rates/domestic</span><span class="key">rates/zones</span></div></td>
+              <td class="num">24h</td>
+              <td><span class="badge badge-emerald">ACTIVE</span></td>
+              <td class="num">6h ago</td>
+              <td class="num">in 18h</td>
+              <td><a class="btn btn-ghost btn-icon row-btn" aria-label="Watch actions"><i data-lucide="ellipsis"></i></a></td>
+            </tr>
+            <tr>
+              <td><div class="src"><div class="cell-title">Tax rates changelog</div><div class="cell-sub">taxly.example/changelog.xml</div></div></td>
+              <td><div class="mode"><span class="mode-name">Whole page</span><span class="tag">RSS</span></div></td>
+              <td class="num">12h</td>
+              <td><span class="badge badge-emerald">ACTIVE</span></td>
+              <td class="num">3h ago</td>
+              <td class="num">in 9h</td>
+              <td><a class="btn btn-ghost btn-icon row-btn" aria-label="Watch actions"><i data-lucide="ellipsis"></i></a></td>
+            </tr>
+            <tr>
+              <td><div class="src"><div class="cell-title">Fraud scoring guide</div><div class="cell-sub">docs.riskline.example/scoring</div></div></td>
+              <td><div class="mode"><span class="mode-name">Whole page</span></div></td>
+              <td class="num">24h</td>
+              <td><span class="badge badge-emerald">ACTIVE</span></td>
+              <td class="num">5h ago</td>
+              <td class="num">in 19h</td>
+              <td><a class="btn btn-ghost btn-icon row-btn" aria-label="Watch actions"><i data-lucide="ellipsis"></i></a></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="popover row-menu">
+          <a class="menu-item is-hover"><i data-lucide="refresh-cw"></i>Check now</a>
+          <a class="menu-item"><i data-lucide="external-link"></i>Open watch</a>
+          <a class="menu-item"><i data-lucide="pencil"></i>Edit</a>
+          <a class="menu-item"><i data-lucide="pause"></i>Pause</a>
+          <a class="menu-item"><i data-lucide="link"></i>Copy source URL</a>
+          <div class="divider"></div>
+          <a class="menu-item is-danger"><i data-lucide="trash-2"></i>Delete…</a>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+    if (new URLSearchParams(location.search).get("menu") === "0") document.body.classList.add("no-menu");
+  </script>
+  <script src="../../assets/shell.js"></script>
+</body>
+</html>
