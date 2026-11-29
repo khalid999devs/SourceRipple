@@ -1,32 +1,26 @@
-import { Link } from 'react-router';
-
-import { Button } from '@/components/ui/form/button';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { HeroSection } from '../components/hero/HeroSection';
+import { CompareSection } from '../components/sections/CompareSection';
+import { HowItWorksSection } from '../components/sections/HowItWorksSection';
+import { BentoSection } from '../components/sections/BentoSection';
+import { DevelopersSection } from '../components/sections/DevelopersSection';
+import { OpenSourceSection } from '../components/sections/OpenSourceSection';
+import { FaqSection } from '../components/FaqAccordion';
+import { CloserSection } from '../components/sections/CloserSection';
 
 export function LandingPage() {
-  useDocumentTitle('');
+  useDocumentTitle('Know which projects a web change touches');
 
   return (
-    <section className="mx-auto flex max-w-[1200px] flex-col items-start gap-6 px-6 py-24">
-      <p className="font-mono text-xs tracking-wide text-primary uppercase">
-        Open source · Agent-ready
-      </p>
-      <h1 className="max-w-3xl text-5xl font-semibold tracking-tight">
-        When the web changes, know which projects it touches.
-      </h1>
-      <p className="max-w-2xl text-lg text-muted-foreground">
-        SourceRipple watches the docs, policies and pages your products rely on, shows exactly what
-        changed, and flags the projects that depend on it: in your dashboard, by signed webhook or
-        to your AI agents over MCP. No paid AI required.
-      </p>
-      <div className="flex flex-wrap gap-3">
-        <Button asChild size="lg">
-          <Link to="/register">Start free</Link>
-        </Button>
-        <Button asChild size="lg" variant="secondary">
-          <Link to="/pricing">View pricing</Link>
-        </Button>
-      </div>
-    </section>
+    <>
+      <HeroSection />
+      <CompareSection />
+      <HowItWorksSection />
+      <BentoSection />
+      <DevelopersSection />
+      <OpenSourceSection />
+      <FaqSection />
+      <CloserSection />
+    </>
   );
 }
