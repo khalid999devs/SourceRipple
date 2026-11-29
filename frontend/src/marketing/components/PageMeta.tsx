@@ -5,7 +5,9 @@ interface PageMetaProps {
 }
 
 export function PageMeta({ title, description, path }: PageMetaProps) {
-  const url = `${window.location.origin}${path}`;
+  const origin =
+    typeof window !== 'undefined' ? window.location.origin : 'https://sourceripple.example';
+  const url = `${origin}${path}`;
 
   return (
     <>
