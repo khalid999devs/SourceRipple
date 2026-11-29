@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Settings · SourceRipple</title>
+  <link rel="stylesheet" href="../../assets/tokens.css">
+  <link rel="stylesheet" href="../../assets/components.css">
+  <link rel="stylesheet" href="../../assets/shell.css">
+  <script src="../../assets/lucide.min.js"></script>
+  <style>
+    .settings {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .add-row .input {
+      flex: 1;
+    }
+
+    .add-row .input .lucide {
+      color: var(--fg-subtle);
+    }
+
+    .member {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .col-email {
+      font: 400 12.5px var(--font-mono);
+      color: var(--fg-muted);
+    }
+
+    .col-time {
+      font: 400 12px var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .col-action {
+      text-align: right;
+      width: 1%;
+      white-space: nowrap;
+    }
+
+    .remove {
+      color: var(--fg-muted);
+    }
+
+    .remove .lucide {
+      width: 14px;
+      height: 14px;
+    }
+
+    .you {
+      font-size: 12px;
+      color: var(--fg-subtle);
+      font-weight: 400;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    .kv {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+
+    .kv:last-child {
+      border-bottom: 0;
+    }
+
+    .kv .mono {
+      color: var(--fg);
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body data-active="settings" data-project="All projects">
+  <div class="page" data-page>
+    <section class="page-head">
+      <div>
+        <h1 class="page-title">Settings</h1>
+        <p class="page-sub">Demo Org · 4 members</p>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <a class="tab">Profile</a>
+      <a class="tab">Organization</a>
+      <a class="tab is-active" aria-current="page">Members</a>
+    </nav>
+
+    <section class="settings">
+      <div class="stack" style="gap:16px">
+        <div class="card">
+          <div class="card-head"><span class="card-title">Add a member</span></div>
+          <div class="card-body stack" style="gap:8px">
+            <label class="label" for="add-email">Email of an existing SourceRipple account</label>
+            <div class="add-row">
+              <span class="input" id="add-email"><i data-lucide="mail"></i><span class="placeholder">name@company.com</span></span>
+              <a class="btn btn-primary" style="height:36px"><i data-lucide="user-plus"></i>Add member</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="card-title">Members</span></div>
+          <table class="table">
+            <thead>
+              <tr><th>Member</th><th>Email</th><th>Role</th><th>Added</th><th><span class="sr-only">Actions</span></th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="member"><span class="avatar">KH</span><span class="cell-title">Khalid <span class="you">(you)</span></span><span class="tag">Owner</span></div></td>
+                <td class="col-email">khalid@demo.local</td>
+                <td><span class="tag">Maintainer · Admin</span></td>
+                <td class="col-time">—</td>
+                <td class="col-action"></td>
+              </tr>
+              <tr>
+                <td><div class="member"><span class="avatar">AJ</span><span class="cell-title">Ajoy</span></div></td>
+                <td class="col-email">ajoy@demo.local</td>
+                <td><span class="tag">Maintainer</span></td>
+                <td class="col-time">12d ago</td>
+                <td class="col-action"><a class="btn btn-ghost btn-sm remove" aria-label="Remove Ajoy"><i data-lucide="user-minus"></i>Remove</a></td>
+              </tr>
+              <tr>
+                <td><div class="member"><span class="avatar">RI</span><span class="cell-title">Rina</span></div></td>
+                <td class="col-email">reviewer@demo.local</td>
+                <td><span class="tag">Reviewer</span></td>
+                <td class="col-time">9d ago</td>
+                <td class="col-action"><a class="btn btn-ghost btn-sm remove" aria-label="Remove Rina"><i data-lucide="user-minus"></i>Remove</a></td>
+              </tr>
+              <tr>
+                <td><div class="member"><span class="avatar">IM</span><span class="cell-title">Imrul</span></div></td>
+                <td class="col-email">imrul@demo.local</td>
+                <td><span class="tag">Reviewer</span></td>
+                <td class="col-time">3d ago</td>
+                <td class="col-action"><a class="btn btn-ghost btn-sm remove" aria-label="Remove Imrul"><i data-lucide="user-minus"></i>Remove</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">Only the owner can add or remove members.</p>
+      </div>
+
+      <aside class="card">
+        <div class="card-head"><span class="card-title">Organization</span></div>
+        <div class="kv"><span>Name</span><span class="mono">Demo Org</span></div>
+        <div class="kv"><span>Owner</span><span class="mono">khalid@demo.local</span></div>
+        <div class="kv"><span>Projects</span><span class="mono">3</span></div>
+        <div class="kv"><span>Active watches</span><span class="mono">12 / 100</span></div>
+      </aside>
+    </section>
+  </div>
+  <script src="../../assets/shell.js"></script>
+</body>
+</html>

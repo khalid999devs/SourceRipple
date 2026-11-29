@@ -13,6 +13,8 @@ Organizations, members and projects have full CRUD behind the access rules. Ever
 ## PRD references
 FR-ORG-1..3 · FR-PRJ-1..2 · R5, R6 · FR-API-1..4 · §10.1–§10.3 (Organization, Member, Project controllers) · §8.1–§8.4 · §8.5 S2, S15 · DEC-12, DEC-13 · NFR-SEC-6, NFR-SEC-8 · FR-WEB-1 (route split only).
 
+Mockups: the PNGs in [`docs/product/mockups/`](../../../product/mockups/) are the final UI; build each screen exactly as its mockup. That folder's [README](../../../product/mockups/README.md) holds the conventions and build notes (S2: `account/50-login.png`, `51-register.png`; S15: `account/54-system-pages.png`; shell: `foundations/`).
+
 ## Ordered task checklist — backend (Ajoy)
 
 ### A. API foundation (FR-API)
@@ -37,11 +39,11 @@ FR-ORG-1..3 · FR-PRJ-1..2 · R5, R6 · FR-API-1..4 · §10.1–§10.3 (Organiza
 ## Ordered task checklist — frontend foundation (Lead)
 Follow [frontend-conventions.md](../../guides/engineering/frontend-conventions.md).
 
-- [ ] Tailwind CSS v4 with `@theme` Midnight tokens in `src/styles/globals.css` (§8.3), dark by default (`class="dark"` on `<html>` in `index.html`, no inline script).
+- [ ] Tailwind CSS v4 with `@theme` Midnight tokens in `src/styles/globals.css` (§8.3, final values in `docs/product/mockups/assets/tokens.css`), dark only (`class="dark"` on `<html>` in `index.html`, no inline script).
 - [ ] Geist Sans and Geist Mono self-hosted (OFL) under `public/fonts/` or bundled; no font CDN (§8.2).
 - [ ] shadcn/ui initialized (`components.json`), primitives copied into `src/components/ui/` (button, input, dialog, sheet, dropdown-menu, tabs, tooltip, popover, badge, skeleton, sonner).
-- [ ] `src/components/layout/MarketingShell.tsx` (top nav + footer) and `AppShell.tsx` with `Sidebar.tsx` (240/64 px, nav from §8.4, Admin only for ADMIN) and `TopBar.tsx` (breadcrumbs, project switcher placeholder, ⌘K field placeholder, **New watch** for MAINTAINER only) (§8.4).
-- [ ] `src/app/router.tsx`: marketing routes `/`, `/pricing`, `/privacy`, `/terms` (placeholders), `/login`, `/register`, app under `/app/**`, 404 catch-all; each shell lazy-loaded (FR-WEB-1, §8.4).
+- [ ] `src/components/layout/MarketingShell.tsx` (top nav + footer) and `AppShell.tsx` with `Sidebar.tsx` (240/64 px, org switcher top-left, nav from §8.4, Admin only for ADMIN; bottom: Notifications, Settings and the user row with roles, whose menu holds Profile · Docs · GitHub · Log out) and `TopBar.tsx` (project switcher placeholder on the left, short breadcrumbs instead only on deep pages, ⌘K field placeholder in the centre, **New watch** as a secondary button for MAINTAINER only); on phones the sidebar opens as a left drawer from the top-bar menu button (§8.4).
+- [ ] `src/app/router.tsx`: marketing routes `/`, `/privacy`, `/terms` (placeholders), `/login`, `/register`, app under `/app/**`, 404 catch-all; each shell lazy-loaded (FR-WEB-1, §8.4).
 - [ ] `src/app/guards/RequireAuth.tsx` (redirect to `/login?next=`) and `RequireRole.tsx` (renders the 403 page naming the role) (§8.4 role-aware UI).
 - [ ] `src/app/providers.tsx`: `QueryClientProvider`, Sonner `Toaster` (shows `requestId` on errors), Radix `TooltipProvider`.
 - [ ] `src/lib/api/client.ts`: `openapi-fetch` client typed by generated `src/lib/api/schema.d.ts`; middleware adds `X-XSRF-TOKEN` from the cookie on non-GET; normalizes the §10.2 envelope into an `ApiError` (§8.2).

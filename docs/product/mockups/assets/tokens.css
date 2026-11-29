@@ -1,0 +1,99 @@
+@font-face {
+  font-family: "Geist";
+  src: url("fonts/geist.woff2") format("woff2");
+  font-weight: 100 900;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("fonts/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
+}
+
+:root {
+  --bg: #080a0f;
+  --surface-1: #0e1117;
+  --surface-2: #141821;
+  --surface-3: #1b202b;
+  --border: #1e2330;
+  --border-strong: #2b3242;
+
+  --fg: #e8ebf1;
+  --fg-muted: #8a92a4;
+  --fg-subtle: #78819a;
+
+  --primary: #2dcbe3;
+  --primary-hover: #5ad8ec;
+  --primary-fg: #031318;
+  --primary-soft: rgba(45, 203, 227, 0.1);
+  --primary-line: rgba(45, 203, 227, 0.35);
+  --violet: #8d7cf7;
+
+  --amber: #f2b54a;
+  --sky: #5cb6f0;
+  --emerald: #3ccf8e;
+  --zinc: #8a92a4;
+  --rose: #f0667c;
+  --orange: #f39248;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--border-strong);
+  --highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  --sidebar: 240px;
+  --sidebar-rail: 64px;
+  --topbar: 56px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-feature-settings: "zero" 1;
+}
+
+.muted {
+  color: var(--fg-muted);
+}
+
+.subtle {
+  color: var(--fg-subtle);
+}
+
+.link {
+  color: var(--primary);
+}
+
+[data-lucide],
+.lucide {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+  flex: none;
+}

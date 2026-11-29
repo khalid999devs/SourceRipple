@@ -6,7 +6,7 @@ it, and how connected systems can respond.**
 SourceRipple watches the public docs, policies and pages your software relies on, records
 section-level diffs, matches them against dependencies you declare per project, and flags the
 affected projects in a dashboard, by signed webhook, or to AI agents over MCP. It is open source
-(Apache-2.0), self-hostable with one `docker compose up`, and runs no paid AI.
+(Apache-2.0) and runs no paid AI.
 
 > Status: early development (Phase 1, foundation). Live URLs are added after the first release.
 
@@ -36,11 +36,11 @@ review in the dashboard, signed webhook, or REST/MCP pull.**
 
 _The full feature list is completed as features ship._
 
-| Role | Summary |
-|---|---|
-| ADMIN | Manages users and roles, monitor runs and failing sources; pauses watches; runs demo controls |
-| MAINTAINER | Creates organizations and projects; configures watches, dependencies, webhooks and API keys; reviews impacts |
-| REVIEWER | Reads projects, changes and evidence in their organizations and triages impacts |
+| Role | Guideline role | Summary |
+|---|---|---|
+| ADMIN | ADMIN | Manages users and roles, monitor runs and failing sources; pauses watches; runs demo controls |
+| MAINTAINER | SELLER | Creates organizations and projects; configures watches, dependencies, webhooks and API keys; reviews impacts |
+| REVIEWER | BUYER | Reads projects, changes and evidence in their organizations and triages impacts |
 
 ## Architecture
 

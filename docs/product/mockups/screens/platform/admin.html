@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin · SourceRipple</title>
+  <link rel="stylesheet" href="../../assets/tokens.css">
+  <link rel="stylesheet" href="../../assets/components.css">
+  <link rel="stylesheet" href="../../assets/shell.css">
+  <script src="../../assets/lucide.min.js"></script>
+  <style>
+    .panel {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel.is-on {
+      display: flex;
+    }
+
+    .tab .count {
+      background: rgba(240, 102, 124, 0.14);
+      color: var(--rose);
+    }
+
+    .strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      margin-bottom: 8px;
+    }
+
+    .strip > div {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px;
+      border-left: 1px solid var(--border);
+    }
+
+    .strip > div:first-child {
+      border-left: 0;
+    }
+
+    .strip-label {
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .strip-value {
+      font: 500 24px/1 var(--font-mono);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .strip-value small {
+      margin-left: 6px;
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--fg-subtle);
+    }
+
+    .strip-value.amber {
+      color: var(--amber);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toolbar .search {
+      width: 280px;
+      height: 32px;
+      margin-right: 4px;
+    }
+
+    .toolbar .search .lucide {
+      color: var(--fg-subtle);
+    }
+
+    .toolbar .result {
+      margin-left: auto;
+      font: 400 12px var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .user .avatar {
+      font-size: 12px;
+    }
+
+    .you {
+      margin-left: 6px;
+      font-size: 12px;
+      color: var(--fg-subtle);
+    }
+
+    .roles {
+      display: flex;
+      gap: 6px;
+    }
+
+    .time {
+      font: 400 12px var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .row-menu {
+      width: 28px;
+      height: 28px;
+      color: var(--fg-subtle);
+    }
+
+    .table td:last-child {
+      width: 56px;
+      text-align: right;
+    }
+
+    .is-disabled td {
+      color: var(--fg-muted);
+    }
+
+    .is-disabled .avatar {
+      opacity: 0.6;
+    }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      height: 48px;
+      padding: 0 16px;
+      border-top: 1px solid var(--border);
+      font: 400 12px var(--font-mono);
+      color: var(--fg-muted);
+    }
+
+    .pager span:first-child {
+      margin-right: 8px;
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .fixture-control {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .fixture-control .seg {
+      align-self: flex-start;
+    }
+
+    .fixture-control .seg > span {
+      height: 28px;
+      padding: 0 16px;
+      font: 500 13px var(--font-mono);
+    }
+
+    .switched {
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+
+    .switched .mono {
+      color: var(--fg);
+    }
+
+    .fixture-control p {
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+
+    .fixture-control .btn {
+      align-self: flex-start;
+      margin-top: 4px;
+    }
+
+    .table .mono {
+      font-size: 12px;
+    }
+
+    .served {
+      color: var(--fg-muted);
+      font-size: 13px;
+    }
+
+    .served .mono {
+      color: var(--fg);
+    }
+
+    .receiver-url {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 12px;
+      font: 400 12px var(--font-mono);
+      color: var(--fg-muted);
+    }
+
+    .receiver-url .lucide {
+      width: 13px;
+      height: 13px;
+      color: var(--fg-subtle);
+    }
+
+    .head-left {
+      display: flex;
+      align-items: center;
+    }
+
+    .sig {
+      vertical-align: middle;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .sig .lucide {
+      width: 14px;
+      height: 14px;
+    }
+
+    .sig.ok {
+      color: var(--emerald);
+    }
+
+    .sig.bad {
+      color: var(--rose);
+    }
+
+    .sig-reason {
+      vertical-align: middle;
+      margin-left: 8px;
+      font-size: 12px;
+      color: var(--fg-muted);
+    }
+  </style>
+</head>
+<body data-active="admin" data-crumbs="Admin|Users">
+  <div class="page" data-page>
+    <section class="page-head">
+      <div>
+        <h1 class="page-title">Admin</h1>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <a class="tab" data-tab="users">Users</a>
+      <a class="tab" data-tab="runs">Monitor runs</a>
+      <a class="tab" data-tab="failing">Failing sources<span class="count">1</span></a>
+      <a class="tab" data-tab="stats">Stats</a>
+      <a class="tab" data-tab="demo">Demo</a>
+    </nav>
+
+    <div class="panel" data-panel="users">
+      <section class="card strip">
+        <div><span class="strip-label">Users</span><span class="strip-value">7<small>6 enabled</small></span></div>
+        <div><span class="strip-label">Organizations</span><span class="strip-value">2</span></div>
+        <div><span class="strip-label">Active watches</span><span class="strip-value">14</span></div>
+        <div><span class="strip-label">Checks · 24h</span><span class="strip-value">52</span></div>
+        <div><span class="strip-label">Open impacts</span><span class="strip-value amber">3<small>2 new</small></span></div>
+        <div><span class="strip-label">Webhook success · 7d</span><span class="strip-value">94%</span></div>
+      </section>
+
+      <section class="toolbar">
+        <label class="input search" aria-label="Search users"><i data-lucide="search"></i><span class="placeholder">Search by name or email</span></label>
+        <span class="chip"><i data-lucide="plus-circle"></i>Role</span>
+        <span class="chip"><i data-lucide="plus-circle"></i>Status</span>
+        <span class="result">7 users</span>
+      </section>
+
+      <section class="card">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Roles</th>
+              <th>Status</th>
+              <th>Last login</th>
+              <th>Joined</th>
+              <th aria-label="Actions"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><div class="user"><span class="avatar">KH</span><div><div class="cell-title">Khalid<span class="you">You</span></div><div class="cell-sub">khalid@demo.local</div></div></div></td>
+              <td><div class="roles"><span class="tag">Maintainer</span><span class="tag">Admin</span></div></td>
+              <td><span class="badge badge-emerald">ENABLED</span></td>
+              <td class="time" title="29 Nov 2026, 09:40 UTC">2m ago</td>
+              <td class="time">24d ago</td>
+              <td><span class="btn btn-ghost btn-icon row-menu" aria-label="User actions"><i data-lucide="ellipsis"></i></span></td>
+            </tr>
+            <tr>
+              <td><div class="user"><span class="avatar">AJ</span><div><div class="cell-title">Ajoy</div><div class="cell-sub">ajoy@demo.local</div></div></div></td>
+              <td><div class="roles"><span class="tag">Maintainer</span></div></td>
+              <td><span class="badge badge-emerald">ENABLED</span></td>
+              <td class="time">1h ago</td>
+              <td class="time">24d ago</td>
+              <td><span class="btn btn-ghost btn-icon row-menu" aria-label="User actions"><i data-lucide="ellipsis"></i></span></td>
+            </tr>
+            <tr>
+              <td><div class="user"><span class="avatar">DM</span><div><div class="cell-title">Demo maintainer</div><div class="cell-sub">maintainer@demo.local</div></div></div></td>
+              <td><div class="roles"><span class="tag">Maintainer</span></div></td>
+              <td><span class="badge badge-emerald">ENABLED</span></td>
+              <td class="time">2h ago</td>
+              <td class="time">24d ago</td>
+              <td><span class="btn btn-ghost btn-icon row-menu" aria-label="User actions"><i data-lucide="ellipsis"></i></span></td>
+            </tr>
+            <tr>
+              <td><div class="user"><span class="avatar">RI</span><div><div class="cell-title">Rina</div><div class="cell-sub">reviewer@demo.local</div></div></div></td>
+              <td><div class="roles"><span class="tag">Reviewer</span></div></td>
+              <td><span class="badge badge-emerald">ENABLED</span></td>
+              <td class="time">3h ago</td>
+              <td class="time">24d ago</td>
+              <td><span class="btn btn-ghost btn-icon row-menu" aria-label="User actions"><i data-lucide="ellipsis"></i></span></td>
+            </tr>
+            <tr>
+              <td><div class="user"><span class="avatar">IM</span><div><div class="cell-title">Imrul</div><div class="cell-sub">imrul@demo.local</div></div></div></td>
+              <td><div class="roles"><span class="tag">Reviewer</span></div></td>
+              <td><span class="badge badge-emerald">ENABLED</span></td>
+              <td class="time">2d ago</td>
+              <td class="time">19d ago</td>
+              <td><span class="btn btn-ghost btn-icon row-menu" aria-label="User actions"><i data-lucide="ellipsis"></i></span></td>
+            </tr>
+            <tr>
+              <td><div class="user"><span class="avatar">SA</span><div><div class="cell-title">Sara</div><div class="cell-sub">sara@acmelabs.dev</div></div></div></td>
+              <td><div class="roles"><span class="tag">Maintainer</span></div></td>
+              <td><span class="badge badge-emerald">ENABLED</span></td>
+              <td class="time">5d ago</td>
+              <td class="time">12d ago</td>
+              <td><span class="btn btn-ghost btn-icon row-menu" aria-label="User actions"><i data-lucide="ellipsis"></i></span></td>
+            </tr>
+            <tr class="is-disabled">
+              <td><div class="user"><span class="avatar">TA</span><div><div class="cell-title">Tanvir</div><div class="cell-sub">tanvir@acmelabs.dev</div></div></div></td>
+              <td><div class="roles"><span class="tag">Reviewer</span></div></td>
+              <td><span class="badge">DISABLED</span></td>
+              <td class="time">24d ago</td>
+              <td class="time">30d ago</td>
+              <td><span class="btn btn-ghost btn-icon row-menu" aria-label="User actions"><i data-lucide="ellipsis"></i></span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="pager"><span>1–7 of 7</span><span class="btn btn-secondary btn-sm btn-icon" aria-label="Previous page" disabled><i data-lucide="chevron-left"></i></span><span class="btn btn-secondary btn-sm btn-icon" aria-label="Next page" disabled><i data-lucide="chevron-right"></i></span></div>
+      </section>
+    </div>
+
+    <div class="panel" data-panel="demo">
+      <div class="demo-grid">
+        <section class="card">
+          <div class="card-head"><span class="card-title">Fixture version</span></div>
+          <div class="card-body fixture-control">
+            <div class="seg" role="radiogroup" aria-label="Fixture version">
+              <span role="radio">v1</span>
+              <span class="is-on" role="radio" aria-checked="true">v2</span>
+            </div>
+            <span class="switched">Switched <span class="mono">v1 → v2</span> by Khalid · <span class="mono" title="29 Nov 2026, 07:40 UTC">2h ago</span></span>
+            <p>Takes effect on the next fetch. Run Check now on the Payments API docs watch to see the change.</p>
+            <a class="btn btn-secondary btn-sm"><i data-lucide="rotate-ccw"></i>Reset demo data</a>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-head"><span class="card-title">Fixture pages</span></div>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Page</th>
+                <th>Served in v2</th>
+                <th>Since v1</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">/demo/vendor/payments</td>
+                <td class="served">Parameters <span class="mono">customer_reference, amount</span>; footer © 2026</td>
+                <td><span class="badge badge-amber">CHANGED</span></td>
+              </tr>
+              <tr>
+                <td class="mono">/demo/vendor/feed.xml</td>
+                <td class="served">Adds "Scheduled maintenance on 4 Dec, 02:00 UTC"</td>
+                <td><span class="badge badge-amber">CHANGED</span></td>
+              </tr>
+              <tr>
+                <td class="mono">/demo/vendor/nutrition</td>
+                <td class="served">Same content as v1</td>
+                <td><span class="badge">NO CHANGE</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="head-left"><span class="card-title">Receiver events</span><span class="receiver-url">POST /demo/receiver<i data-lucide="copy" aria-label="Copy receiver URL"></i></span></div>
+          <span class="time">Keeps the last 50</span>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Event ID</th>
+              <th>Event type</th>
+              <th>Signature</th>
+              <th>Received</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">evt_01JF8Q2K9X</td>
+              <td class="mono">impact.detected</td>
+              <td><span class="sig ok"><i data-lucide="check"></i>Valid</span></td>
+              <td class="time" title="29 Nov 2026, 07:42 UTC">2h ago</td>
+            </tr>
+            <tr>
+              <td class="mono">evt_01JF2C9HX1</td>
+              <td class="mono">ping</td>
+              <td><span class="sig ok"><i data-lucide="check"></i>Valid</span></td>
+              <td class="time">3d ago</td>
+            </tr>
+            <tr>
+              <td class="mono">evt_01JF2BZ7T0</td>
+              <td class="mono">ping</td>
+              <td><span class="sig bad"><i data-lucide="x"></i>Invalid</span><span class="sig-reason">Signature mismatch</span></td>
+              <td class="time">3d ago</td>
+            </tr>
+            <tr>
+              <td class="mono">evt_01JEZ4N8VC</td>
+              <td class="mono">impact.detected</td>
+              <td><span class="sig ok"><i data-lucide="check"></i>Valid</span></td>
+              <td class="time">12d ago</td>
+            </tr>
+            <tr>
+              <td class="mono">evt_01JEX1R5KQ</td>
+              <td class="mono">ping</td>
+              <td><span class="sig bad"><i data-lucide="x"></i>Invalid</span><span class="sig-reason">Timestamp older than 5 minutes</span></td>
+              <td class="time">14d ago</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="pager"><span>1–5 of 6</span><span class="btn btn-secondary btn-sm btn-icon" aria-label="Previous page" disabled><i data-lucide="chevron-left"></i></span><span class="btn btn-secondary btn-sm btn-icon" aria-label="Next page"><i data-lucide="chevron-right"></i></span></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const tab = new URLSearchParams(location.search).get("tab") || "users";
+    const labels = { users: "Users", runs: "Monitor runs", failing: "Failing sources", stats: "Stats", demo: "Demo" };
+    document.body.dataset.crumbs = `Admin|${labels[tab]}`;
+    document.querySelectorAll("[data-tab]").forEach((el) => el.classList.toggle("is-active", el.dataset.tab === tab));
+    document.querySelectorAll("[data-panel]").forEach((el) => el.classList.toggle("is-on", el.dataset.panel === tab));
+  </script>
+  <script src="../../assets/shell.js"></script>
+</body>
+</html>
