@@ -8,6 +8,7 @@ export function PageMeta({ title, description, path }: PageMetaProps) {
   const origin =
     typeof window !== 'undefined' ? window.location.origin : 'https://sourceripple.example';
   const url = `${origin}${path}`;
+  const ogImage = `${origin}/og.png`;
 
   return (
     <>
@@ -17,8 +18,10 @@ export function PageMeta({ title, description, path }: PageMetaProps) {
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={url} />
+      <meta property="og:image" content={ogImage} />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
+      <meta name="twitter:image" content={ogImage} />
     </>
   );
 }

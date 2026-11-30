@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router';
 
 import { BrandIcon } from '@/components/shared/BrandIcon';
 import { Button } from '@/components/ui/form/button';
+import { useMe } from '@/features/auth/api';
 import { GitHubIcon, GitHubStarsBadge } from '@/marketing/components/GitHubStars';
 import { REPO_URL, useGitHubRepo } from '@/marketing/hooks/useGitHubRepo';
 
@@ -55,6 +56,7 @@ function useHashScroll() {
 
 export function MarketingShell() {
   const stars = useGitHubRepo()?.stars ?? null;
+  const { data: me } = useMe();
   useHashScroll();
 
   return (
@@ -91,13 +93,19 @@ export function MarketingShell() {
               GitHub
               <GitHubStarsBadge stars={stars} />
             </a>
-            <Button asChild variant="ghost" size="md" className="max-[720px]:hidden">
-              <Link to="/login">Log in</Link>
-            </Button>
+            {me ? (
+              <Button asChild variant="ghost" size="md" className="max-[720px]:hidden">
+                <Link to="/app">Open dashboard</Link>
+              </Button>
+            ) : (
+              <Button asChild variant="ghost" size="md" className="max-[720px]:hidden">
+                <Link to="/login">Log in</Link>
+              </Button>
+            )}
             <Button asChild size="md" shape="pill" className="max-[720px]:h-[44px]">
               <Link to="/register">Get started</Link>
             </Button>
-            <MarketingMenu stars={stars} />
+            <MarketingMenu stars={stars} me={me ?? null} />
           </div>
         </div>
       </header>
