@@ -49,9 +49,9 @@ export function DependencyMapPage() {
   }
 
   return (
-    <section className="space-y-5">
+    <section className="mx-auto w-full max-w-[1440px] space-y-4 px-4 py-5 lg:px-8 lg:py-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">Dependency Map</h1>
+        <h1 className="text-[22px] font-semibold">Dependency Map</h1>
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-md border p-0.5">
             <Button variant="secondary" size="sm" aria-pressed="true">

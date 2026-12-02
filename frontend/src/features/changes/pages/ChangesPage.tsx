@@ -20,8 +20,8 @@ export function ChangesPage() {
   const projectIds = projectId ? [projectId] : activeProjects.flatMap((item) => item.id ?? []);
 
   return (
-    <section className="space-y-5">
-      <h1 className="text-2xl font-semibold">Changes</h1>
+    <section className="mx-auto w-full max-w-[1440px] space-y-4 px-4 py-5 lg:px-8 lg:py-6">
+      <h1 className="text-[22px] font-semibold">Changes</h1>
       {projects.isLoading ? (
         <DataState kind="loading" />
       ) : projects.isError ? (

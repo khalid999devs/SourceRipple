@@ -48,7 +48,10 @@ export function ImpactReviewSheet({ id, canReview, close, previous, next }: Prop
         if (!open) close();
       }}
     >
-      <SheetContent className="w-full gap-0 sm:max-w-lg">
+      <SheetContent
+        className="w-full gap-0 sm:max-w-lg xl:top-[52px] xl:h-[calc(100dvh-52px)] xl:w-[600px] xl:max-w-none"
+        overlayClassName="xl:top-[52px] xl:bg-transparent"
+      >
         {impact ? (
           <ImpactReview
             impact={impact}
@@ -174,7 +177,7 @@ function ImpactReview({
 
   return (
     <>
-      <SheetHeader className="border-b pr-12">
+      <SheetHeader className="border-b px-5 py-[18px] pr-12">
         <div className="flex flex-wrap items-center gap-2">
           {impact.reviewStatus && <StatusBadge status={impact.reviewStatus} />}
           {impact.confidence && <StatusBadge status={impact.confidence} />}
@@ -210,7 +213,7 @@ function ImpactReview({
           <RelativeTime at={impact.createdAt} />
         </SheetDescription>
       </SheetHeader>
-      <div className="min-h-0 flex-1 space-y-5 overflow-auto p-4">
+      <div className="min-h-0 flex-1 space-y-5 overflow-auto p-5">
         <section className="space-y-2">
           <h3 className="text-sm font-semibold">Why flagged</h3>
           <p className="rounded-md border bg-card p-3 font-mono text-xs break-all">

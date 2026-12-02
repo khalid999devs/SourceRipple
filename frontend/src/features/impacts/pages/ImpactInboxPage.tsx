@@ -1,5 +1,5 @@
 import { useQueries } from '@tanstack/react-query';
-import { ChevronDown, Keyboard } from 'lucide-react';
+import { CircleDot, CirclePlus, Keyboard } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -18,6 +18,7 @@ import {
 import { useMe } from '@/features/auth/api';
 import { useProjectScope } from '@/features/projects/useProjectScope';
 import { hasRole } from '@/lib/roles';
+import { cn } from '@/lib/utils';
 import { type InboxFilters, usePreferencesStore } from '@/stores/preferences-store';
 
 import { type Impact, isOpenImpact, projectImpacts } from '../api';
@@ -113,16 +114,24 @@ export function ImpactInboxPage() {
   const next = selectedIndex >= 0 ? filtered[selectedIndex + 1]?.impactId : undefined;
 
   return (
-    <section className="space-y-5">
+    <section
+      className={cn(
+        'mx-auto w-full max-w-[1440px] space-y-4 px-4 py-5 lg:px-8 lg:py-6',
+        selected && 'xl:pr-[632px]',
+      )}
+    >
       <header className="space-y-1">
-        <h1 className="text-2xl font-semibold">Impact Inbox</h1>
+        <h1 className="text-[22px] font-semibold">Impact Inbox</h1>
         {!pending && !errors.length && !projects.isError && (
           <p className="text-sm text-muted-foreground">
             {open.length} open · {open.filter((item) => item.reviewStatus === 'NEW').length} new
           </p>
         )}
       </header>
-      <section className="flex flex-wrap gap-2" aria-label="Filters">
+      <section
+        className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-0"
+        aria-label="Filters"
+      >
         <Filter
           name="Project"
           value={projectId}
@@ -249,12 +258,15 @@ function Filter({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="relative inline-flex max-w-full items-center">
+    <label className="relative inline-flex max-w-full shrink-0 items-center">
       <select
         aria-label={name}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="max-w-full appearance-none rounded-md border bg-card py-1.5 pr-7 pl-2 text-sm"
+        className={cn(
+          'h-9 max-w-full appearance-none rounded-full border px-3 pl-8 text-xs text-muted-foreground sm:h-8',
+          value ? 'border-solid bg-card' : 'border-dashed bg-transparent',
+        )}
       >
         <option value="">{name}</option>
         {options.map(([id, label]) => (
@@ -263,10 +275,17 @@ function Filter({
           </option>
         ))}
       </select>
-      <ChevronDown
-        className="pointer-events-none absolute right-2 size-3 text-muted-foreground"
-        aria-hidden
-      />
+      {value ? (
+        <CircleDot
+          className="pointer-events-none absolute left-3 size-3.5 text-amber"
+          aria-hidden
+        />
+      ) : (
+        <CirclePlus
+          className="pointer-events-none absolute left-3 size-3.5 text-muted-foreground"
+          aria-hidden
+        />
+      )}
     </label>
   );
 }
@@ -298,9 +317,9 @@ function ImpactRow({
         aria-haspopup="dialog"
         aria-current={selected ? 'true' : undefined}
         onClick={onSelect}
-        className="block w-full space-y-1 border-l-2 border-transparent p-3 text-left hover:bg-surface-2 aria-current:border-primary aria-current:bg-surface-2"
+        className="block w-full space-y-1 px-4 py-3.5 text-left hover:bg-surface-2 sm:border-l-2 sm:border-transparent sm:aria-current:border-primary sm:aria-current:bg-surface-2"
       >
-        <span className="flex flex-wrap items-center gap-2">
+        <span className="mb-2 flex flex-wrap items-center gap-2">
           {reviewStatus && <StatusBadge status={reviewStatus} />}
           {confidence && <StatusBadge status={confidence} />}
           <span className="ml-auto text-xs">
@@ -318,8 +337,8 @@ function ImpactRow({
           <span className="font-mono">{sectionKey ?? evidence?.key ?? 'Whole page'}</span>
         </span>
         {(evidence?.oldText || evidence?.newText) && (
-          <span className="line-clamp-2 rounded-md border bg-card px-2 py-1 font-mono text-xs break-words">
-            {evidence.oldText && <del className="text-rose">{evidence.oldText}</del>}
+          <span className="block truncate font-mono text-xs leading-relaxed text-muted-foreground">
+            {evidence.oldText && <del className="text-rose no-underline">{evidence.oldText}</del>}
             {evidence.oldText && evidence.newText && ' → '}
             {evidence.newText && (
               <ins className="text-emerald no-underline">{evidence.newText}</ins>
