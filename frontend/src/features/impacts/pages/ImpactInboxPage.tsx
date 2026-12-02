@@ -257,16 +257,23 @@ function Filter({
   options: [string, string][];
   onChange: (value: string) => void;
 }) {
+  const selected = options.find(([id]) => id === value)?.[1];
+
   return (
-    <label className="relative inline-flex max-w-full shrink-0 items-center">
+    <label
+      className={cn(
+        'relative inline-flex h-9 max-w-52 shrink-0 items-center rounded-full border px-3 pl-8 text-xs text-muted-foreground focus-within:ring-2 focus-within:ring-ring sm:h-8',
+        selected ? 'border-solid bg-card' : 'border-dashed bg-transparent',
+      )}
+    >
+      <span aria-hidden className="truncate">
+        {selected ? name + ': ' + selected : name}
+      </span>
       <select
         aria-label={name}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className={cn(
-          'h-9 max-w-full appearance-none rounded-full border px-3 pl-8 text-xs text-muted-foreground sm:h-8',
-          value ? 'border-solid bg-card' : 'border-dashed bg-transparent',
-        )}
+        className="absolute inset-0 size-full cursor-pointer opacity-0"
       >
         <option value="">{name}</option>
         {options.map(([id, label]) => (
@@ -275,7 +282,7 @@ function Filter({
           </option>
         ))}
       </select>
-      {value ? (
+      {selected ? (
         <CircleDot
           className="pointer-events-none absolute left-3 size-3.5 text-amber"
           aria-hidden
