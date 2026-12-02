@@ -1,5 +1,5 @@
 import { Menu, Plus } from 'lucide-react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 
 import { Button } from '@/components/ui/form/button';
 import { useMe } from '@/features/auth/api';
@@ -12,11 +12,13 @@ import { SearchTrigger } from './top-bar/SearchTrigger';
 
 export function TopBar() {
   const { data: me } = useMe();
+  const { pathname } = useLocation();
   const setMobileNavOpen = useUiStore((state) => state.setMobileNavOpen);
   const canCreateWatch = hasRole(me?.roles, 'MAINTAINER');
+  const isDetail = /^\/app\/(projects|watches|changes)\/[^/]+/.test(pathname);
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b bg-background/70 px-4 backdrop-blur md:px-6">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background/70 px-3 backdrop-blur md:grid md:grid-cols-3 md:gap-3 md:px-6">
       <Button
         variant="ghost"
         size="icon"
@@ -27,22 +29,23 @@ export function TopBar() {
         <Menu aria-hidden />
       </Button>
 
-      <div className="flex min-w-0 flex-1 items-center gap-3">
-        <Breadcrumbs />
-        <ProjectSwitcher />
+      <div className="hidden min-w-0 items-center md:flex">
+        {isDetail ? <Breadcrumbs /> : <ProjectSwitcher />}
       </div>
 
-      <div className="flex flex-1 items-center justify-end gap-3">
+      <div className="flex min-w-0 flex-1 justify-center">
         <SearchTrigger />
-        {canCreateWatch && (
-          <Button asChild size="sm">
+      </div>
+      {canCreateWatch && (
+        <div className="flex justify-end">
+          <Button asChild size="sm" variant="secondary">
             <Link to="/app/watches/new">
               <Plus aria-hidden />
               New watch
             </Link>
           </Button>
-        )}
-      </div>
+        </div>
+      )}
     </header>
   );
 }

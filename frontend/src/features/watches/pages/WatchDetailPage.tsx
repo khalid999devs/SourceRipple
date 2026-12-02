@@ -19,6 +19,9 @@ import {
   DialogTitle,
 } from '@/components/ui/overlay/dialog';
 import { useMe } from '@/features/auth/api';
+import { changesKeys } from '@/features/changes/api';
+import { dependenciesKeys, projectDependencies } from '@/features/dependencies/api';
+import { impactsKeys } from '@/features/impacts/api';
 import { projectsKeys } from '@/features/projects/api';
 import { ApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
@@ -63,6 +66,12 @@ export function WatchDetailPage() {
     queryFn: async () =>
       (await api.GET('/api/v1/watches/{watchId}/sections', { params: { path } })).data ?? [],
   });
+  const projectId = watch.data?.projectId ?? '';
+  const dependencies = useQuery({
+    ...projectDependencies(projectId),
+    enabled: Boolean(projectId) && dialog === 'delete',
+  });
+  const dependencyCount = dependencies.data?.filter((item) => item.watchId === watchId).length;
   const invalidate = () =>
     Promise.all([
       client.invalidateQueries({ queryKey: key }),
@@ -71,7 +80,13 @@ export function WatchDetailPage() {
   const check = useMutation({
     mutationFn: async () =>
       (await api.POST('/api/v1/watches/{watchId}/check', { params: { path } })).data ?? null,
-    onSuccess: invalidate,
+    onSuccess: async () => {
+      await Promise.all([
+        invalidate(),
+        client.invalidateQueries({ queryKey: changesKeys.all }),
+        client.invalidateQueries({ queryKey: impactsKeys.all }),
+      ]);
+    },
   });
   const update = useMutation({
     mutationFn: (body: components['schemas']['UpdateWatchRequest']) =>
@@ -85,7 +100,11 @@ export function WatchDetailPage() {
   const remove = useMutation({
     mutationFn: () => api.DELETE('/api/v1/watches/{watchId}', { params: { path } }),
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: projectsKeys.all });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: projectsKeys.all }),
+        client.invalidateQueries({ queryKey: dependenciesKeys.project(projectId) }),
+        client.invalidateQueries({ queryKey: impactsKeys.project(projectId) }),
+      ]);
       await navigate(
         watch.data?.projectId ? `/app/projects/${watch.data.projectId}` : '/app/watches',
         { replace: true },
@@ -161,7 +180,10 @@ export function WatchDetailPage() {
                 </span>
               )}
               {check.data?.changeEventId && (
-                <Link className="text-primary" to={`/app/changes/${check.data.changeEventId}`}>
+                <Link
+                  className="text-primary"
+                  to={`/app/changes/${check.data.changeEventId}?project=${projectId}`}
+                >
                   Open change
                 </Link>
               )}
@@ -363,7 +385,9 @@ export function WatchDetailPage() {
             <DialogHeader>
               <DialogTitle>Delete watch?</DialogTitle>
               <DialogDescription>
-                Deleting this watch also deletes its dependencies.
+                {dependencyCount === undefined
+                  ? 'Deleting this watch also deletes its dependencies.'
+                  : `Deleting this watch also deletes ${dependencyCount} ${dependencyCount === 1 ? 'dependency' : 'dependencies'}.`}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
