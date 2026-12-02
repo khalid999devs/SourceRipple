@@ -1,5 +1,7 @@
 package io.sourceripple.source.api;
 
+import io.sourceripple.diff.application.VersionQueryService;
+import io.sourceripple.diff.application.VersionQueryService.Section;
 import io.sourceripple.identity.application.access.AuthenticatedUser;
 import io.sourceripple.shared.api.PageResponse;
 import io.sourceripple.source.api.dto.WatchPreviewRequest;
@@ -8,6 +10,7 @@ import io.sourceripple.source.api.dto.watch.WatchResponse;
 import io.sourceripple.source.application.preview.WatchPreviewService;
 import io.sourceripple.source.application.watch.WatchService;
 import jakarta.validation.Valid;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,10 +27,12 @@ public class WatchController {
 
     private final WatchPreviewService previews;
     private final WatchService watches;
+    private final VersionQueryService versions;
 
-    public WatchController(WatchPreviewService previews, WatchService watches) {
+    public WatchController(WatchPreviewService previews, WatchService watches, VersionQueryService versions) {
         this.previews = previews;
         this.watches = watches;
+        this.versions = versions;
     }
 
     @GetMapping("/projects/{projectId}/watches")
@@ -41,6 +46,11 @@ public class WatchController {
     @GetMapping("/watches/{watchId}")
     public WatchResponse get(@PathVariable UUID watchId) {
         return watches.get(watchId);
+    }
+
+    @GetMapping("/watches/{watchId}/sections")
+    public List<Section> sections(@PathVariable UUID watchId) {
+        return versions.latestSections(watches.get(watchId).sourceId());
     }
 
     @PostMapping("/projects/{projectId}/watches/preview")

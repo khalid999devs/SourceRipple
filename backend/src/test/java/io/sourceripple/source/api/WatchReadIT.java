@@ -32,6 +32,7 @@ class WatchReadIT extends AbstractIntegrationTest {
                 select ?, ?, ?, 'WHOLE_PAGE', 24, 'ACTIVE', owner_user_id, now()
                 from organizations where id = ?
                 """, watchId, projectId, sourceId, organizationId);
+        UUID versionId = storeHistory(sourceId);
 
         mvc.perform(get("/api/v1/projects/{id}/watches", projectId).cookie(maintainer))
                 .andExpect(status().isOk())
@@ -44,11 +45,46 @@ class WatchReadIT extends AbstractIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.watchCount").value(1))
                 .andExpect(jsonPath("$.failingSources").value(1));
+        mvc.perform(get("/api/v1/watches/{id}/versions", watchId).param("size", "1").cookie(maintainer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalItems").value(2))
+                .andExpect(jsonPath("$.items[0].versionId").value(versionId.toString()));
+        mvc.perform(get("/api/v1/watches/{id}/runs", watchId).cookie(maintainer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].outcome").value("CHANGED"));
+        mvc.perform(get("/api/v1/watches/{id}/sections", watchId).cookie(maintainer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].key").value("payments"));
 
         Cookie outsider = registerAndLogin("MAINTAINER");
         mvc.perform(get("/api/v1/projects/{id}/watches", projectId).cookie(outsider))
                 .andExpect(status().isNotFound());
         mvc.perform(get("/api/v1/watches/{id}", watchId).cookie(outsider))
                 .andExpect(status().isNotFound());
+        for (String path : new String[] {"versions", "runs", "sections"}) {
+            mvc.perform(get("/api/v1/watches/{id}/{path}", watchId, path).cookie(outsider))
+                    .andExpect(status().isNotFound());
+        }
+    }
+
+    private UUID storeHistory(UUID sourceId) {
+        UUID olderId = UUID.randomUUID();
+        UUID latestId = UUID.randomUUID();
+        jdbc.update("""
+                insert into source_versions
+                    (id, source_id, fetched_at, title, content_sha256, normalized_text, byte_count, http_status)
+                values (?, ?, now() - interval '1 hour', 'Old docs', repeat('a', 64), 'Old', 3, 200),
+                       (?, ?, now(), 'Docs', repeat('b', 64), 'Payments', 8, 200)
+                """, olderId, sourceId, latestId, sourceId);
+        jdbc.update("""
+                insert into source_sections (id, version_id, position, stable_key, title, body_text, section_sha256)
+                values (?, ?, 0, 'payments', 'Payments', 'Payment docs', repeat('c', 64))
+                """, UUID.randomUUID(), latestId);
+        jdbc.update("""
+                insert into monitor_runs (id, source_id, trigger, started_at, finished_at, outcome)
+                values (?, ?, 'SCHEDULED', now(), now(), 'CHANGED')
+                """, UUID.randomUUID(), sourceId);
+
+        return latestId;
     }
 }
