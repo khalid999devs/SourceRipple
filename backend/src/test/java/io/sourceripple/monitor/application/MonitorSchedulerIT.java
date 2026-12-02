@@ -53,7 +53,8 @@ class MonitorSchedulerIT extends AbstractIntegrationTest {
                 @Override
                 public MockResponse dispatch(RecordedRequest request) {
                     if (request.getUrl().encodedPath().equals("/robots.txt")) {
-                        return new MockResponse.Builder().code(404).build();
+                        return new MockResponse.Builder().addHeader("Content-Type", "text/plain")
+                                .body("User-agent: *\nDisallow: /private\n").build();
                     }
                     return new MockResponse.Builder().code(200).addHeader("Content-Type", "text/html")
                             .body("<main><h1>Documentation</h1><p>Body</p></main>").build();

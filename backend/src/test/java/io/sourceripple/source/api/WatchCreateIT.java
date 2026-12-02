@@ -145,7 +145,8 @@ class WatchCreateIT extends AbstractIntegrationTest {
         @Override
         public MockResponse dispatch(RecordedRequest request) {
             if (request.getUrl().encodedPath().equals("/robots.txt")) {
-                return new MockResponse.Builder().code(404).build();
+                return new MockResponse.Builder().addHeader("Content-Type", "text/plain")
+                        .body("User-agent: *\nDisallow: /private\n").build();
             }
             requests.incrementAndGet();
             if ("\"first\"".equals(request.getHeaders().get("If-None-Match"))) {
