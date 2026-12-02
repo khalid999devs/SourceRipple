@@ -3,6 +3,7 @@ package io.sourceripple.source.api;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -11,6 +12,7 @@ import jakarta.servlet.http.Cookie;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 class WatchReadIT extends AbstractIntegrationTest {
@@ -39,6 +41,27 @@ class WatchReadIT extends AbstractIntegrationTest {
         assertThat(jdbc.queryForObject(
                 "select check_interval_seconds from sources where id = ?", Long.class, sourceId)).isEqualTo(86400L);
 
+        update(maintainer, firstWatch, "{\"status\":\"ACTIVE\"}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error").value("INVALID_TRANSITION"));
+        update(maintainer, secondWatch, "{\"intervalHours\":0}")
+                .andExpect(status().isUnprocessableContent())
+                .andExpect(jsonPath("$.error").value("INTERVAL_TOO_SHORT"));
+        update(maintainer, secondWatch,
+                        "{\"name\":\" Billing docs \",\"intervalHours\":12,\"notifyOnChange\":false,\"mode\":\"SECTIONS\",\"sectionKeys\":[\"billing\"]}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Billing docs"))
+                .andExpect(jsonPath("$.notifyOnChange").value(false))
+                .andExpect(jsonPath("$.sectionKeys[0]").value("billing"));
+        assertThat(jdbc.queryForObject(
+                "select check_interval_seconds from sources where id = ?", Long.class, sourceId)).isEqualTo(43200L);
+
+        update(maintainer, secondWatch, "{\"status\":\"PAUSED\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("PAUSED"));
+        update(maintainer, secondWatch, "{\"status\":\"ACTIVE\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ACTIVE"));
         mvc.perform(delete("/api/v1/watches/{id}", secondWatch).cookie(maintainer).with(xsrf()))
                 .andExpect(status().isNoContent());
         assertThat(jdbc.queryForObject("select status from sources where id = ?", String.class, sourceId))
@@ -126,5 +149,14 @@ class WatchReadIT extends AbstractIntegrationTest {
                 """, watchId, sourceId, intervalHours, projectId);
 
         return watchId;
+    }
+
+    private org.springframework.test.web.servlet.ResultActions update(Cookie session, UUID watchId, String body)
+            throws Exception {
+        return mvc.perform(patch("/api/v1/watches/{id}", watchId)
+                .cookie(session)
+                .with(xsrf())
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body));
     }
 }

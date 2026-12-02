@@ -25,6 +25,9 @@ public interface WatchRepository extends JpaRepository<Watch, UUID> {
     @Query("select w.source.id from Watch w where w.id = :watchId")
     Optional<UUID> findSourceIdById(UUID watchId);
 
+    @Query("select w.project.id from Watch w where w.id = :watchId")
+    Optional<UUID> findProjectIdById(UUID watchId);
+
     @Query("""
             select w.source.id from Watch w
             where w.project.id = :projectId and w.status = :status

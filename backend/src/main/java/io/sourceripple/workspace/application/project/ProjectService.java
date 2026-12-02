@@ -92,7 +92,8 @@ public class ProjectService {
     @Transactional
     public void archive(UUID projectId) {
         access.requireProjectMember(projectId);
-        Project project = find(projectId);
+        Project project = projects.findByIdForUpdate(projectId)
+                .orElseThrow(() -> new NotFoundException("The project was not found."));
         if (project.archive(clock.instant())) {
             archiveListeners.forEach(listener -> listener.onArchived(projectId));
         }

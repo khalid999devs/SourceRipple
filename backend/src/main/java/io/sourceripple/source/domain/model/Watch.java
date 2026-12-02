@@ -125,6 +125,17 @@ public class Watch {
         return status;
     }
 
+    public void update(
+            String name, WatchMode mode, List<String> sectionKeys, int intervalHours,
+            boolean notifyOnChange, WatchStatus status) {
+        this.name = name;
+        this.mode = mode;
+        this.sectionKeys = List.copyOf(sectionKeys);
+        this.intervalHours = intervalHours;
+        this.notifyOnChange = notifyOnChange;
+        this.status = status;
+    }
+
     public void pauseForProjectArchive() {
         if (status == WatchStatus.ACTIVE) {
             status = WatchStatus.PAUSED;

@@ -6,6 +6,7 @@ import io.sourceripple.identity.application.access.AuthenticatedUser;
 import io.sourceripple.shared.api.PageResponse;
 import io.sourceripple.source.api.dto.WatchPreviewRequest;
 import io.sourceripple.source.api.dto.WatchPreviewResponse;
+import io.sourceripple.source.api.dto.watch.UpdateWatchRequest;
 import io.sourceripple.source.api.dto.watch.WatchResponse;
 import io.sourceripple.source.application.preview.WatchPreviewService;
 import io.sourceripple.source.application.watch.WatchService;
@@ -16,6 +17,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -49,6 +51,11 @@ public class WatchController {
     @GetMapping("/watches/{watchId}")
     public WatchResponse get(@PathVariable UUID watchId) {
         return watches.get(watchId);
+    }
+
+    @PatchMapping("/watches/{watchId}")
+    public WatchResponse update(@PathVariable UUID watchId, @Valid @RequestBody UpdateWatchRequest request) {
+        return watches.update(watchId, request);
     }
 
     @DeleteMapping("/watches/{watchId}")
