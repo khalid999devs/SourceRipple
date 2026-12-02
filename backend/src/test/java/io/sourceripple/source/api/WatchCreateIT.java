@@ -1,6 +1,7 @@
 package io.sourceripple.source.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -87,11 +88,20 @@ class WatchCreateIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.nextCheckAt").isNotEmpty());
 
         responseCode.set(404);
-        create(owner, projectId, vendor.url("/missing").toString(), 6)
+        ResultActions permanent = create(owner, projectId, vendor.url("/missing").toString(), 6)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.baselineStatus").value("FAILED"))
                 .andExpect(jsonPath("$.status").value("ERROR"))
                 .andExpect(jsonPath("$.nextCheckAt").isEmpty());
+
+        String watch = "/api/v1/watches/" + field(permanent, "watchId");
+        responseCode.set(200);
+        postJson(watch + "/check", owner, "{}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.outcome").value("BASELINE"));
+        mvc.perform(get(watch).cookie(owner))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ACTIVE"));
     }
 
     @Test
@@ -135,7 +145,8 @@ class WatchCreateIT extends AbstractIntegrationTest {
         @Override
         public MockResponse dispatch(RecordedRequest request) {
             if (request.getUrl().encodedPath().equals("/robots.txt")) {
-                return new MockResponse.Builder().code(404).build();
+                return new MockResponse.Builder().addHeader("Content-Type", "text/plain")
+                        .body("User-agent: *\nDisallow: /private\n").build();
             }
             requests.incrementAndGet();
             if ("\"first\"".equals(request.getHeaders().get("If-None-Match"))) {

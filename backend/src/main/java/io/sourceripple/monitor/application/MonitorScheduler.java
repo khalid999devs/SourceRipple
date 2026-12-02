@@ -14,6 +14,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,6 +29,7 @@ class MonitorScheduler {
     private final ChangeDetectionService changes;
     private final Clock clock;
     private final Duration lease;
+    private final int batch;
 
     MonitorScheduler(SourceRepository sources, MonitorRunRepository runs, ChangeDetectionService changes,
             Clock clock, SourceRippleProperties properties) {
@@ -36,6 +38,25 @@ class MonitorScheduler {
         this.changes = changes;
         this.clock = clock;
         lease = properties.scheduler().lease();
+        batch = properties.scheduler().claimBatch();
+    }
+
+    @Transactional
+    public List<Work> claimDue(RunTrigger trigger) {
+        Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
+        return sources.lockDue(now, batch).stream().map(source -> claim(source, trigger, now)).toList();
+    }
+
+    @Transactional
+    public void releaseUnstarted(Work work, Instant deferUntil) {
+        sources.findByIdForUpdate(work.sourceId()).filter(source -> source.holdsLease(work.leaseUntil()))
+                .ifPresent(source -> source.releaseUnstarted(deferUntil));
+        runs.deleteById(work.runId());
+    }
+
+    @Transactional(readOnly = true)
+    public long remainingDue() {
+        return sources.countDue(clock.instant());
     }
 
     @Transactional
@@ -46,6 +67,15 @@ class MonitorScheduler {
         }
         Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
         return new Claim(isLeased(source, now) ? null : claim(source, RunTrigger.BASELINE, now), false);
+    }
+
+    @Transactional(readOnly = true)
+    public BaselineProgress baselineProgress(UUID sourceId) {
+        boolean running = sources.findById(sourceId).map(source -> isLeased(source, clock.instant())).orElse(false);
+        if (changes.hasVersion(sourceId)) {
+            return BaselineProgress.AVAILABLE;
+        }
+        return running ? BaselineProgress.RUNNING : BaselineProgress.FAILED;
     }
 
     @Transactional
@@ -83,6 +113,12 @@ class MonitorScheduler {
     }
 
     record Claim(Work work, boolean hasVersion) {}
+
+    enum BaselineProgress {
+        RUNNING,
+        AVAILABLE,
+        FAILED
+    }
 
     record Work(UUID sourceId, UUID runId, String url, String etag, String lastModified, Instant leaseUntil,
                 RunTrigger trigger, Instant startedAt) {}

@@ -31,8 +31,12 @@ public class SourceCapacity {
     }
 
     public void requireSlot() {
-        if (sources.countByStatus(SourceStatus.ACTIVE) >= maxActiveSources) {
+        if (!hasSlot()) {
             throw new ConflictException(ErrorCode.QUOTA_EXCEEDED, "The active source limit has been reached.");
         }
+    }
+
+    public boolean hasSlot() {
+        return sources.countByStatus(SourceStatus.ACTIVE) < maxActiveSources;
     }
 }

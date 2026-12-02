@@ -72,7 +72,8 @@ public class WatchCreationStore {
         if (source == null || source.getStatus() != SourceStatus.ACTIVE) {
             capacity.requireSlot();
         }
-        if (source == null) {
+        boolean newSource = source == null;
+        if (newSource) {
             source = sources.save(new Source(project.getOrganization(), url, SourceKind.HTML,
                     SourceStatus.INACTIVE, null, null));
         }
@@ -82,7 +83,7 @@ public class WatchCreationStore {
                 !Boolean.FALSE.equals(request.notifyOnChange()), WatchStatus.ACTIVE, users.getReferenceById(userId),
                 clock.instant()));
         int minimum = watches.findMinimumInterval(source.getId(), WatchStatus.ACTIVE).orElseThrow();
-        source.updateSchedule(minimum, clock.instant());
+        source.updateSchedule(minimum, newSource ? clock.instant().plusSeconds(15) : clock.instant());
         return new Created(watch.getId(), source.getId());
     }
 

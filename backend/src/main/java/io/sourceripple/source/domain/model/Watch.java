@@ -148,6 +148,12 @@ public class Watch {
         }
     }
 
+    public void recoverAfterCheck() {
+        if (status == WatchStatus.ERROR) {
+            status = WatchStatus.ACTIVE;
+        }
+    }
+
     public User getCreatedBy() {
         return createdBy;
     }

@@ -2,7 +2,6 @@ package io.sourceripple.source.application.watch;
 
 import io.sourceripple.source.domain.model.Source;
 import io.sourceripple.source.domain.model.Watch;
-import io.sourceripple.source.domain.model.WatchStatus;
 import io.sourceripple.source.domain.repository.WatchRepository;
 import io.sourceripple.workspace.application.project.ProjectArchiveListener;
 import java.util.UUID;
@@ -21,7 +20,7 @@ class WatchArchiveHandler implements ProjectArchiveListener {
 
     @Override
     public void onArchived(UUID projectId) {
-        for (UUID sourceId : watches.findSourceIds(projectId, WatchStatus.ACTIVE)) {
+        for (UUID sourceId : watches.findSourceIds(projectId)) {
             Source source = scheduling.lockSource(sourceId);
             watches.findByProjectIdAndSourceId(projectId, sourceId).ifPresent(Watch::pauseForProjectArchive);
             scheduling.refresh(source);

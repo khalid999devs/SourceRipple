@@ -6,10 +6,20 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.random.RandomGenerator;
 
 public class BackoffPolicy {
 
     private static final long[] BACKOFF_SECONDS = {900, 3600, 14400, 43200, 86400};
+    private final RandomGenerator random;
+
+    public BackoffPolicy() {
+        this(ThreadLocalRandom.current());
+    }
+
+    public BackoffPolicy(RandomGenerator random) {
+        this.random = random;
+    }
 
     public Instant retryAt(Instant now, int failures, String retryAfter) {
         long delay = BACKOFF_SECONDS[Math.min(failures, BACKOFF_SECONDS.length) - 1];
@@ -23,9 +33,9 @@ public class BackoffPolicy {
         return now.plusSeconds(jitter(intervalSeconds));
     }
 
-    private static long jitter(long seconds) {
+    private long jitter(long seconds) {
         long spread = seconds / 10;
-        return seconds + ThreadLocalRandom.current().nextLong(-spread, spread + 1);
+        return seconds + random.nextLong(-spread, spread + 1);
     }
 
     private static Instant retryAfter(Instant now, String value) {
