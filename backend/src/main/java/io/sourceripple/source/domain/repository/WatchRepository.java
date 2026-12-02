@@ -2,6 +2,7 @@ package io.sourceripple.source.domain.repository;
 
 import io.sourceripple.source.domain.model.Watch;
 import io.sourceripple.source.domain.model.WatchStatus;
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -10,11 +11,16 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 
 public interface WatchRepository extends JpaRepository<Watch, UUID> {
 
     boolean existsByProjectIdAndSourceId(UUID projectId, UUID sourceId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select w from Watch w where w.id = :watchId and w.project.id = :projectId")
+    Optional<Watch> findInProjectForUpdate(UUID projectId, UUID watchId);
 
     long countByProjectId(UUID projectId);
 

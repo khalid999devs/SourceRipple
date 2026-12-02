@@ -38,6 +38,10 @@ public class VersionQueryService {
                 .toList();
     }
 
+    public boolean hasLatestSection(UUID sourceId, String key) {
+        return versions.findLatestId(sourceId).filter(id -> sections.existsByVersionIdAndStableKey(id, key)).isPresent();
+    }
+
     public record Version(
             UUID versionId, Instant fetchedAt, String title, String contentSha256, long byteCount, int httpStatus) {
 

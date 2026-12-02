@@ -72,6 +72,12 @@ public class Dependency {
             boolean active,
             Instant createdAt) {
         this.watch = watch;
+        update(sectionKey, objectType, externalId, displayName, description, metadata, active);
+        this.createdAt = createdAt;
+    }
+
+    public void update(String sectionKey, ObjectType objectType, String externalId, String displayName,
+            String description, Map<String, Object> metadata, boolean active) {
         this.sectionKey = sectionKey;
         this.objectType = objectType;
         this.externalId = externalId;
@@ -79,7 +85,6 @@ public class Dependency {
         this.description = description;
         this.metadata = metadata == null ? null : new LinkedHashMap<>(metadata);
         this.active = active;
-        this.createdAt = createdAt;
     }
 
     public UUID getId() {

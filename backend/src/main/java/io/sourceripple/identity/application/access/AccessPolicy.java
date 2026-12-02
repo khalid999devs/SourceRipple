@@ -43,6 +43,10 @@ public class AccessPolicy {
         requireMembership(resolve(ResourceType.WATCH, watchId), currentUser());
     }
 
+    public void requireDependencyMember(UUID dependencyId) {
+        requireMembership(resolve(ResourceType.DEPENDENCY, dependencyId), currentUser());
+    }
+
     public void requireProjectWriter(UUID projectId) {
         AuthenticatedUser user = currentUser();
         requireMembership(resolve(ResourceType.PROJECT, projectId), user);
