@@ -69,6 +69,15 @@ class MonitorScheduler {
         return new Claim(isLeased(source, now) ? null : claim(source, RunTrigger.BASELINE, now), false);
     }
 
+    @Transactional(readOnly = true)
+    public BaselineProgress baselineProgress(UUID sourceId) {
+        boolean running = sources.findById(sourceId).map(source -> isLeased(source, clock.instant())).orElse(false);
+        if (changes.hasVersion(sourceId)) {
+            return BaselineProgress.AVAILABLE;
+        }
+        return running ? BaselineProgress.RUNNING : BaselineProgress.FAILED;
+    }
+
     @Transactional
     public Work claimManual(UUID sourceId) {
         Source source = lock(sourceId);
@@ -104,6 +113,12 @@ class MonitorScheduler {
     }
 
     record Claim(Work work, boolean hasVersion) {}
+
+    enum BaselineProgress {
+        RUNNING,
+        AVAILABLE,
+        FAILED
+    }
 
     record Work(UUID sourceId, UUID runId, String url, String etag, String lastModified, Instant leaseUntil,
                 RunTrigger trigger, Instant startedAt) {}

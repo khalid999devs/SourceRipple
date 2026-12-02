@@ -5,6 +5,7 @@ import io.sourceripple.content.application.SourceAdapterFactory;
 import io.sourceripple.content.application.UnsupportedContentException;
 import io.sourceripple.content.domain.NormalizedDocument;
 import io.sourceripple.monitor.application.CheckOutcomeService.Failure;
+import io.sourceripple.monitor.application.MonitorScheduler.BaselineProgress;
 import io.sourceripple.monitor.application.MonitorScheduler.Claim;
 import io.sourceripple.monitor.application.MonitorScheduler.Work;
 import io.sourceripple.monitor.application.pacing.HostPacer;
@@ -92,10 +93,28 @@ public class MonitorService implements BaselineRunner {
             return Status.ALREADY_AVAILABLE;
         }
         if (claim.work() == null) {
-            return Status.FAILED;
+            return awaitBaseline(sourceId, start);
         }
         CheckResult result = check(claim.work(), FetchPurpose.BASELINE, start, CHECK_BUDGET);
         return result.outcome() == RunOutcome.BASELINE ? Status.READY : Status.FAILED;
+    }
+
+    private Status awaitBaseline(UUID sourceId, long start) {
+        long deadline = start + CHECK_BUDGET.toNanos();
+        while (deadline - System.nanoTime() > 0) {
+            BaselineProgress progress = scheduler.baselineProgress(sourceId);
+            if (progress != BaselineProgress.RUNNING) {
+                return progress == BaselineProgress.AVAILABLE ? Status.ALREADY_AVAILABLE : Status.FAILED;
+            }
+            long nanos = Math.clamp(deadline - System.nanoTime(), 0, Duration.ofMillis(250).toNanos());
+            try {
+                Thread.sleep(Duration.ofNanos(nanos));
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                return Status.FAILED;
+            }
+        }
+        return Status.FAILED;
     }
 
     public CheckResult checkSource(UUID sourceId) {
