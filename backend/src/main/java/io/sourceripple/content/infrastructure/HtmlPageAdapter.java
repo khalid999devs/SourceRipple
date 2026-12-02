@@ -10,9 +10,7 @@ import java.nio.charset.Charset;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.jsoup.nodes.Document;
@@ -77,12 +75,12 @@ public class HtmlPageAdapter implements SourceAdapter {
         private final Element main;
         private final int maxHeadingLevel;
         private final List<NormalizedSection> sections = new ArrayList<>();
-        private final Map<String, Integer> usedKeys = new HashMap<>();
+        private final SectionKeys keys = new SectionKeys();
         private final Deque<HeadingPart> path = new ArrayDeque<>();
         private final List<String> currentText = new ArrayList<>();
         private final StringBuilder inlineText = new StringBuilder();
 
-        private String currentKey = INTRO_KEY;
+        private String currentKey = keys.assign(INTRO_KEY);
         private String currentTitle = "";
 
         SectionBuilder(Element main, int maxHeadingLevel) {
@@ -160,7 +158,7 @@ public class HtmlPageAdapter implements SourceAdapter {
             String base = anchor != null
                     ? anchor
                     : path.stream().map(HeadingPart::slug).collect(Collectors.joining("/"));
-            currentKey = unique(base);
+            currentKey = keys.assign(base);
             currentTitle = title;
         }
 
@@ -178,11 +176,6 @@ public class HtmlPageAdapter implements SourceAdapter {
                 return name.isBlank() ? null : name.trim();
             }
             return null;
-        }
-
-        private String unique(String base) {
-            int seen = usedKeys.merge(base, 1, Integer::sum);
-            return seen == 1 ? base : base + "-" + seen;
         }
 
         private void flushInline() {
