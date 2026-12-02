@@ -1,4 +1,4 @@
-import { Outlet } from 'react-router';
+import { Outlet, useMatch } from 'react-router';
 
 import { OfflineBanner } from '@/components/shared/OfflineBanner';
 
@@ -7,6 +7,9 @@ import { MobileSidebar } from './sidebar/MobileSidebar';
 import { TopBar } from './TopBar';
 
 export function AppShell() {
+  const onboarding = useMatch('/app/onboarding');
+  if (onboarding) return <Outlet />;
+
   return (
     <div className="flex flex-1">
       <Sidebar />
