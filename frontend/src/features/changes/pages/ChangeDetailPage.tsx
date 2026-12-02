@@ -38,8 +38,8 @@ export function ChangeDetailPage() {
   const inbox = (id?: string) =>
     '/app/impacts?' +
     new URLSearchParams({
+      change: changeId,
       ...(id ? { selected: id } : {}),
-      ...(projectId ? { project: projectId } : {}),
     }).toString();
 
   if (change.isLoading) return <DataState kind="loading" />;

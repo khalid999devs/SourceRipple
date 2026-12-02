@@ -36,7 +36,8 @@ export function ImpactInboxPage() {
   const [limit, setLimit] = useState(30);
   const [loadedOn] = useState(Date.now);
   const availableProjects = projects.data?.filter((project) => project.id) ?? [];
-  const requestedProject = params.get('project') ?? savedFilters.projectId;
+  const changeId = params.get('change');
+  const requestedProject = params.get('project') ?? (changeId ? undefined : savedFilters.projectId);
   const projectId = availableProjects.find((project) => project.id === requestedProject)?.id ?? '';
   const results = useQueries({
     queries: availableProjects.map((project) => projectImpacts(project.id ?? '')),
@@ -44,7 +45,10 @@ export function ImpactInboxPage() {
   const all = results
     .flatMap((result) => result.data ?? [])
     .sort((a, b) => (Date.parse(b.createdAt ?? '') || 0) - (Date.parse(a.createdAt ?? '') || 0));
-  const currentProject = projectId ? all.filter((item) => item.projectId === projectId) : all;
+  const currentProject = all.filter(
+    (item) =>
+      (!projectId || item.projectId === projectId) && (!changeId || item.changeId === changeId),
+  );
   const open = currentProject.filter(isOpenImpact);
   const sources = new Map(
     currentProject.flatMap((item) =>
@@ -104,6 +108,7 @@ export function ImpactInboxPage() {
       (before) => {
         const next = new URLSearchParams(before);
         next.delete('project');
+        next.delete('change');
         return next;
       },
       { replace: true },
@@ -215,11 +220,13 @@ export function ImpactInboxPage() {
       )}
       {!pending && !projects.isError && (
         <footer className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-          <span>
+          <span className="hidden sm:inline">
             {Math.min(limit, filtered.length)} of {currentProject.length} impacts
           </span>
           {filtered.length !== currentProject.length && (
-            <span>· {currentProject.length - filtered.length} hidden by filters</span>
+            <span className="hidden sm:inline">
+              · {currentProject.length - filtered.length} hidden by filters
+            </span>
           )}
           <Button variant="link" size="sm" onClick={clearFilters}>
             Clear filters
