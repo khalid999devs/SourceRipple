@@ -2,11 +2,16 @@ package io.sourceripple.demo.application;
 
 import io.sourceripple.demo.application.seed.DemoAccounts;
 import io.sourceripple.demo.application.seed.DemoWorkspace;
+import io.sourceripple.impact.api.dto.dependency.DependencyRequest;
+import io.sourceripple.impact.application.dependency.DependencyService;
+import io.sourceripple.impact.domain.model.ObjectType;
 import io.sourceripple.shared.api.ErrorCode;
+import io.sourceripple.shared.api.error.ApiException;
 import io.sourceripple.shared.api.error.status.ConflictException;
 import io.sourceripple.shared.infrastructure.config.SourceRippleProperties;
 import io.sourceripple.source.api.dto.watch.CreateWatchRequest;
 import io.sourceripple.source.application.watch.WatchService;
+import io.sourceripple.source.domain.UrlCanonicalizer;
 import io.sourceripple.source.domain.model.WatchMode;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -29,13 +34,17 @@ public class DemoSeeder {
     private final DemoWorkspace workspace;
     private final WatchService watches;
     private final SourceRippleProperties properties;
+    private final DependencyService dependencies;
+    private final UrlCanonicalizer urls;
 
     public DemoSeeder(DemoAccounts accounts, DemoWorkspace workspace, WatchService watches,
-            SourceRippleProperties properties) {
+            SourceRippleProperties properties, DependencyService dependencies, UrlCanonicalizer urls) {
         this.accounts = accounts;
         this.workspace = workspace;
         this.watches = watches;
         this.properties = properties;
+        this.dependencies = dependencies;
+        this.urls = urls;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -59,9 +68,15 @@ public class DemoSeeder {
             var projects = workspace.prepare(prepared);
             String base = properties.publicBaseUrl().replaceFirst("/+$", "");
             String payments = base + "/demo/vendor/payments";
-            watch(projects.ecommerce(), principal.getId(), payments, WatchMode.SECTIONS, List.of("payments/parameters"));
-            watch(projects.mobileCheckout(), principal.getId(), payments, WatchMode.WHOLE_PAGE, List.of());
-            watch(projects.fitness(), principal.getId(), base + "/demo/vendor/nutrition", WatchMode.WHOLE_PAGE, List.of());
+            String parameters = "payments/parameters";
+            UUID ecommerce = watch(projects.ecommerce(), principal.getId(), payments, WatchMode.SECTIONS, List.of(parameters));
+            UUID mobile = watch(projects.mobileCheckout(), principal.getId(), payments, WatchMode.WHOLE_PAGE, List.of());
+            UUID fitness = watch(projects.fitness(), principal.getId(), base + "/demo/vendor/nutrition", WatchMode.WHOLE_PAGE,
+                    List.of());
+            dependency(projects.ecommerce(), ecommerce, parameters, ObjectType.SERVICE, "payment-service", "Payment service");
+            dependency(projects.mobileCheckout(), mobile, parameters, ObjectType.CODE_COMPONENT, "checkout-module",
+                    "Checkout module");
+            dependency(projects.fitness(), fitness, null, ObjectType.SERVICE, "workout-planner", "Workout planner");
         } catch (RuntimeException failure) {
             log.warn("Demo seeding stopped ({})", failure.getClass().getSimpleName());
         } finally {
@@ -69,12 +84,26 @@ public class DemoSeeder {
         }
     }
 
-    private void watch(UUID project, UUID maintainer, String url, WatchMode mode, List<String> keys) {
+    private UUID watch(UUID project, UUID maintainer, String url, WatchMode mode, List<String> keys) {
         try {
-            watches.create(project, new CreateWatchRequest(url, null, mode, keys, null, true), maintainer);
+            return watches.create(project, new CreateWatchRequest(url, null, mode, keys, null, true), maintainer).watchId();
         } catch (ConflictException conflict) {
             if (conflict.code() != ErrorCode.DUPLICATE_WATCH) {
                 throw conflict;
+            }
+            String canonical = urls.canonicalize(url).value();
+            return watches.list(project, 0, 100).items().stream()
+                    .filter(item -> item.canonicalUrl().equals(canonical))
+                    .findFirst().orElseThrow().watchId();
+        }
+    }
+
+    private void dependency(UUID project, UUID watch, String section, ObjectType type, String externalId, String name) {
+        try {
+            dependencies.create(project, new DependencyRequest(watch, section, type, externalId, name, null, null, true));
+        } catch (ApiException failure) {
+            if (failure.code() != ErrorCode.INVALID_TRANSITION && failure.code() != ErrorCode.SECTION_NOT_FOUND) {
+                throw failure;
             }
         }
     }
