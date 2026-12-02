@@ -4,26 +4,29 @@ import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.stereotype.Component;
 
 @Component
 public class SourceRippleMetrics {
 
-    private final Counter checksSuccess;
-    private final Counter checksFailure;
-    private final Counter checksManual;
-    private final Counter checksScheduled;
+    private static final List<String> MONITOR_OUTCOMES = List.of(
+            "BASELINE", "UNCHANGED", "NOT_MODIFIED", "CHANGED", "FAILED_RETRYABLE", "FAILED_PERMANENT", "BLOCKED");
+    private static final List<String> MONITOR_TRIGGERS = List.of("BASELINE", "SCHEDULED", "MANUAL", "TICK");
+    private static final List<String> IMPACT_CONFIDENCES = List.of("MATCHED", "UNCERTAIN");
+    private static final List<String> IMPACT_REVIEW_STATUSES = List.of("NEW", "INVESTIGATING", "RESOLVED", "DISMISSED");
+    private static final List<String> WEBHOOK_RESULTS = List.of("DELIVERED", "RETRYING", "FAILED");
+
+    private final Map<CheckKey, Counter> monitorChecks;
+    private final Map<String, Counter> impactsCreated;
+    private final Map<String, Counter> impactReviews;
+    private final Map<String, Counter> webhookDeliveries;
     private final Timer fetchDuration;
     private final Counter changesDetected;
-    private final Counter impactsHigh;
-    private final Counter impactsMedium;
-    private final Counter impactsLow;
-    private final Counter reviewsApproved;
-    private final Counter reviewsRejected;
-    private final Counter reviewsPending;
-    private final Counter webhookSuccess;
-    private final Counter webhookFailure;
     private final Timer webhookDeliveryDuration;
     private final Timer schedulerTickDuration;
 
@@ -32,29 +35,17 @@ public class SourceRippleMetrics {
     private final AtomicLong watchesActive = new AtomicLong(0);
 
     public SourceRippleMetrics(MeterRegistry registry) {
-        this.checksSuccess = Counter.builder("sourceripple.monitor.checks")
-                .tag("outcome", "success")
-                .tag("trigger", "scheduled")
-                .description("Monitor checks completed")
-                .register(registry);
-
-        this.checksFailure = Counter.builder("sourceripple.monitor.checks")
-                .tag("outcome", "failure")
-                .tag("trigger", "scheduled")
-                .description("Monitor checks completed")
-                .register(registry);
-
-        this.checksManual = Counter.builder("sourceripple.monitor.checks")
-                .tag("outcome", "success")
-                .tag("trigger", "manual")
-                .description("Monitor checks completed")
-                .register(registry);
-
-        this.checksScheduled = Counter.builder("sourceripple.monitor.checks")
-                .tag("outcome", "failure")
-                .tag("trigger", "manual")
-                .description("Monitor checks completed")
-                .register(registry);
+        this.monitorChecks = registerCheckCounters(registry);
+        this.impactsCreated = registerCounters(
+                registry, "sourceripple.impacts.created", "confidence", "Impact records created", IMPACT_CONFIDENCES);
+        this.impactReviews = registerCounters(
+                registry,
+                "sourceripple.impact.reviews",
+                "status",
+                "Impact review decisions",
+                IMPACT_REVIEW_STATUSES);
+        this.webhookDeliveries = registerCounters(
+                registry, "sourceripple.webhook.deliveries", "result", "Webhook delivery attempts", WEBHOOK_RESULTS);
 
         this.fetchDuration = Timer.builder("sourceripple.fetch.duration")
                 .description("Time to fetch and decode a remote page")
@@ -63,46 +54,6 @@ public class SourceRippleMetrics {
 
         this.changesDetected = Counter.builder("sourceripple.changes.detected")
                 .description("Sections that changed between two fetches")
-                .register(registry);
-
-        this.impactsHigh = Counter.builder("sourceripple.impacts.created")
-                .tag("confidence", "high")
-                .description("Impact records created")
-                .register(registry);
-
-        this.impactsMedium = Counter.builder("sourceripple.impacts.created")
-                .tag("confidence", "medium")
-                .description("Impact records created")
-                .register(registry);
-
-        this.impactsLow = Counter.builder("sourceripple.impacts.created")
-                .tag("confidence", "low")
-                .description("Impact records created")
-                .register(registry);
-
-        this.reviewsApproved = Counter.builder("sourceripple.impact.reviews")
-                .tag("status", "approved")
-                .description("Impact review decisions")
-                .register(registry);
-
-        this.reviewsRejected = Counter.builder("sourceripple.impact.reviews")
-                .tag("status", "rejected")
-                .description("Impact review decisions")
-                .register(registry);
-
-        this.reviewsPending = Counter.builder("sourceripple.impact.reviews")
-                .tag("status", "pending")
-                .description("Impact review decisions")
-                .register(registry);
-
-        this.webhookSuccess = Counter.builder("sourceripple.webhook.deliveries")
-                .tag("result", "success")
-                .description("Webhook delivery attempts")
-                .register(registry);
-
-        this.webhookFailure = Counter.builder("sourceripple.webhook.deliveries")
-                .tag("result", "failure")
-                .description("Webhook delivery attempts")
                 .register(registry);
 
         this.webhookDeliveryDuration = Timer.builder("sourceripple.webhook.delivery.duration")
@@ -128,20 +79,13 @@ public class SourceRippleMetrics {
                 .register(registry);
     }
 
-    public void recordCheckSuccess(boolean manual) {
-        if (manual) {
-            checksManual.increment();
-        } else {
-            checksSuccess.increment();
+    public void recordMonitorCheck(String outcome, String trigger) {
+        CheckKey key = new CheckKey(normalize(outcome, "outcome"), normalize(trigger, "trigger"));
+        Counter counter = monitorChecks.get(key);
+        if (counter == null) {
+            throw new IllegalArgumentException("Unknown monitor check outcome/trigger: " + outcome + "/" + trigger);
         }
-    }
-
-    public void recordCheckFailure(boolean manual) {
-        if (manual) {
-            checksScheduled.increment();
-        } else {
-            checksFailure.increment();
-        }
+        counter.increment();
     }
 
     public Timer fetchDuration() {
@@ -153,27 +97,15 @@ public class SourceRippleMetrics {
     }
 
     public void recordImpactCreated(String confidence) {
-        switch (confidence.toLowerCase()) {
-            case "high" -> impactsHigh.increment();
-            case "medium" -> impactsMedium.increment();
-            default -> impactsLow.increment();
-        }
+        incrementTagged(impactsCreated, confidence, "confidence");
     }
 
     public void recordImpactReview(String status) {
-        switch (status.toLowerCase()) {
-            case "approved" -> reviewsApproved.increment();
-            case "rejected" -> reviewsRejected.increment();
-            default -> reviewsPending.increment();
-        }
+        incrementTagged(impactReviews, status, "status");
     }
 
-    public void recordWebhookDelivery(boolean success) {
-        if (success) {
-            webhookSuccess.increment();
-        } else {
-            webhookFailure.increment();
-        }
+    public void recordWebhookDelivery(String result) {
+        incrementTagged(webhookDeliveries, result, "result");
     }
 
     public Timer webhookDeliveryDuration() {
@@ -195,4 +127,50 @@ public class SourceRippleMetrics {
     public void setWatchesActive(long count) {
         watchesActive.set(count);
     }
+
+    private static Map<CheckKey, Counter> registerCheckCounters(MeterRegistry registry) {
+        Map<CheckKey, Counter> counters = new HashMap<>();
+        for (String outcome : MONITOR_OUTCOMES) {
+            for (String trigger : MONITOR_TRIGGERS) {
+                Counter counter = Counter.builder("sourceripple.monitor.checks")
+                        .tag("outcome", outcome)
+                        .tag("trigger", trigger)
+                        .description("Monitor checks completed")
+                        .register(registry);
+                counters.put(new CheckKey(outcome, trigger), counter);
+            }
+        }
+        return Map.copyOf(counters);
+    }
+
+    private static Map<String, Counter> registerCounters(
+            MeterRegistry registry, String name, String tagKey, String description, List<String> values) {
+        Map<String, Counter> counters = new HashMap<>();
+        for (String value : values) {
+            Counter counter = Counter.builder(name)
+                    .tag(tagKey, value)
+                    .description(description)
+                    .register(registry);
+            counters.put(value, counter);
+        }
+        return Map.copyOf(counters);
+    }
+
+    private static void incrementTagged(Map<String, Counter> counters, String rawValue, String label) {
+        String key = normalize(rawValue, label);
+        Counter counter = counters.get(key);
+        if (counter == null) {
+            throw new IllegalArgumentException("Unknown " + label + ": " + rawValue);
+        }
+        counter.increment();
+    }
+
+    private static String normalize(String rawValue, String label) {
+        if (rawValue == null || rawValue.isBlank()) {
+            throw new IllegalArgumentException("Missing " + label);
+        }
+        return rawValue.trim().toUpperCase(Locale.ROOT);
+    }
+
+    private record CheckKey(String outcome, String trigger) {}
 }
