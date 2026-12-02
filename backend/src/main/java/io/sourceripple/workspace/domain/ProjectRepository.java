@@ -24,6 +24,8 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
 
     Page<Project> findByOrganizationId(UUID organizationId, Pageable pageable);
 
+    Optional<Project> findFirstByOrganizationIdAndNameAndArchivedAtIsNullOrderByCreatedAt(UUID organizationId, String name);
+
     @Query("""
             select p.slug from Project p
             where p.organization.id = :organizationId and (p.slug = :base or p.slug like concat(:base, '-%'))
