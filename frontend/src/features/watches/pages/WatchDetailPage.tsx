@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { RefreshCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 
@@ -31,6 +31,8 @@ import { hasRole } from '@/lib/roles';
 
 import { watchVersions } from '../api';
 
+const runPageSize = 7;
+
 export function WatchDetailPage() {
   const { watchId = '' } = useParams();
   const { data: me } = useMe();
@@ -50,7 +52,7 @@ export function WatchDetailPage() {
     queryFn: async () =>
       (
         await api.GET('/api/v1/watches/{watchId}/runs', {
-          params: { path, query: { page: runsPage, size: 10 } },
+          params: { path, query: { page: runsPage, size: runPageSize } },
         })
       ).data ?? null,
   });
@@ -124,7 +126,7 @@ export function WatchDetailPage() {
   const canEdit = hasRole(me?.roles, 'MAINTAINER');
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-6 p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 py-5 lg:px-8 lg:py-7">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -133,10 +135,21 @@ export function WatchDetailPage() {
             </h1>
             {item.status && <StatusBadge status={item.status} />}
           </div>
-          <div className="mt-1 flex items-center gap-2 font-mono text-xs text-muted-foreground">
+          <div className="mt-1 flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
             <span className="truncate">{item.canonicalUrl}</span>
             {item.canonicalUrl && <CopyButton value={item.canonicalUrl} label="Copy source URL" />}
             {item.kind && <Badge variant="tag">{item.kind}</Badge>}
+            {!!item.intervalHours && (
+              <span className="inline-flex items-center gap-1 text-muted-foreground">
+                <Clock className="size-3" aria-hidden /> every {item.intervalHours}h
+                {item.nextCheckAt && (
+                  <>
+                    {' '}
+                    · next check <RelativeTime at={item.nextCheckAt} />
+                  </>
+                )}
+              </span>
+            )}
           </div>
         </div>
         {canEdit && (
@@ -186,73 +199,144 @@ export function WatchDetailPage() {
           )}
         </div>
       )}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section className="rounded-xl border bg-card">
-          <h2 className="border-b px-4 py-3.5 text-sm font-semibold">Run history</h2>
-          {runs.isPending ? (
-            <DataState kind="loading" />
-          ) : runs.isError ? (
-            <DataState
-              kind="error"
-              title="Couldn't load runs"
-              detail={runs.error.message}
-              onRetry={() => void runs.refetch()}
-            />
-          ) : runs.data?.items?.length ? (
-            <>
-              <ul className="divide-y">
-                {runs.data.items.map((run) => (
-                  <li
-                    key={run.runId}
-                    className="flex min-h-12 flex-wrap items-center gap-3 px-4 py-2 text-sm"
-                  >
-                    {run.outcome && <StatusBadge status={run.outcome} />}
-                    <span>{run.trigger}</span>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {run.httpStatus ?? '—'}
-                    </span>
-                    {run.durationMs != null && (
-                      <span className="font-mono text-xs text-muted-foreground">
-                        {run.durationMs} ms
-                      </span>
-                    )}
-                    <span className="ml-auto">
-                      <RelativeTime at={run.startedAt} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              {Number(runs.data.totalPages) > 1 && (
-                <nav aria-label="Run pages" className="flex justify-end gap-2 border-t p-2">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4">
+          <section className="rounded-xl border bg-card">
+            <h2 className="border-b px-4 py-3.5 text-sm font-semibold">Run history</h2>
+            {runs.isPending ? (
+              <DataState kind="loading" />
+            ) : runs.isError ? (
+              <DataState
+                kind="error"
+                title="Couldn't load runs"
+                detail={runs.error.message}
+                onRetry={() => void runs.refetch()}
+              />
+            ) : runs.data?.items?.length ? (
+              <>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[39rem] text-left text-xs">
+                    <thead className="h-9 border-b font-mono text-[11px] text-muted-foreground uppercase">
+                      <tr>
+                        {['Outcome', 'Trigger', 'HTTP', 'Duration', 'Started', 'Result'].map(
+                          (label) => (
+                            <th key={label} scope="col" className="px-4 font-normal">
+                              {label}
+                            </th>
+                          ),
+                        )}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {runs.data.items.map((run) => (
+                        <tr key={run.runId} className="h-12">
+                          <td className="px-4 whitespace-nowrap">
+                            {run.outcome && <StatusBadge status={run.outcome} />}
+                          </td>
+                          <td className="px-4 text-muted-foreground capitalize">
+                            {run.trigger?.toLowerCase() ?? '—'}
+                          </td>
+                          <td className="px-4 font-mono text-muted-foreground">
+                            {run.httpStatus ?? '—'}
+                          </td>
+                          <td className="px-4 font-mono whitespace-nowrap text-muted-foreground">
+                            {run.durationMs == null
+                              ? '—'
+                              : run.durationMs.toLocaleString('en-GB') + ' ms'}
+                          </td>
+                          <td className="px-4 whitespace-nowrap">
+                            <RelativeTime at={run.startedAt} />
+                          </td>
+                          <td className="px-4 text-muted-foreground">
+                            {run.errorCode ? (
+                              <span className="text-rose">{run.errorCode}</span>
+                            ) : run.outcome === 'NOT_MODIFIED' ? (
+                              'Not modified'
+                            ) : run.outcome === 'UNCHANGED' ? (
+                              'Same content hash'
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <nav
+                  aria-label="Run pages"
+                  className="flex items-center justify-end gap-2 border-t px-4 py-2"
+                >
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {runsPage * runPageSize + 1}–{runsPage * runPageSize + runs.data.items.length}{' '}
+                    of {runs.data.totalItems ?? runs.data.items.length}
+                  </span>
                   <Button
-                    size="sm"
+                    size="icon"
+                    className="size-8"
                     variant="secondary"
+                    aria-label="Previous page"
                     disabled={runsPage === 0}
                     onClick={() => setRunsPage(runsPage - 1)}
                   >
-                    Previous
+                    <ChevronLeft />
                   </Button>
                   <Button
-                    size="sm"
+                    size="icon"
+                    className="size-8"
                     variant="secondary"
+                    aria-label="Next page"
                     disabled={runsPage + 1 >= Number(runs.data.totalPages)}
                     onClick={() => setRunsPage(runsPage + 1)}
                   >
-                    Next
+                    <ChevronRight />
                   </Button>
                 </nav>
-              )}
-            </>
-          ) : (
-            <DataState
-              kind="empty"
-              title="No runs yet"
-              detail="A run will appear here after the first check."
-            />
-          )}
-        </section>
-        <div className="space-y-4">
+              </>
+            ) : (
+              <DataState
+                kind="empty"
+                title="No runs yet"
+                detail="A run will appear here after the first check."
+              />
+            )}
+          </section>
           <section className="rounded-xl border bg-card">
+            <h2 className="border-b px-4 py-3.5 text-sm font-semibold">Current sections</h2>
+            {sections.isPending ? (
+              <DataState kind="loading" />
+            ) : sections.isError ? (
+              <DataState
+                kind="error"
+                title="Couldn't load sections"
+                detail={sections.error.message}
+                onRetry={() => void sections.refetch()}
+              />
+            ) : sections.data?.length ? (
+              <ul className="divide-y">
+                {sections.data.map((section) => (
+                  <li key={section.key} className="px-4 py-3">
+                    <details>
+                      <summary className="cursor-pointer text-sm">
+                        {section.title || section.key}
+                        <span className="ml-2 font-mono text-xs text-muted-foreground">
+                          {section.key}
+                        </span>
+                      </summary>
+                      <p className="mt-2 text-sm break-words whitespace-pre-wrap text-muted-foreground">
+                        {section.text}
+                      </p>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="p-4 text-sm text-muted-foreground">No sections yet.</p>
+            )}
+          </section>
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <section className="order-2 rounded-xl border bg-card">
             <h2 className="border-b px-4 py-3.5 text-sm font-semibold">Watch settings</h2>
             <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 p-4 text-sm">
               <dt className="text-muted-foreground">Mode</dt>
@@ -297,7 +381,7 @@ export function WatchDetailPage() {
               </div>
             )}
           </section>
-          <section className="rounded-xl border bg-card">
+          <section className="order-1 rounded-xl border bg-card">
             <h2 className="border-b px-4 py-3.5 text-sm font-semibold">Versions</h2>
             {versions.isPending ? (
               <DataState kind="loading" />
@@ -326,39 +410,6 @@ export function WatchDetailPage() {
           </section>
         </div>
       </div>
-      <section className="rounded-xl border bg-card">
-        <h2 className="border-b px-4 py-3.5 text-sm font-semibold">Sections</h2>
-        {sections.isPending ? (
-          <DataState kind="loading" />
-        ) : sections.isError ? (
-          <DataState
-            kind="error"
-            title="Couldn't load sections"
-            detail={sections.error.message}
-            onRetry={() => void sections.refetch()}
-          />
-        ) : sections.data?.length ? (
-          <ul className="divide-y">
-            {sections.data.map((section) => (
-              <li key={section.key} className="px-4 py-3">
-                <details>
-                  <summary className="cursor-pointer text-sm">
-                    {section.title || section.key}
-                    <span className="ml-2 font-mono text-xs text-muted-foreground">
-                      {section.key}
-                    </span>
-                  </summary>
-                  <p className="mt-2 text-sm break-words whitespace-pre-wrap text-muted-foreground">
-                    {section.text}
-                  </p>
-                </details>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="p-4 text-sm text-muted-foreground">No sections yet.</p>
-        )}
-      </section>
       {dialog === 'edit' && (
         <WatchEditor
           item={item}
