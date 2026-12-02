@@ -62,7 +62,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    @Order(2)
+    @Order(4)
     SecurityFilterChain applicationSecurityFilterChain(
             HttpSecurity http,
             SecurityContextRepository securityContextRepository,
