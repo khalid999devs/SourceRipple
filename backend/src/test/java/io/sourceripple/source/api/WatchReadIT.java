@@ -1,5 +1,7 @@
 package io.sourceripple.source.api;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -15,6 +17,33 @@ class WatchReadIT extends AbstractIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Test
+    void archiveAndDeleteRecomputeTheSharedSourceSchedule() throws Exception {
+        Cookie maintainer = registerAndLogin("MAINTAINER");
+        String organizationId = createOrganization(maintainer, "Shared sources");
+        UUID firstProject = UUID.fromString(createProject(maintainer, organizationId, "Checkout"));
+        UUID secondProject = UUID.fromString(createProject(maintainer, organizationId, "Billing"));
+        UUID sourceId = UUID.randomUUID();
+        jdbc.update("""
+                insert into sources (id, organization_id, canonical_url, kind, status, check_interval_seconds, next_check_at)
+                values (?, ?, 'https://vendor.example/shared', 'HTML', 'ACTIVE', 21600, now())
+                """, sourceId, UUID.fromString(organizationId));
+        UUID firstWatch = storeWatch(firstProject, sourceId, 6);
+        UUID secondWatch = storeWatch(secondProject, sourceId, 24);
+
+        mvc.perform(delete("/api/v1/projects/{id}", firstProject).cookie(maintainer).with(xsrf()))
+                .andExpect(status().isNoContent());
+        mvc.perform(get("/api/v1/watches/{id}", firstWatch).cookie(maintainer))
+                .andExpect(jsonPath("$.status").value("PAUSED"));
+        assertThat(jdbc.queryForObject(
+                "select check_interval_seconds from sources where id = ?", Long.class, sourceId)).isEqualTo(86400L);
+
+        mvc.perform(delete("/api/v1/watches/{id}", secondWatch).cookie(maintainer).with(xsrf()))
+                .andExpect(status().isNoContent());
+        assertThat(jdbc.queryForObject("select status from sources where id = ?", String.class, sourceId))
+                .isEqualTo("INACTIVE");
+    }
 
     @Test
     void readsWatchesAndSummaryOnlyWithinTheOrganization() throws Exception {
@@ -86,5 +115,16 @@ class WatchReadIT extends AbstractIntegrationTest {
                 """, UUID.randomUUID(), sourceId);
 
         return latestId;
+    }
+
+    private UUID storeWatch(UUID projectId, UUID sourceId, int intervalHours) {
+        UUID watchId = UUID.randomUUID();
+        jdbc.update("""
+                insert into watches (id, project_id, source_id, mode, interval_hours, status, created_by, created_at)
+                select ?, p.id, ?, 'WHOLE_PAGE', ?, 'ACTIVE', o.owner_user_id, now()
+                from projects p join organizations o on o.id = p.organization_id where p.id = ?
+                """, watchId, sourceId, intervalHours, projectId);
+
+        return watchId;
     }
 }

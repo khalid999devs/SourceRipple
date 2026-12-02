@@ -125,6 +125,12 @@ public class Watch {
         return status;
     }
 
+    public void pauseForProjectArchive() {
+        if (status == WatchStatus.ACTIVE) {
+            status = WatchStatus.PAUSED;
+        }
+    }
+
     public User getCreatedBy() {
         return createdBy;
     }

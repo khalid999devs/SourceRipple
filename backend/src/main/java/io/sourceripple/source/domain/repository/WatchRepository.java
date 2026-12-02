@@ -1,7 +1,9 @@
 package io.sourceripple.source.domain.repository;
 
 import io.sourceripple.source.domain.model.Watch;
+import io.sourceripple.source.domain.model.WatchStatus;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -19,6 +21,21 @@ public interface WatchRepository extends JpaRepository<Watch, UUID> {
 
     @Query("select w.project.organization.id from Watch w where w.id = :watchId")
     Optional<UUID> findOrganizationIdById(UUID watchId);
+
+    @Query("select w.source.id from Watch w where w.id = :watchId")
+    Optional<UUID> findSourceIdById(UUID watchId);
+
+    @Query("""
+            select w.source.id from Watch w
+            where w.project.id = :projectId and w.status = :status
+            order by w.source.id
+            """)
+    List<UUID> findSourceIds(UUID projectId, WatchStatus status);
+
+    Optional<Watch> findByProjectIdAndSourceId(UUID projectId, UUID sourceId);
+
+    @Query("select min(w.intervalHours) from Watch w where w.source.id = :sourceId and w.status = :status")
+    Optional<Integer> findMinimumInterval(UUID sourceId, WatchStatus status);
 
     @Query("""
             select count(w) as watchCount,

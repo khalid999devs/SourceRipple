@@ -139,4 +139,23 @@ public class Source {
     public String getLastErrorCode() {
         return lastErrorCode;
     }
+
+    public void updateSchedule(Integer activeIntervalHours, Instant now) {
+        if (activeIntervalHours == null) {
+            status = SourceStatus.INACTIVE;
+            checkIntervalSeconds = null;
+            nextCheckAt = null;
+            return;
+        }
+
+        long intervalSeconds = activeIntervalHours * 3600L;
+        if (status == SourceStatus.INACTIVE || nextCheckAt == null) {
+            nextCheckAt = now;
+        } else if (lastErrorCode == null && lastCheckedAt != null && !Long.valueOf(intervalSeconds).equals(checkIntervalSeconds)) {
+            nextCheckAt = lastCheckedAt.plusSeconds(intervalSeconds);
+        }
+
+        status = SourceStatus.ACTIVE;
+        checkIntervalSeconds = intervalSeconds;
+    }
 }
