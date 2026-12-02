@@ -142,6 +142,12 @@ public class Watch {
         }
     }
 
+    public void markCheckFailed(boolean unsupported) {
+        if (status == WatchStatus.ACTIVE) {
+            status = unsupported ? WatchStatus.UNSUPPORTED : WatchStatus.ERROR;
+        }
+    }
+
     public User getCreatedBy() {
         return createdBy;
     }

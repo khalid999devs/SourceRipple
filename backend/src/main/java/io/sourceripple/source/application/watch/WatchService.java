@@ -5,10 +5,14 @@ import io.sourceripple.shared.api.ErrorCode;
 import io.sourceripple.shared.api.PageResponse;
 import io.sourceripple.shared.api.error.status.ConflictException;
 import io.sourceripple.shared.api.error.status.NotFoundException;
+import io.sourceripple.source.api.dto.watch.CreateWatchRequest;
+import io.sourceripple.source.api.dto.watch.CreateWatchResponse;
 import io.sourceripple.source.api.dto.watch.UpdateWatchRequest;
 import io.sourceripple.source.api.dto.watch.WatchResponse;
+import io.sourceripple.source.application.watch.create.WatchCreationStore;
 import io.sourceripple.source.application.watch.policy.SourceCapacity;
 import io.sourceripple.source.application.watch.policy.WatchInputRules;
+import io.sourceripple.source.domain.UrlCanonicalizer;
 import io.sourceripple.source.domain.model.Source;
 import io.sourceripple.source.domain.model.SourceStatus;
 import io.sourceripple.source.domain.model.Watch;
@@ -22,6 +26,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -33,15 +38,32 @@ public class WatchService {
     private final ProjectRepository projects;
     private final WatchInputRules inputRules;
     private final SourceCapacity capacity;
+    private final WatchCreationStore creation;
+    private final BaselineRunner baselineRunner;
+    private final UrlCanonicalizer canonicalizer;
 
     public WatchService(WatchRepository watches, AccessPolicy access, WatchScheduling scheduling,
-            ProjectRepository projects, WatchInputRules inputRules, SourceCapacity capacity) {
+            ProjectRepository projects, WatchInputRules inputRules, SourceCapacity capacity,
+            WatchCreationStore creation, BaselineRunner baselineRunner, UrlCanonicalizer canonicalizer) {
         this.watches = watches;
         this.access = access;
         this.scheduling = scheduling;
         this.projects = projects;
         this.inputRules = inputRules;
         this.capacity = capacity;
+        this.creation = creation;
+        this.baselineRunner = baselineRunner;
+        this.canonicalizer = canonicalizer;
+    }
+
+    @PreAuthorize("hasRole('MAINTAINER')")
+    @Transactional(propagation = Propagation.NEVER)
+    public CreateWatchResponse create(UUID projectId, CreateWatchRequest request, UUID userId) {
+        access.requireProjectMember(projectId);
+        String url = canonicalizer.canonicalize(request.url()).value();
+        WatchCreationStore.Created created = creation.create(projectId, userId, url, request);
+        BaselineRunner.Status baseline = baselineRunner.runBaseline(created.sourceId());
+        return creation.response(created, baseline);
     }
 
     @Transactional(readOnly = true)
@@ -56,6 +78,13 @@ public class WatchService {
     public WatchResponse get(UUID watchId) {
         access.requireWatchMember(watchId);
         return WatchResponse.from(watches.findById(watchId).orElseThrow(WatchService::watchNotFound));
+    }
+
+    @PreAuthorize("hasRole('MAINTAINER')")
+    @Transactional(readOnly = true)
+    public UUID requireManualSource(UUID watchId) {
+        access.requireWatchMember(watchId);
+        return watches.findSourceIdById(watchId).orElseThrow(WatchService::watchNotFound);
     }
 
     @PreAuthorize("hasRole('MAINTAINER')")

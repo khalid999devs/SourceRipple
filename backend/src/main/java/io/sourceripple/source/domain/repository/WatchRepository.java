@@ -16,6 +16,12 @@ public interface WatchRepository extends JpaRepository<Watch, UUID> {
 
     boolean existsByProjectIdAndSourceId(UUID projectId, UUID sourceId);
 
+    long countByProjectId(UUID projectId);
+
+    long countByProjectOrganizationId(UUID organizationId);
+
+    List<Watch> findBySourceIdAndStatus(UUID sourceId, WatchStatus status);
+
     @EntityGraph(attributePaths = "source")
     Page<Watch> findByProjectId(UUID projectId, Pageable pageable);
 

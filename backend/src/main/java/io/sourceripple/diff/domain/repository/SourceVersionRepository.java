@@ -11,7 +11,9 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface SourceVersionRepository extends JpaRepository<SourceVersion, UUID> {
 
-    Optional<SourceVersion> findFirstBySourceIdOrderByFetchedAtDesc(UUID sourceId);
+    Optional<SourceVersion> findFirstBySourceIdOrderByFetchedAtDescIdDesc(UUID sourceId);
+
+    boolean existsBySourceId(UUID sourceId);
 
     @Query("""
             select v.id as versionId, v.fetchedAt as fetchedAt, v.title as title,

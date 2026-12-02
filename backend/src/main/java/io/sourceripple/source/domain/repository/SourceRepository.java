@@ -13,6 +13,9 @@ public interface SourceRepository extends JpaRepository<Source, UUID> {
 
     Optional<Source> findByOrganizationIdAndCanonicalUrl(UUID organizationId, String canonicalUrl);
 
+    @Query("select s.id from Source s where s.organization.id = :organizationId and s.canonicalUrl = :url")
+    Optional<UUID> findIdByOrganizationAndCanonicalUrl(UUID organizationId, String url);
+
     long countByStatus(SourceStatus status);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
