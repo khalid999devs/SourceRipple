@@ -161,9 +161,10 @@ export function WatchDetailPage() {
         >
           {check.error ? (
             <span className="text-rose">
-              {check.error instanceof ApiError && check.error.status === 429
-                ? 'Check rate limited. Try again in a minute.'
-                : check.error.message}
+              {check.error.message}
+              {check.error instanceof ApiError &&
+                check.error.retryAfterSeconds &&
+                ` Try again in ${check.error.retryAfterSeconds}s.`}
             </span>
           ) : (
             <>
