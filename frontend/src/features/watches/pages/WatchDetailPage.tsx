@@ -29,6 +29,8 @@ import type { components } from '@/lib/api/schema';
 import { notifyError } from '@/lib/notify';
 import { hasRole } from '@/lib/roles';
 
+import { watchVersions } from '../api';
+
 export function WatchDetailPage() {
   const { watchId = '' } = useParams();
   const { data: me } = useMe();
@@ -52,15 +54,7 @@ export function WatchDetailPage() {
         })
       ).data ?? null,
   });
-  const versions = useQuery({
-    queryKey: [...key, 'versions'],
-    queryFn: async () =>
-      (
-        await api.GET('/api/v1/watches/{watchId}/versions', {
-          params: { path, query: { page: 0, size: 10 } },
-        })
-      ).data?.items ?? [],
-  });
+  const versions = useQuery(watchVersions(watchId));
   const sections = useQuery({
     queryKey: [...key, 'sections'],
     queryFn: async () =>
@@ -135,7 +129,7 @@ export function WatchDetailPage() {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-[22px] font-semibold break-all">
-              {item.name ?? item.canonicalUrl}
+              {item.name ?? versions.data?.[0]?.title ?? item.canonicalUrl}
             </h1>
             {item.status && <StatusBadge status={item.status} />}
           </div>

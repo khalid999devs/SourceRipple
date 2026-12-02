@@ -17,7 +17,7 @@ const units = [
   [1, 's'],
 ] as const;
 
-export function RelativeTime({ at }: { at?: string | null }) {
+export function RelativeTime({ at, absolute = false }: { at?: string | null; absolute?: boolean }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
@@ -31,14 +31,13 @@ export function RelativeTime({ at }: { at?: string | null }) {
   const seconds = Math.trunc((now - date.getTime()) / 1000);
   const [size, unit] = units.find(([size]) => Math.abs(seconds) >= size) ?? units[3];
   const amount = Math.trunc(Math.abs(seconds) / size);
+  const exact = `${utc.format(date)} UTC`;
+  const relative =
+    amount === 0 ? 'now' : seconds < 0 ? `in ${amount}${unit}` : `${amount}${unit} ago`;
 
   return (
-    <time
-      dateTime={date.toISOString()}
-      title={`${utc.format(date)} UTC`}
-      className="font-mono text-muted-foreground"
-    >
-      {amount === 0 ? 'now' : seconds < 0 ? `in ${amount}${unit}` : `${amount}${unit} ago`}
+    <time dateTime={date.toISOString()} title={exact} className="font-mono text-muted-foreground">
+      {absolute ? exact : relative}
     </time>
   );
 }

@@ -9,6 +9,7 @@ import { RelativeTime } from '@/components/shared/data/RelativeTime';
 import { StatusBadge } from '@/components/shared/data/StatusBadge';
 import { Button } from '@/components/ui/form/button';
 import { projectWatches } from '@/features/projects/api';
+import { watchVersions } from '@/features/watches/api';
 import type { components } from '@/lib/api/schema';
 import { usePreferencesStore } from '@/stores/preferences-store';
 
@@ -29,6 +30,9 @@ export function ChangeDetailPage() {
   const evidence = sections.find((section) => section.key === selected) ?? sections[0];
   const impacts = change.data?.affectedDependencies ?? [];
   const watch = watches.data?.find((item) => item.sourceId === summary?.sourceId);
+  const versions = useQuery(watchVersions(watch?.watchId ?? ''));
+  const previous = versions.data?.find((item) => item.versionId === summary?.fromVersionId);
+  const current = versions.data?.find((item) => item.versionId === summary?.toVersionId);
   const sourceUrl = summary?.canonicalUrl;
   const scope = projectId ? '?project=' + projectId : '';
   const inbox = (id?: string) =>
@@ -69,7 +73,7 @@ export function ChangeDetailPage() {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-1">
           <h1 className="text-[22px] font-semibold break-all">
-            {watch?.name ?? sourceUrl ?? 'Change'}
+            {watch?.name ?? current?.title ?? previous?.title ?? sourceUrl ?? 'Change'}
           </h1>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             {sourceUrl && (
@@ -86,7 +90,8 @@ export function ChangeDetailPage() {
               {summary.toVersionId?.slice(0, 8) ?? '—'}
             </span>
             <span>
-              Detected <RelativeTime at={summary.occurredAt} />
+              Detected <RelativeTime at={summary.occurredAt} absolute /> ·{' '}
+              <RelativeTime at={summary.occurredAt} />
             </span>
           </div>
         </div>
@@ -127,7 +132,7 @@ export function ChangeDetailPage() {
         </aside>
         <div className="min-w-0 space-y-4">
           {evidence ? (
-            <SectionDiff evidence={evidence} />
+            <SectionDiff evidence={evidence} previous={previous} current={current} />
           ) : (
             <DataState
               kind="empty"
@@ -173,7 +178,15 @@ export function ChangeDetailPage() {
   );
 }
 
-function SectionDiff({ evidence }: { evidence: Evidence }) {
+function SectionDiff({
+  evidence,
+  previous,
+  current,
+}: {
+  evidence: Evidence;
+  previous?: components['schemas']['Version'];
+  current?: components['schemas']['Version'];
+}) {
   const mode = usePreferencesStore((state) => state.diffViewMode);
   const setMode = usePreferencesStore((state) => state.setDiffViewMode);
   const operations = evidence.diffOps ?? [];
@@ -217,13 +230,19 @@ function SectionDiff({ evidence }: { evidence: Evidence }) {
       {mode === 'split' ? (
         <div className="grid divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
           <div className="min-w-0">
-            <p className="border-b px-3 py-2 text-xs text-muted-foreground">− Before</p>
+            <p className="flex flex-wrap items-center gap-2 border-b px-3 py-2 text-xs text-muted-foreground">
+              <span>− Before</span>
+              {previous?.fetchedAt && <RelativeTime at={previous.fetchedAt} absolute />}
+            </p>
             <pre className="p-3 font-mono text-xs break-words whitespace-pre-wrap">
               {operations.length ? chunks('old') : evidence.oldText}
             </pre>
           </div>
           <div className="min-w-0">
-            <p className="border-b px-3 py-2 text-xs text-muted-foreground">+ After</p>
+            <p className="flex flex-wrap items-center gap-2 border-b px-3 py-2 text-xs text-muted-foreground">
+              <span>+ After</span>
+              {current?.fetchedAt && <RelativeTime at={current.fetchedAt} absolute />}
+            </p>
             <pre className="p-3 font-mono text-xs break-words whitespace-pre-wrap">
               {operations.length ? chunks('new') : evidence.newText}
             </pre>
