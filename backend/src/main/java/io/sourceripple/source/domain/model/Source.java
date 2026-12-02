@@ -13,6 +13,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import java.util.Objects;
 import java.util.UUID;
 import org.hibernate.annotations.UuidGenerator;
 
@@ -138,5 +139,57 @@ public class Source {
 
     public String getLastErrorCode() {
         return lastErrorCode;
+    }
+
+    public void claimUntil(Instant until) {
+        claimedUntil = until;
+    }
+
+    public boolean holdsLease(Instant until) {
+        return Objects.equals(claimedUntil, until);
+    }
+
+    public void recordSuccess(SourceKind detectedKind, Instant checkedAt, Instant next, String etag, String lastModified) {
+        if (detectedKind != null) {
+            kind = detectedKind;
+        }
+        this.etag = etag;
+        this.lastModified = lastModified;
+        lastCheckedAt = checkedAt;
+        lastSuccessAt = checkedAt;
+        consecutiveFailures = 0;
+        lastErrorCode = null;
+        finishCheck(next);
+    }
+
+    public void recordFailure(Instant checkedAt, Instant next, String errorCode) {
+        lastCheckedAt = checkedAt;
+        consecutiveFailures++;
+        lastErrorCode = errorCode;
+        finishCheck(next);
+    }
+
+    private void finishCheck(Instant next) {
+        claimedUntil = null;
+        nextCheckAt = status == SourceStatus.ACTIVE ? next : null;
+    }
+
+    public void updateSchedule(Integer activeIntervalHours, Instant now) {
+        if (activeIntervalHours == null) {
+            status = SourceStatus.INACTIVE;
+            checkIntervalSeconds = null;
+            nextCheckAt = null;
+            return;
+        }
+
+        long intervalSeconds = activeIntervalHours * 3600L;
+        if (status == SourceStatus.INACTIVE || nextCheckAt == null) {
+            nextCheckAt = now;
+        } else if (lastErrorCode == null && lastCheckedAt != null && !Long.valueOf(intervalSeconds).equals(checkIntervalSeconds)) {
+            nextCheckAt = lastCheckedAt.plusSeconds(intervalSeconds);
+        }
+
+        status = SourceStatus.ACTIVE;
+        checkIntervalSeconds = intervalSeconds;
     }
 }
