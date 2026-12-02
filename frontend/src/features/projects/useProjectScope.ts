@@ -17,7 +17,8 @@ export function useProjectScope() {
     '';
   const projects = useQuery(organizationProjects(organizationId));
   const requested = params.get('project') ?? activeProjectId;
-  const project = projects.data?.find((item) => item.id === requested) ?? projects.data?.[0];
+  const activeProjects = projects.data?.filter((item) => item.id && !item.archivedAt) ?? [];
+  const project = activeProjects.find((item) => item.id === requested);
 
-  return { projects, project, projectId: project?.id ?? '' };
+  return { projects, activeProjects, projectId: project?.id ?? '' };
 }

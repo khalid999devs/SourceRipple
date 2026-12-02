@@ -27,10 +27,21 @@ interface Props {
   entry?: Dependency;
   watch?: string;
   section?: string;
+  projects?: { id?: string; name?: string }[];
+  onProjectChange?: (id: string) => void;
   close: () => void;
 }
 
-export function DependencyEditor({ projectId, watches, entry, watch, section, close }: Props) {
+export function DependencyEditor({
+  projectId,
+  watches,
+  entry,
+  watch,
+  section,
+  projects,
+  onProjectChange,
+  close,
+}: Props) {
   const client = useQueryClient();
   const [watchId, setWatchId] = useState(entry?.watchId ?? watch ?? '');
   const [sectionKey, setSectionKey] = useState(entry?.sectionKey ?? section ?? '');
@@ -100,6 +111,26 @@ export function DependencyEditor({ projectId, watches, entry, watch, section, cl
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-3">
+          {projects && onProjectChange && (
+            <label className="block space-y-1 text-sm">
+              Project
+              <select
+                className="block w-full rounded-md border bg-card p-2"
+                value={projectId}
+                onChange={(event) => {
+                  onProjectChange(event.target.value);
+                  setWatchId('');
+                  setSectionKey('');
+                }}
+              >
+                {projects.map((project) => (
+                  <option key={project.id} value={project.id}>
+                    {project.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className="block space-y-1 text-sm">
             Source
             <select

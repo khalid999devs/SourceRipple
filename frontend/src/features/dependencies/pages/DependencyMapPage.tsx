@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Table2, Waypoints } from 'lucide-react';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Ellipsis, Plus, Table2, Waypoints } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
@@ -14,8 +14,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/overlay/dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/overlay/dropdown-menu';
 import { useMe } from '@/features/auth/api';
-import { isOpenImpact, projectImpacts } from '@/features/impacts/api';
+import { impactsKeys, isOpenImpact, projectImpacts } from '@/features/impacts/api';
 import { projectWatches } from '@/features/projects/api';
 import { useProjectScope } from '@/features/projects/useProjectScope';
 import { hasRole } from '@/lib/roles';
@@ -32,13 +38,14 @@ import { DependencyEditor } from '../components/DependencyEditor';
 const selectClass = 'rounded-md border bg-card px-2 py-1.5 text-sm';
 
 export function DependencyMapPage() {
-  const { projects, project, projectId } = useProjectScope();
+  const { projects, activeProjects, projectId } = useProjectScope();
   const [params, setParams] = useSearchParams();
   const { data: me } = useMe();
   const canEdit = hasRole(me?.roles, 'MAINTAINER');
+  const formProject = projectId || activeProjects[0]?.id || '';
 
   function setProject(id: string) {
-    setParams(id ? { project: id } : {});
+    setParams({ project: id });
   }
 
   return (
@@ -58,7 +65,7 @@ export function DependencyMapPage() {
           </div>
           {canEdit && (
             <Button
-              disabled={!projectId}
+              disabled={!formProject}
               onClick={() => setParams({ project: projectId, create: '1' })}
             >
               <Plus />
@@ -76,12 +83,11 @@ export function DependencyMapPage() {
           detail={projects.error.message}
           onRetry={() => void projects.refetch()}
         />
-      ) : projectId ? (
+      ) : activeProjects.length ? (
         <DependencyTable
           key={projectId}
           projectId={projectId}
-          projectName={project?.name}
-          projects={projects.data ?? []}
+          projects={activeProjects}
           setProject={setProject}
           canEdit={canEdit}
         />
@@ -92,9 +98,10 @@ export function DependencyMapPage() {
           detail="Create a project and add a watch to map a dependency."
         />
       )}
-      {canEdit && projectId && params.get('create') === '1' && (
+      {canEdit && formProject && params.get('create') === '1' && (
         <NewDependency
-          projectId={projectId}
+          initialProjectId={formProject}
+          projects={activeProjects}
           watch={params.get('watch') ?? undefined}
           section={params.get('section') ?? undefined}
           close={() => setProject(projectId)}
@@ -105,29 +112,38 @@ export function DependencyMapPage() {
 }
 
 function NewDependency(props: {
-  projectId: string;
+  initialProjectId: string;
+  projects: { id?: string; name?: string }[];
   watch?: string;
   section?: string;
   close: () => void;
 }) {
-  const watches = useQuery(projectWatches(props.projectId));
+  const [projectId, setProject] = useState(props.initialProjectId);
+  const watches = useQuery(projectWatches(projectId));
 
-  return <DependencyEditor {...props} watches={watches.data ?? []} />;
+  return (
+    <DependencyEditor
+      {...props}
+      projectId={projectId}
+      onProjectChange={setProject}
+      watches={watches.data ?? []}
+    />
+  );
 }
 
 interface TableProps {
   projectId: string;
-  projectName?: string;
   projects: { id?: string; name?: string }[];
   setProject: (id: string) => void;
   canEdit: boolean;
 }
 
-function DependencyTable({ projectId, projectName, projects, setProject, canEdit }: TableProps) {
+function DependencyTable({ projectId, projects, setProject, canEdit }: TableProps) {
   const client = useQueryClient();
-  const deps = useQuery(projectDependencies(projectId));
-  const watches = useQuery(projectWatches(projectId));
-  const impactQuery = useQuery(projectImpacts(projectId));
+  const projectIds = projectId ? [projectId] : projects.flatMap((item) => item.id ?? []);
+  const deps = useQueries({ queries: projectIds.map(projectDependencies) });
+  const watches = useQueries({ queries: projectIds.map(projectWatches) });
+  const impactQueries = useQueries({ queries: projectIds.map((id) => projectImpacts(id)) });
   const [search, setSearch] = useState('');
   const [source, setSource] = useState('');
   const [type, setType] = useState('');
@@ -137,34 +153,48 @@ function DependencyTable({ projectId, projectName, projects, setProject, canEdit
   const deletion = useMutation({
     mutationFn: removeDependency,
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: dependenciesKeys.project(projectId) });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: dependenciesKeys.all }),
+        client.invalidateQueries({ queryKey: impactsKeys.all }),
+      ]);
       setDeleting(undefined);
     },
   });
-  const openImpacts = (impactQuery.data ?? []).filter(isOpenImpact);
+  const openImpacts = impactQueries.flatMap((query) => query.data ?? []).filter(isOpenImpact);
+  const impactCountsReady = impactQueries.every((query) => query.isSuccess);
+  const failed = [...deps, ...watches, ...impactQueries].filter((query) => query.isError);
+  const pending = deps.some((query) => query.isLoading);
   const counts = new Map<string, number>();
   for (const impact of openImpacts) {
     if (impact.dependencyId)
       counts.set(impact.dependencyId, (counts.get(impact.dependencyId) ?? 0) + 1);
   }
-  const sourceById = new Map(watches.data?.map((watch) => [watch.watchId, watch]));
+  const allWatches = watches.flatMap((query) => query.data ?? []);
+  const sourceById = new Map(allWatches.map((watch) => [watch.watchId, watch]));
+  const projectNames = new Map(projects.map((item) => [item.id, item.name]));
   const term = search.trim().toLowerCase();
-  const items = (deps.data ?? []).filter((item) => {
-    const watch = sourceById.get(item.watchId);
-    return (
-      (!source || item.watchId === source) &&
-      (!type || item.objectType === type) &&
-      (!open || counts.has(item.dependencyId ?? '')) &&
-      (!term ||
-        [item.displayName, item.externalId, item.sectionKey, watch?.name, watch?.canonicalUrl].some(
-          (value) => value?.toLowerCase().includes(term),
-        ))
-    );
-  });
+  const items = deps
+    .flatMap((query) => query.data ?? [])
+    .filter((item) => {
+      const watch = sourceById.get(item.watchId);
+      return (
+        (!source || item.watchId === source) &&
+        (!type || item.objectType === type) &&
+        (!open || counts.has(item.dependencyId ?? '')) &&
+        (!term ||
+          [
+            item.displayName,
+            item.externalId,
+            item.sectionKey,
+            watch?.name,
+            watch?.canonicalUrl,
+          ].some((value) => value?.toLowerCase().includes(term)))
+      );
+    });
 
   return (
     <>
-      {impactQuery.isSuccess && (
+      {impactCountsReady && (
         <p className="text-sm text-muted-foreground">
           {openImpacts.length} open impacts ·{' '}
           {openImpacts.filter((item) => item.reviewStatus === 'NEW').length} new
@@ -184,6 +214,7 @@ function DependencyTable({ projectId, projectName, projects, setProject, canEdit
           value={projectId}
           onChange={(event) => setProject(event.target.value)}
         >
+          <option value="">All projects</option>
           {projects.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -197,7 +228,7 @@ function DependencyTable({ projectId, projectName, projects, setProject, canEdit
           onChange={(event) => setSource(event.target.value)}
         >
           <option value="">Source</option>
-          {watches.data?.map((watch) => (
+          {allWatches.map((watch) => (
             <option key={watch.watchId} value={watch.watchId}>
               {watch.name ?? watch.canonicalUrl}
             </option>
@@ -220,30 +251,23 @@ function DependencyTable({ projectId, projectName, projects, setProject, canEdit
           variant={open ? 'secondary' : 'outline'}
           size="sm"
           aria-pressed={open}
-          disabled={!impactQuery.isSuccess}
+          disabled={!impactCountsReady}
           onClick={() => setOpen(!open)}
         >
           Open impacts
         </Button>
         <span className="ml-auto text-xs text-muted-foreground">{items.length} dependencies</span>
       </div>
-      {impactQuery.isError && (
+      {failed.length > 0 && (
         <DataState
           kind="error"
-          title="Could not load impact counts"
-          detail={impactQuery.error.message}
-          onRetry={() => void impactQuery.refetch()}
+          title="Could not load every project’s data"
+          detail="Some dependencies or impact counts may be missing."
+          onRetry={() => failed.forEach((query) => void query.refetch())}
         />
       )}
-      {deps.isLoading ? (
+      {pending ? (
         <DataState kind="loading" />
-      ) : deps.isError ? (
-        <DataState
-          kind="error"
-          title="Could not load dependencies"
-          detail={deps.error.message}
-          onRetry={() => void deps.refetch()}
-        />
       ) : !items.length ? (
         <DataState
           kind="empty"
@@ -253,11 +277,11 @@ function DependencyTable({ projectId, projectName, projects, setProject, canEdit
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full min-w-[44rem] text-left text-sm">
-            <thead className="border-b text-xs text-muted-foreground">
+            <thead className="border-b font-mono text-[11px] text-muted-foreground uppercase">
               <tr>
                 {['Dependency', 'Project', 'Source', 'Section key', 'Open impacts', 'Actions'].map(
                   (label) => (
-                    <th key={label} scope="col" className="px-4 py-3">
+                    <th key={label} scope="col" className="h-9 px-4 font-medium">
                       {label === 'Actions' ? <span className="sr-only">{label}</span> : label}
                     </th>
                   ),
@@ -278,7 +302,7 @@ function DependencyTable({ projectId, projectName, projects, setProject, canEdit
                         {item.active === false && ' · Inactive'}
                       </div>
                     </td>
-                    <td className="px-4 py-3">{projectName ?? '—'}</td>
+                    <td className="px-4 py-3">{projectNames.get(item.projectId) ?? '—'}</td>
                     <td className="px-4 py-3">
                       {item.watchId ? (
                         <Link className="hover:underline" to={'/app/watches/' + item.watchId}>
@@ -291,24 +315,31 @@ function DependencyTable({ projectId, projectName, projects, setProject, canEdit
                     <td className="max-w-52 px-4 py-3 font-mono text-xs break-all">
                       {item.sectionKey ?? '—'}
                     </td>
-                    <td className="px-4 py-3 font-mono">{impactQuery.isSuccess ? count : '—'}</td>
+                    <td className="px-4 py-3 text-right font-mono">
+                      {impactCountsReady ? count : '—'}
+                    </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {canEdit && item.dependencyId && (
-                        <>
-                          <Button variant="ghost" size="sm" onClick={() => setEditing(item)}>
-                            Edit
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              deletion.reset();
-                              setDeleting(item);
-                            }}
-                          >
-                            Delete
-                          </Button>
-                        </>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon" aria-label="Dependency actions">
+                              <Ellipsis />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem onSelect={() => setEditing(item)}>
+                              Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onSelect={() => {
+                                deletion.reset();
+                                setDeleting(item);
+                              }}
+                            >
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       )}
                     </td>
                   </tr>
@@ -318,10 +349,10 @@ function DependencyTable({ projectId, projectName, projects, setProject, canEdit
           </table>
         </div>
       )}
-      {editing && (
+      {editing?.projectId && (
         <DependencyEditor
-          projectId={projectId}
-          watches={watches.data ?? []}
+          projectId={editing.projectId}
+          watches={allWatches.filter((watch) => watch.projectId === editing.projectId)}
           entry={editing}
           close={() => setEditing(undefined)}
         />

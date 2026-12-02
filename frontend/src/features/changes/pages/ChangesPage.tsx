@@ -1,4 +1,4 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQueries } from '@tanstack/react-query';
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -16,7 +16,8 @@ const pageSize = 20;
 const selectClass = 'rounded-md border bg-card px-2 py-1.5 text-sm';
 
 export function ChangesPage() {
-  const { projectId, projects } = useProjectScope();
+  const { projectId, projects, activeProjects } = useProjectScope();
+  const projectIds = projectId ? [projectId] : activeProjects.flatMap((item) => item.id ?? []);
 
   return (
     <section className="space-y-5">
@@ -30,8 +31,8 @@ export function ChangesPage() {
           detail={projects.error.message}
           onRetry={() => void projects.refetch()}
         />
-      ) : projectId ? (
-        <ChangesTable key={projectId} projectId={projectId} />
+      ) : projectIds.length ? (
+        <ChangesTable key={projectIds.join(',')} projectIds={projectIds} />
       ) : (
         <DataState
           kind="empty"
@@ -43,7 +44,7 @@ export function ChangesPage() {
   );
 }
 
-function ChangesTable({ projectId }: { projectId: string }) {
+function ChangesTable({ projectIds }: { projectIds: string[] }) {
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState('');
   const [source, setSource] = useState('');
@@ -51,8 +52,20 @@ function ChangesTable({ projectId }: { projectId: string }) {
   const [type, setType] = useState('');
   const [recent, setRecent] = useState('30');
   const [loadedOn] = useState(Date.now);
-  const changes = useQuery(projectChanges(projectId));
-  const items = changes.data ?? [];
+  const results = useQueries({ queries: projectIds.map(projectChanges) });
+  const failed = results.filter((result) => result.isError);
+  const projectsByChange = new Map<string, string>();
+  const items = results
+    .flatMap((result, index) =>
+      (result.data ?? []).filter((change) => {
+        const id = change.changeId;
+        const projectId = projectIds[index];
+        if (!id || !projectId || projectsByChange.has(id)) return false;
+        projectsByChange.set(id, projectId);
+        return true;
+      }),
+    )
+    .sort((a, b) => (Date.parse(b.occurredAt ?? '') || 0) - (Date.parse(a.occurredAt ?? '') || 0));
   const sources = [...new Set(items.flatMap((item) => item.canonicalUrl ?? []))];
   const cutoff = recent ? loadedOn - Number(recent) * 86_400_000 : 0;
   const term = search.trim().toLowerCase();
@@ -172,15 +185,17 @@ function ChangesTable({ projectId }: { projectId: string }) {
           }
         />
       )}
-      {changes.isLoading || (needsEvidence && details.some((result) => result.isLoading)) ? (
-        <DataState kind="loading" />
-      ) : changes.isError ? (
+      {failed.length > 0 && (
         <DataState
           kind="error"
-          title="Could not load changes"
-          detail={changes.error.message}
-          onRetry={() => void changes.refetch()}
+          title="Could not load changes for every project"
+          detail="Some changes may be missing."
+          onRetry={() => failed.forEach((result) => void result.refetch())}
         />
+      )}
+      {results.some((result) => result.isLoading) ||
+      (needsEvidence && details.some((result) => result.isLoading)) ? (
+        <DataState kind="loading" />
       ) : !rows.length ? (
         <DataState
           kind="empty"
@@ -190,7 +205,7 @@ function ChangesTable({ projectId }: { projectId: string }) {
       ) : (
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full min-w-[46rem] text-left text-sm">
-            <thead className="border-b text-xs text-muted-foreground">
+            <thead className="border-b font-mono text-[11px] text-muted-foreground uppercase">
               <tr>
                 {[
                   'Source',
@@ -200,7 +215,7 @@ function ChangesTable({ projectId }: { projectId: string }) {
                   'Detected',
                   'Actions',
                 ].map((label) => (
-                  <th key={label} scope="col" className="px-4 py-3">
+                  <th key={label} scope="col" className="h-9 px-4 font-medium">
                     {label === 'Actions' ? <span className="sr-only">{label}</span> : label}
                   </th>
                 ))}
@@ -241,7 +256,12 @@ function ChangesTable({ projectId }: { projectId: string }) {
                     {change.changeId && (
                       <Link
                         className="inline-flex items-center"
-                        to={'/app/changes/' + change.changeId + '?project=' + projectId}
+                        to={
+                          '/app/changes/' +
+                          change.changeId +
+                          '?project=' +
+                          projectsByChange.get(change.changeId)
+                        }
                         aria-label="View change"
                       >
                         <ArrowRight className="size-4" />
