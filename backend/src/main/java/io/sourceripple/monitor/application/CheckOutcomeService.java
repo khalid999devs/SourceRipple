@@ -2,6 +2,7 @@ package io.sourceripple.monitor.application;
 
 import io.sourceripple.content.domain.NormalizedDocument;
 import io.sourceripple.diff.application.ChangeDetectionService;
+import io.sourceripple.impact.application.triage.ImpactService;
 import io.sourceripple.monitor.application.MonitorScheduler.Work;
 import io.sourceripple.monitor.application.retention.RetentionService;
 import io.sourceripple.monitor.domain.BackoffPolicy;
@@ -36,10 +37,12 @@ class CheckOutcomeService {
     private final Clock clock;
     private final SourceCapacity capacity;
     private final RetentionService retention;
+    private final ImpactService impacts;
     private final BackoffPolicy backoff = new BackoffPolicy();
 
     CheckOutcomeService(SourceRepository sources, WatchRepository watches, MonitorRunRepository runs,
-            ChangeDetectionService changes, Clock clock, SourceCapacity capacity, RetentionService retention) {
+            ChangeDetectionService changes, Clock clock, SourceCapacity capacity, RetentionService retention,
+            ImpactService impacts) {
         this.sources = sources;
         this.watches = watches;
         this.runs = runs;
@@ -47,6 +50,7 @@ class CheckOutcomeService {
         this.clock = clock;
         this.capacity = capacity;
         this.retention = retention;
+        this.impacts = impacts;
     }
 
     @Transactional
@@ -69,6 +73,9 @@ class CheckOutcomeService {
                     case UNCHANGED -> RunOutcome.UNCHANGED;
                     case CHANGED -> RunOutcome.CHANGED;
                 };
+        if (result != null && result.changeEventId() != null) {
+            impacts.createImpacts(result.changeEventId(), source.getId(), result.changedSections());
+        }
         if (result != null && result.storedVersion()) {
             retention.prune(source.getId());
         }

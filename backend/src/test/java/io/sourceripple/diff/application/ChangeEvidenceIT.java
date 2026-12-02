@@ -3,6 +3,7 @@ package io.sourceripple.diff.application;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -43,7 +44,9 @@ class ChangeEvidenceIT extends AbstractIntegrationTest {
     void evidenceSurvivesPruningAndRepeatedTransitionsDoNotRepeatEvents() throws Exception {
         when(hostPacer.reserve(anyString())).thenReturn(Optional.empty());
         var owner = registerAndLogin("MAINTAINER");
-        String project = createProject(owner, createOrganization(owner, "Changes"), "Checkout");
+        String organization = createOrganization(owner, "Changes");
+        String project = createProject(owner, organization, "Checkout");
+        String otherProject = createProject(owner, organization, "Mobile Checkout");
         AtomicReference<String> fixture = new AtomicReference<>("payments-v1.html");
 
         try (MockWebServer vendor = new MockWebServer()) {
@@ -64,10 +67,27 @@ class ChangeEvidenceIT extends AbstractIntegrationTest {
                     .andExpect(status().isCreated()).andExpect(jsonPath("$.baselineStatus").value("READY"));
             String sourceId = JsonPath.read(created.andReturn().getResponse().getContentAsString(), "$.sourceId");
             UUID source = UUID.fromString(sourceId);
+            String firstWatch = JsonPath.read(created.andReturn().getResponse().getContentAsString(), "$.watchId");
+            var other = postJson("/api/v1/projects/" + otherProject + "/watches", owner,
+                    "{\"url\":\"%s\",\"mode\":\"WHOLE_PAGE\"}".formatted(vendor.url("/docs")))
+                    .andExpect(status().isCreated()).andExpect(jsonPath("$.sourceId").value(sourceId));
+            String otherWatch = JsonPath.read(other.andReturn().getResponse().getContentAsString(), "$.watchId");
+            dependency(owner, project, firstWatch, "parameters-service", "\"payments/parameters\"");
+            dependency(owner, project, firstWatch, "responses-service", "\"payments/responses\"");
+            dependency(owner, otherProject, otherWatch, "whole-page-service", "null");
 
             fixture.set("payments-v2.html");
             check(source);
             UUID firstEvent = jdbc.queryForObject("select id from change_events where source_id = ?", UUID.class, source);
+            assertThat(count("select count(*) from impacts where change_event_id = ?", firstEvent)).isEqualTo(2);
+            mvc.perform(get("/api/v1/projects/{id}/changes", project).cookie(owner))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].changeId").value(firstEvent.toString()));
+            mvc.perform(get("/api/v1/changes/{id}", firstEvent).cookie(owner))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.affectedDependencies.length()").value(2))
+                    .andExpect(jsonPath("$.sections[0].key").value("payments/parameters"));
+            mvc.perform(get("/api/v1/projects/{id}/impacts", project).param("status", "NEW").cookie(owner))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.totalItems").value(1))
+                    .andExpect(jsonPath("$.items[0].confidence").value("MATCHED"));
             assertThat(count("select count(*) from source_versions where source_id = ?", source)).isEqualTo(2);
             check(source);
             assertThat(count("select count(*) from change_events where source_id = ?", source)).isEqualTo(1);
@@ -88,6 +108,13 @@ class ChangeEvidenceIT extends AbstractIntegrationTest {
 
     private long count(String sql, UUID source) {
         return jdbc.queryForObject(sql, Long.class, source);
+    }
+
+    private void dependency(jakarta.servlet.http.Cookie owner, String project, String watch, String external, String section)
+            throws Exception {
+        postJson("/api/v1/projects/" + project + "/dependencies", owner, """
+                {"watchId":"%s","externalId":"%s","sectionKey":%s,"objectType":"SERVICE","displayName":"Vendor client"}
+                """.formatted(watch, external, section)).andExpect(status().isCreated());
     }
 
     private void check(UUID source) {
