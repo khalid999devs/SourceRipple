@@ -1,16 +1,21 @@
 package io.sourceripple.source.api;
 
 import io.sourceripple.identity.application.access.AuthenticatedUser;
+import io.sourceripple.shared.api.PageResponse;
 import io.sourceripple.source.api.dto.WatchPreviewRequest;
 import io.sourceripple.source.api.dto.WatchPreviewResponse;
+import io.sourceripple.source.api.dto.watch.WatchResponse;
 import io.sourceripple.source.application.preview.WatchPreviewService;
+import io.sourceripple.source.application.watch.WatchService;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -18,9 +23,24 @@ import org.springframework.web.bind.annotation.RestController;
 public class WatchController {
 
     private final WatchPreviewService previews;
+    private final WatchService watches;
 
-    public WatchController(WatchPreviewService previews) {
+    public WatchController(WatchPreviewService previews, WatchService watches) {
         this.previews = previews;
+        this.watches = watches;
+    }
+
+    @GetMapping("/projects/{projectId}/watches")
+    public PageResponse<WatchResponse> list(
+            @PathVariable UUID projectId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return watches.list(projectId, page, size);
+    }
+
+    @GetMapping("/watches/{watchId}")
+    public WatchResponse get(@PathVariable UUID watchId) {
+        return watches.get(watchId);
     }
 
     @PostMapping("/projects/{projectId}/watches/preview")
