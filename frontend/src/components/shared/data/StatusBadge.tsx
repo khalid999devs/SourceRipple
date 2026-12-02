@@ -33,7 +33,7 @@ const variants = {
 
 type Status = keyof typeof variants | 'MATCHED';
 
-export function StatusBadge({ status }: { status: Status }) {
+export function StatusBadge({ status, count }: { status: Status; count?: number }) {
   if (status === 'MATCHED') return null;
   const label =
     status === 'UNCHANGED' || status === 'NOT_MODIFIED'
@@ -42,5 +42,7 @@ export function StatusBadge({ status }: { status: Status }) {
         ? 'FAILED'
         : status.replaceAll('_', ' ');
 
-  return <Badge variant={variants[status]}>{label}</Badge>;
+  return (
+    <Badge variant={variants[status]}>{count === undefined ? label : `${count} ${label}`}</Badge>
+  );
 }
