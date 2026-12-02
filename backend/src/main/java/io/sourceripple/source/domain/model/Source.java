@@ -149,6 +149,14 @@ public class Source {
         return Objects.equals(claimedUntil, until);
     }
 
+    public void releaseUnstarted(Instant deferUntil) {
+        claimedUntil = null;
+        if (status == SourceStatus.ACTIVE && nextCheckAt != null && deferUntil != null
+                && deferUntil.isAfter(nextCheckAt)) {
+            nextCheckAt = deferUntil;
+        }
+    }
+
     public void recordSuccess(SourceKind detectedKind, Instant checkedAt, Instant next, String etag, String lastModified) {
         if (detectedKind != null) {
             kind = detectedKind;

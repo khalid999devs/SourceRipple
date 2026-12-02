@@ -7,7 +7,9 @@ import io.sourceripple.content.domain.NormalizedDocument;
 import io.sourceripple.monitor.application.CheckOutcomeService.Failure;
 import io.sourceripple.monitor.application.MonitorScheduler.Claim;
 import io.sourceripple.monitor.application.MonitorScheduler.Work;
+import io.sourceripple.monitor.application.pacing.HostPacer;
 import io.sourceripple.monitor.domain.model.RunOutcome;
+import io.sourceripple.monitor.domain.model.RunTrigger;
 import io.sourceripple.shared.api.ErrorCode;
 import io.sourceripple.source.application.fetch.FetchPurpose;
 import io.sourceripple.source.application.fetch.FetchRequest;
@@ -18,6 +20,9 @@ import io.sourceripple.source.application.fetch.failure.SourceFetchBlockedExcept
 import io.sourceripple.source.application.fetch.failure.SourceFetchFailedException;
 import io.sourceripple.source.application.watch.BaselineRunner;
 import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -34,14 +39,49 @@ public class MonitorService implements BaselineRunner {
     private final WebFetcher fetcher;
     private final SourceAdapterFactory adapters;
     private final ContentInspector inspector;
+    private final HostPacer hostPacer;
 
     public MonitorService(MonitorScheduler scheduler, CheckOutcomeService outcomes, WebFetcher fetcher,
-            SourceAdapterFactory adapters, ContentInspector inspector) {
+            SourceAdapterFactory adapters, ContentInspector inspector, HostPacer hostPacer) {
         this.scheduler = scheduler;
         this.outcomes = outcomes;
         this.fetcher = fetcher;
         this.adapters = adapters;
         this.inspector = inspector;
+        this.hostPacer = hostPacer;
+    }
+
+    public DueWorkResult runDueWork(Duration budget, RunTrigger trigger) {
+        if (trigger != RunTrigger.SCHEDULED && trigger != RunTrigger.TICK) {
+            throw new IllegalArgumentException("Due work requires a scheduler trigger.");
+        }
+        if (budget.isZero() || budget.isNegative()) {
+            return new DueWorkResult(0, scheduler.remainingDue());
+        }
+
+        long deadline = System.nanoTime() + budget.toNanos();
+        List<Work> claims = scheduler.claimDue(trigger);
+        int processed = 0;
+        int index = 0;
+        try {
+            while (index < claims.size() && deadline - System.nanoTime() > 0) {
+                Work work = claims.get(index++);
+                Optional<Instant> deferred = hostPacer.reserve(work.url());
+                if (deferred.isPresent()) {
+                    scheduler.releaseUnstarted(work, deferred.get());
+                    continue;
+                }
+                long started = System.nanoTime();
+                Duration available = Duration.ofNanos(Math.max(0, deadline - started));
+                check(work, FetchPurpose.SCHEDULED, started, available);
+                processed++;
+            }
+        } finally {
+            for (; index < claims.size(); index++) {
+                scheduler.releaseUnstarted(claims.get(index), null);
+            }
+        }
+        return new DueWorkResult(processed, scheduler.remainingDue());
     }
 
     @Override
@@ -54,19 +94,20 @@ public class MonitorService implements BaselineRunner {
         if (claim.work() == null) {
             return Status.FAILED;
         }
-        CheckResult result = check(claim.work(), FetchPurpose.BASELINE, start);
+        CheckResult result = check(claim.work(), FetchPurpose.BASELINE, start, CHECK_BUDGET);
         return result.outcome() == RunOutcome.BASELINE ? Status.READY : Status.FAILED;
     }
 
     public CheckResult checkSource(UUID sourceId) {
         long start = System.nanoTime();
-        return check(scheduler.claimManual(sourceId), FetchPurpose.MANUAL, start);
+        return check(scheduler.claimManual(sourceId), FetchPurpose.MANUAL, start, CHECK_BUDGET);
     }
 
-    private CheckResult check(Work work, FetchPurpose purpose, long start) {
+    private CheckResult check(Work work, FetchPurpose purpose, long start, Duration budget) {
         FetchResult response = null;
         try {
-            Duration remaining = CHECK_BUDGET.minusNanos(System.nanoTime() - start);
+            Duration maximum = budget.compareTo(CHECK_BUDGET) < 0 ? budget : CHECK_BUDGET;
+            Duration remaining = maximum.minusNanos(System.nanoTime() - start);
             if (remaining.isZero() || remaining.isNegative()) {
                 throw SourceFetchFailedException.retryable("The check ran out of time.");
             }
@@ -108,4 +149,6 @@ public class MonitorService implements BaselineRunner {
     private static long elapsedMs(long start) {
         return Duration.ofNanos(System.nanoTime() - start).toMillis();
     }
+
+    public record DueWorkResult(int sourcesProcessed, long remainingDue) {}
 }

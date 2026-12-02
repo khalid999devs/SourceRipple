@@ -22,6 +22,8 @@ public interface WatchRepository extends JpaRepository<Watch, UUID> {
 
     List<Watch> findBySourceIdAndStatus(UUID sourceId, WatchStatus status);
 
+    List<Watch> findBySourceIdAndStatusAndProjectArchivedAtIsNull(UUID sourceId, WatchStatus status);
+
     @EntityGraph(attributePaths = "source")
     Page<Watch> findByProjectId(UUID projectId, Pageable pageable);
 
@@ -36,10 +38,10 @@ public interface WatchRepository extends JpaRepository<Watch, UUID> {
 
     @Query("""
             select w.source.id from Watch w
-            where w.project.id = :projectId and w.status = :status
+            where w.project.id = :projectId
             order by w.source.id
             """)
-    List<UUID> findSourceIds(UUID projectId, WatchStatus status);
+    List<UUID> findSourceIds(UUID projectId);
 
     Optional<Watch> findByProjectIdAndSourceId(UUID projectId, UUID sourceId);
 

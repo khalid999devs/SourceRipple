@@ -6,15 +6,21 @@ import io.sourceripple.monitor.application.MonitorScheduler.Work;
 import io.sourceripple.monitor.domain.BackoffPolicy;
 import io.sourceripple.monitor.domain.model.MonitorRun;
 import io.sourceripple.monitor.domain.model.RunOutcome;
+import io.sourceripple.monitor.domain.model.RunTrigger;
 import io.sourceripple.monitor.domain.repository.MonitorRunRepository;
 import io.sourceripple.shared.api.ErrorCode;
 import io.sourceripple.source.application.fetch.FetchResult;
+import io.sourceripple.source.application.watch.policy.SourceCapacity;
 import io.sourceripple.source.domain.model.Source;
+import io.sourceripple.source.domain.model.SourceStatus;
+import io.sourceripple.source.domain.model.Watch;
 import io.sourceripple.source.domain.model.WatchStatus;
 import io.sourceripple.source.domain.repository.SourceRepository;
 import io.sourceripple.source.domain.repository.WatchRepository;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,19 +32,24 @@ class CheckOutcomeService {
     private final MonitorRunRepository runs;
     private final ChangeDetectionService changes;
     private final Clock clock;
+    private final SourceCapacity capacity;
     private final BackoffPolicy backoff = new BackoffPolicy();
 
     CheckOutcomeService(SourceRepository sources, WatchRepository watches, MonitorRunRepository runs,
-            ChangeDetectionService changes, Clock clock) {
+            ChangeDetectionService changes, Clock clock, SourceCapacity capacity) {
         this.sources = sources;
         this.watches = watches;
         this.runs = runs;
         this.changes = changes;
         this.clock = clock;
+        this.capacity = capacity;
     }
 
     @Transactional
     public CheckResult success(Work work, FetchResult response, NormalizedDocument document, long durationMs) {
+        if (work.trigger() == RunTrigger.MANUAL) {
+            capacity.lock();
+        }
         Source source = sources.findByIdForUpdate(work.sourceId()).orElse(null);
         Instant now = clock.instant();
         if (source == null || !source.holdsLease(work.leaseUntil())) {
@@ -52,6 +63,9 @@ class CheckOutcomeService {
                     case UNCHANGED -> RunOutcome.UNCHANGED;
                     case CHANGED -> RunOutcome.CHANGED;
                 };
+        if (work.trigger() == RunTrigger.MANUAL) {
+            recoverWatches(source, now);
+        }
         Instant next = source.getCheckIntervalSeconds() == null
                 ? null : backoff.nextCheckAt(now, source.getCheckIntervalSeconds());
         String etag = document == null && response.etag() == null ? source.getEtag() : response.etag();
@@ -72,7 +86,8 @@ class CheckOutcomeService {
         int failures = source.getConsecutiveFailures() + 1;
         boolean shouldRetry = failure.retryable() && failures < 5;
         Instant next = shouldRetry ? backoff.retryAt(now, failures, failure.retryAfter()) : null;
-        source.recordFailure(now, next, failure.code());
+        String sourceError = potentialRemoval(work, failure.httpStatus()) ? "POTENTIAL_REMOVAL" : failure.code();
+        source.recordFailure(now, next, sourceError);
         if (!shouldRetry) {
             watches.findBySourceIdAndStatus(source.getId(), WatchStatus.ACTIVE)
                     .forEach(watch -> watch.markCheckFailed(failure.unsupported()));
@@ -82,6 +97,25 @@ class CheckOutcomeService {
         RunOutcome outcome = failure.code().equals(ErrorCode.SOURCE_FETCH_BLOCKED.name()) ? RunOutcome.BLOCKED
                 : failure.retryable() ? RunOutcome.FAILED_RETRYABLE : RunOutcome.FAILED_PERMANENT;
         return finish(work, now, outcome, failure.httpStatus(), failure.code(), durationMs, failure.bytes());
+    }
+
+    private void recoverWatches(Source source, Instant now) {
+        List<Watch> errored = watches.findBySourceIdAndStatusAndProjectArchivedAtIsNull(source.getId(), WatchStatus.ERROR);
+        if (errored.isEmpty() || source.getStatus() != SourceStatus.ACTIVE && !capacity.hasSlot()) {
+            return;
+        }
+        errored.forEach(Watch::recoverAfterCheck);
+        source.updateSchedule(watches.findMinimumInterval(source.getId(), WatchStatus.ACTIVE).orElseThrow(), now);
+    }
+
+    private boolean potentialRemoval(Work work, Integer httpStatus) {
+        if (httpStatus == null || httpStatus != 404) {
+            return false;
+        }
+        List<MonitorRun> recent = runs.findTop2BySourceIdAndOutcomeIsNotNullOrderByStartedAtDescIdDesc(work.sourceId());
+        return recent.size() == 2
+                && recent.stream().allMatch(run -> Integer.valueOf(404).equals(run.getHttpStatus()))
+                && Duration.between(recent.getLast().getStartedAt(), work.startedAt()).compareTo(Duration.ofDays(1)) >= 0;
     }
 
     private CheckResult stale(Work work, Instant now, long durationMs) {
