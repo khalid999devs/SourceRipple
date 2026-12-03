@@ -8,4 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface SourceSectionRepository extends JpaRepository<SourceSection, UUID> {
 
     List<SourceSection> findByVersionIdOrderByPosition(UUID versionId);
+
+    boolean existsByVersionIdAndStableKey(UUID versionId, String stableKey);
 }
