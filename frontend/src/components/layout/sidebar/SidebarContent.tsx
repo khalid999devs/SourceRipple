@@ -1,6 +1,7 @@
-import { Bell, Settings } from 'lucide-react';
+import { Settings } from 'lucide-react';
 
 import { useMe } from '@/features/auth/api';
+import { NotificationBell } from '@/features/notifications/components/NotificationBell';
 import { hasRole } from '@/lib/roles';
 
 import { MAIN_NAV } from './nav-items';
@@ -40,13 +41,7 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
 
       <div className="flex flex-col gap-1 border-t p-2">
         {!collapsed && <p className="text-fg-subtle px-3.5 pt-2 pb-1 text-xs">Other</p>}
-        <SidebarItem
-          to="/app/notifications"
-          label="Notifications"
-          icon={Bell}
-          collapsed={collapsed}
-          onNavigate={onNavigate}
-        />
+        <NotificationBell collapsed={collapsed} onNavigate={onNavigate} />
         <SidebarItem
           to="/app/settings"
           label="Settings"
