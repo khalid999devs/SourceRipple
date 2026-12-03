@@ -66,6 +66,12 @@ export function MarketingShell() {
 
   return (
     <div className="m-body flex min-h-screen flex-col">
+      <a
+        href="#marketing-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3 focus:py-2 focus:text-xs focus:font-medium focus:text-primary-foreground"
+      >
+        Skip to content
+      </a>
       <header className="m-nav">
         <div className="m-wrap">
           <Link to="/" className="m-logo">
@@ -121,7 +127,7 @@ export function MarketingShell() {
         </div>
       </header>
 
-      <main className="flex-1">
+      <main id="marketing-main" tabIndex={-1} className="flex-1 outline-none">
         <Outlet />
       </main>
 
