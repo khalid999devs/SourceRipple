@@ -139,24 +139,28 @@ export function OverviewPage() {
           </div>
         )}
       </header>
-      <section className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { title: 'Active watches', count: watchReady ? active : '—', color: '' },
-          { title: 'Changes · 7 days', count: changes.data?.count ?? '—', color: '' },
           {
             title: 'Open impacts',
             count: summaryReady ? open : '—',
-            color: open ? 'text-amber' : '',
+            tone: open ? 'bg-ember' : 'bg-card',
           },
+          {
+            title: 'Changes · 7 days',
+            count: changes.data?.count ?? '—',
+            tone: changes.data?.count ? 'bg-flame' : 'bg-card',
+          },
+          { title: 'Active watches', count: watchReady ? active : '—', tone: 'bg-card' },
           {
             title: 'Failing sources',
             count: watchReady ? failing : '—',
-            color: failing ? 'text-rose' : '',
+            tone: failing ? 'bg-card text-rose' : 'bg-card',
           },
-        ].map(({ title, count, color }) => (
-          <div key={title} className="bg-card p-4">
-            <h2 className="text-sm text-muted-foreground">{title}</h2>
-            <p className={`mt-1 font-mono text-2xl ${color}`}>{count}</p>
+        ].map(({ title, count, tone }) => (
+          <div key={title} className={`rounded-xl p-4 ${tone}`}>
+            <h2 className="text-sm opacity-75">{title}</h2>
+            <p className="mt-3 text-3xl font-semibold tabular-nums">{count}</p>
           </div>
         ))}
       </section>
@@ -238,7 +242,7 @@ export function OverviewPage() {
                       <li key={item.impactId}>
                         <Link
                           to={`${impactsUrl}&selected=${item.impactId}`}
-                          className="flex items-center justify-between gap-2 rounded-lg border bg-surface-2 p-3 text-sm hover:border-primary-line"
+                          className="flex items-center justify-between gap-2 rounded-lg bg-surface-2 p-3 text-sm transition-colors hover:bg-surface-3"
                         >
                           <span>
                             {item.projectName}

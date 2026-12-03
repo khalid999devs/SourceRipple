@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/overlay
 import { cn } from '@/lib/utils';
 
 const ITEM_CLASSES =
-  'flex h-9 items-center gap-3 rounded-md px-3 text-sm text-muted-foreground transition-colors duration-150 hover:bg-surface-2 hover:text-foreground';
+  'flex h-9 items-center gap-3 rounded-full px-3.5 text-sm text-muted-foreground transition-colors duration-150 hover:bg-surface-2 hover:text-foreground';
 
 interface SidebarTooltipProps {
   label: string;
@@ -65,7 +65,11 @@ export function SidebarItem({
           end={end}
           onClick={onNavigate}
           className={({ isActive }) =>
-            cn(ITEM_CLASSES, isActive && 'bg-surface-2 font-medium text-foreground')
+            cn(
+              ITEM_CLASSES,
+              isActive &&
+                'bg-primary font-medium text-primary-foreground hover:bg-primary hover:text-primary-foreground',
+            )
           }
         >
           {content}

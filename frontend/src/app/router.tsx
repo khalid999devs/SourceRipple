@@ -4,7 +4,7 @@ import { RequireAuth } from '@/app/guards/RequireAuth';
 import { RequireRole } from '@/app/guards/RequireRole';
 import { NotFoundPage } from '@/app/pages/NotFoundPage';
 import { RouteErrorBoundary } from '@/app/pages/RouteErrorBoundary';
-import type { CrumbHandle } from '@/components/layout/top-bar/Breadcrumbs';
+import type { CrumbHandle } from '@/hooks/useRouteCrumbs';
 import { RouteFallback } from '@/components/shared/RouteFallback';
 
 const crumb = (label: string): CrumbHandle => ({ crumb: label });

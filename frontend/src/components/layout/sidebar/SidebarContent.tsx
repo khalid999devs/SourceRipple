@@ -24,6 +24,7 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
       </div>
 
       <nav aria-label="Main" className="flex flex-1 flex-col gap-1 overflow-y-auto p-2">
+        {!collapsed && <p className="text-fg-subtle px-3.5 pt-2 pb-1 text-xs">Main navigation</p>}
         {items.map((item) => (
           <SidebarItem
             key={item.to}
@@ -38,6 +39,7 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
       </nav>
 
       <div className="flex flex-col gap-1 border-t p-2">
+        {!collapsed && <p className="text-fg-subtle px-3.5 pt-2 pb-1 text-xs">Other</p>}
         <SidebarItem
           to="/app/notifications"
           label="Notifications"

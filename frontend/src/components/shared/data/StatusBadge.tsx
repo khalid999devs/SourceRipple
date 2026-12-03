@@ -41,8 +41,9 @@ export function StatusBadge({ status, count }: { status: Status; count?: number 
       : status === 'FAILED_RETRYABLE' || status === 'FAILED_PERMANENT'
         ? 'FAILED'
         : status.replaceAll('_', ' ');
+  const text = label.charAt(0) + label.slice(1).toLowerCase();
 
   return (
-    <Badge variant={variants[status]}>{count === undefined ? label : `${count} ${label}`}</Badge>
+    <Badge variant={variants[status]}>{count === undefined ? text : `${count} ${text}`}</Badge>
   );
 }

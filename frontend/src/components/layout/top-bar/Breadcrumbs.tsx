@@ -1,23 +1,10 @@
 import { ChevronRight } from 'lucide-react';
-import { Link, useMatches } from 'react-router';
+import { Link } from 'react-router';
 
-export interface CrumbHandle {
-  crumb: string;
-}
-
-function isCrumbHandle(handle: unknown): handle is CrumbHandle {
-  return (
-    typeof handle === 'object' &&
-    handle !== null &&
-    'crumb' in handle &&
-    typeof handle.crumb === 'string'
-  );
-}
+import { useRouteCrumbs } from '@/hooks/useRouteCrumbs';
 
 export function Breadcrumbs() {
-  const crumbs = useMatches().flatMap((match) =>
-    isCrumbHandle(match.handle) ? [{ path: match.pathname, label: match.handle.crumb }] : [],
-  );
+  const crumbs = useRouteCrumbs();
 
   return (
     <nav aria-label="Breadcrumb" className="min-w-0">
