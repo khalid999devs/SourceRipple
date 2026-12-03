@@ -78,9 +78,11 @@ public class WebhookDelivery {
         this.nextAttemptAt = createdAt;
     }
 
-    public void startAttempt() {
+    /** The lease lets a later tick pick the row up again if this attempt never records a result. */
+    public void startAttempt(Instant leaseUntil) {
         state = DeliveryState.DELIVERING;
         attemptCount++;
+        nextAttemptAt = leaseUntil;
     }
 
     public void delivered(int status, Instant now) {

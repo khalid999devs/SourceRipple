@@ -31,7 +31,8 @@ import org.springframework.web.bind.annotation.RestController;
     "server.port=18089",
     "sourceripple.public-base-url=http://127.0.0.1:18089",
     "sourceripple.demo.enabled=true",
-    "sourceripple.demo.user-password=local-golden-test-password"
+    "sourceripple.demo.user-password=local-golden-test-password",
+    "sourceripple.demo.webhook-secret=golden-flow-demo-receiver-secret"
 })
 @Import(GoldenFlowIT.FixtureBeforeV5.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
@@ -51,6 +52,7 @@ class GoldenFlowIT extends AbstractIntegrationTest {
         assertThat(jdbc.queryForObject("select count(*) from watches", Long.class)).isEqualTo(3);
         assertThat(jdbc.queryForObject("select count(*) from dependencies", Long.class)).isEqualTo(3);
         assertThat(jdbc.queryForObject("select count(*) from sources", Long.class)).isEqualTo(2);
+        assertThat(jdbc.queryForObject("select count(*) from webhook_endpoints", Long.class)).isEqualTo(1);
 
         var maintainer = sessionCookie(login("maintainer@demo.local", "local-golden-test-password")
                 .andExpect(status().isOk()));
@@ -93,6 +95,13 @@ class GoldenFlowIT extends AbstractIntegrationTest {
         mvc.perform(get("/api/v1/notifications").cookie(reviewer))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[?(@.kind == 'IMPACT_DETECTED')]").isNotEmpty());
+        String eventId = jdbc.queryForObject("""
+                select event_id from webhook_deliveries where change_event_id = ? and state = 'DELIVERED'
+                  and event_type = 'impact.detected' and attempt_count = 1
+                """, String.class, UUID.fromString(change));
+        mvc.perform(get("/api/v1/admin/demo/receiver/events").cookie(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.eventId == '" + eventId + "')].signatureValid").value(true));
 
         jdbc.update("update monitor_runs set started_at = now() - interval '2 minutes' where trigger = 'MANUAL'");
         postJson("/api/v1/watches/" + watch + "/check", maintainer, "{}")

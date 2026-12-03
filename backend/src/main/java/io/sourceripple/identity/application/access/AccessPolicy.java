@@ -55,6 +55,10 @@ public class AccessPolicy {
         requireMembership(resolve(ResourceType.IMPACT, impactId), currentUser());
     }
 
+    public void requireWebhookMember(UUID webhookId) {
+        requireMembership(resolve(ResourceType.WEBHOOK, webhookId), currentUser());
+    }
+
     public void requireProjectWriter(UUID projectId) {
         AuthenticatedUser user = currentUser();
         requireMembership(resolve(ResourceType.PROJECT, projectId), user);

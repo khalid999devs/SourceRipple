@@ -140,6 +140,17 @@ _The endpoint table is added as controllers ship._
 |---|---|---|
 | | | |
 
+### Receiving webhooks
+
+Each delivery is a JSON `POST` with `X-SR-Event-Id`, `X-SR-Event-Type`, `X-SR-Timestamp` (unix seconds) and
+`X-SR-Signature: v1=<hex HMAC-SHA256(secret, timestamp + "." + rawBody)>`. A receiver should:
+
+1. compute the HMAC over the raw bytes it received and compare it in constant time;
+2. reject timestamps more than 5 minutes from its own clock;
+3. deduplicate by `X-SR-Event-Id`, which stays the same across retries;
+4. answer 2xx quickly. 408, 429, 5xx and network errors are retried after 1 m, 5 m, 30 m, 2 h and 6 h;
+   other 4xx and every 3xx fail at once, and redirects are never followed.
+
 ## Design patterns
 
 | Pattern | Where | Diagram |
