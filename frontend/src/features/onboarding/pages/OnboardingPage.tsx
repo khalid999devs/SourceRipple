@@ -172,9 +172,10 @@ export function OnboardingPage() {
               </div>
               <div className="grid gap-4 p-6 text-[13px]">
                 {step === 0 && (
-                  <label className="grid gap-2">
+                  <label htmlFor="onboarding-org" className="grid gap-2">
                     Organization name
                     <Input
+                      id="onboarding-org"
                       required
                       maxLength={100}
                       value={name}
@@ -199,18 +200,20 @@ export function OnboardingPage() {
                         Edit
                       </Button>
                     </div>
-                    <label className="grid gap-2">
+                    <label htmlFor="onboarding-project" className="grid gap-2">
                       Project name
                       <Input
+                        id="onboarding-project"
                         required
                         maxLength={100}
                         value={projectName}
                         onChange={(event) => setProjectName(event.target.value)}
                       />
                     </label>
-                    <label className="grid gap-2">
+                    <label htmlFor="onboarding-slug" className="grid gap-2">
                       Slug
                       <Input
+                        id="onboarding-slug"
                         readOnly
                         value={`${slug(organization?.name ?? '')} / ${slug(projectName)}`}
                         className="font-mono"
@@ -219,9 +222,10 @@ export function OnboardingPage() {
                         Unique within {organization?.name}. Used in URLs and the API.
                       </span>
                     </label>
-                    <label className="grid gap-2">
+                    <label htmlFor="onboarding-description" className="grid gap-2">
                       Description (optional)
                       <textarea
+                        id="onboarding-description"
                         value={description}
                         maxLength={1000}
                         onChange={(event) => setDescription(event.target.value)}
@@ -231,9 +235,10 @@ export function OnboardingPage() {
                   </>
                 )}
                 {step === 2 && (
-                  <label className="grid gap-2">
+                  <label htmlFor="onboarding-url" className="grid gap-2">
                     URL to watch
                     <Input
+                      id="onboarding-url"
                       type="url"
                       required
                       maxLength={2048}
