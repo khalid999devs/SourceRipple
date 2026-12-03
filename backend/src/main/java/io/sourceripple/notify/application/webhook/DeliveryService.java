@@ -4,6 +4,7 @@ import static io.sourceripple.notify.domain.model.DeliveryState.DELIVERING;
 import static io.sourceripple.notify.domain.model.DeliveryState.QUEUED;
 import static io.sourceripple.notify.domain.model.DeliveryState.RETRYING;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.sourceripple.notify.application.NotificationService;
 import io.sourceripple.notify.domain.model.DeliveryState;
 import io.sourceripple.notify.domain.model.NotificationKind;
@@ -12,6 +13,7 @@ import io.sourceripple.notify.domain.model.WebhookEndpoint;
 import io.sourceripple.notify.domain.repository.WebhookDeliveryRepository;
 import io.sourceripple.notify.domain.repository.WebhookEndpointRepository;
 import io.sourceripple.notify.infrastructure.SecretCipher;
+import io.sourceripple.shared.infrastructure.SourceRippleMetrics;
 import io.sourceripple.shared.infrastructure.config.SourceRippleProperties;
 import io.sourceripple.source.application.fetch.WebhookTransport;
 import io.sourceripple.source.application.fetch.failure.SourceFetchBlockedException;
@@ -25,8 +27,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -61,10 +65,20 @@ public class DeliveryService {
     private final Clock clock;
     private final Duration timeout;
     private final int maxAttempts;
+    private final SourceRippleMetrics metrics;
 
     public DeliveryService(WebhookDeliveryRepository deliveries, WebhookEndpointRepository endpoints,
             WebhookTransport transport, WebhookSigner signer, SecretCipher cipher, NotificationService notifications,
             JsonMapper json, PlatformTransactionManager transactions, Clock clock, SourceRippleProperties properties) {
+        this(deliveries, endpoints, transport, signer, cipher, notifications, json, transactions, clock, properties,
+                new SourceRippleMetrics(new SimpleMeterRegistry()));
+    }
+
+    @Autowired
+    public DeliveryService(WebhookDeliveryRepository deliveries, WebhookEndpointRepository endpoints,
+            WebhookTransport transport, WebhookSigner signer, SecretCipher cipher, NotificationService notifications,
+            JsonMapper json, PlatformTransactionManager transactions, Clock clock, SourceRippleProperties properties,
+            SourceRippleMetrics metrics) {
         this.deliveries = deliveries;
         this.endpoints = endpoints;
         this.transport = transport;
@@ -77,6 +91,7 @@ public class DeliveryService {
         var webhooks = properties.webhooks();
         this.timeout = webhooks == null || webhooks.timeout() == null ? Duration.ofSeconds(5) : webhooks.timeout();
         this.maxAttempts = webhooks == null || webhooks.maxAttempts() < 1 ? BACKOFF.size() + 1 : webhooks.maxAttempts();
+        this.metrics = metrics;
     }
 
     /** First attempt for the rows a change event just committed. Returns how many were attempted. */
@@ -106,7 +121,13 @@ public class DeliveryService {
         if (request == null) {
             return false;
         }
-        Answer answer = send(request);
+        long start = System.nanoTime();
+        Answer answer;
+        try {
+            answer = send(request);
+        } finally {
+            metrics.webhookDeliveryDuration().record(System.nanoTime() - start, TimeUnit.NANOSECONDS);
+        }
         tx.executeWithoutResult(status -> record(deliveryId, answer));
         return true;
     }
@@ -122,6 +143,7 @@ public class DeliveryService {
         if (delivery.getAttemptCount() >= maxAttempts) {
             delivery.failed(delivery.getLastResponseCode(), "The last attempt did not finish.");
             countEndpoint(delivery, false);
+            metrics.recordWebhookDelivery("FAILED");
             return null;
         }
         if (!endpoint.isEnabled() && delivery.getChangeEventId() != null) {
@@ -162,11 +184,16 @@ public class DeliveryService {
             case DELIVERED -> {
                 delivery.delivered(status, clock.instant());
                 countEndpoint(delivery, true);
+                metrics.recordWebhookDelivery("DELIVERED");
             }
-            case RETRY -> delivery.retryAt(status, error, clock.instant().plus(decision.retryIn()));
+            case RETRY -> {
+                delivery.retryAt(status, error, clock.instant().plus(decision.retryIn()));
+                metrics.recordWebhookDelivery("RETRYING");
+            }
             case FAILED -> {
                 delivery.failed(status, error);
                 countEndpoint(delivery, false);
+                metrics.recordWebhookDelivery("FAILED");
             }
         }
     }

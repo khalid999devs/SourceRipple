@@ -17,6 +17,7 @@ import io.sourceripple.notify.application.NotificationService;
 import io.sourceripple.notify.domain.ChangeNotification.Change;
 import io.sourceripple.notify.domain.model.NotificationKind;
 import io.sourceripple.shared.api.ErrorCode;
+import io.sourceripple.shared.infrastructure.SourceRippleMetrics;
 import io.sourceripple.source.application.fetch.FetchResult;
 import io.sourceripple.source.application.watch.policy.SourceCapacity;
 import io.sourceripple.source.domain.model.Source;
@@ -47,11 +48,13 @@ class CheckOutcomeService {
     private final ImpactService impacts;
     private final NotificationDispatcher dispatcher;
     private final NotificationService notifications;
+    private final SourceRippleMetrics metrics;
     private final BackoffPolicy backoff = new BackoffPolicy();
 
     CheckOutcomeService(SourceRepository sources, WatchRepository watches, MonitorRunRepository runs,
             ChangeDetectionService changes, Clock clock, SourceCapacity capacity, RetentionService retention,
-            ImpactService impacts, NotificationDispatcher dispatcher, NotificationService notifications) {
+            ImpactService impacts, NotificationDispatcher dispatcher, NotificationService notifications,
+            SourceRippleMetrics metrics) {
         this.sources = sources;
         this.watches = watches;
         this.runs = runs;
@@ -62,6 +65,7 @@ class CheckOutcomeService {
         this.impacts = impacts;
         this.dispatcher = dispatcher;
         this.notifications = notifications;
+        this.metrics = metrics;
     }
 
     @Transactional
@@ -167,6 +171,7 @@ class CheckOutcomeService {
     private CheckResult finish(Work work, Instant now, RunOutcome outcome, Integer status, String error,
             long durationMs, Long bytes, UUID changeEventId) {
         runs.findById(work.runId()).ifPresent(run -> run.finish(now, outcome, status, error, durationMs, bytes));
+        metrics.recordMonitorCheck(outcome.name(), work.trigger().name());
         return new CheckResult(outcome, status, durationMs, changeEventId);
     }
 

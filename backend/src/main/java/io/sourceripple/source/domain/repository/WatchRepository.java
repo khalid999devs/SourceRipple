@@ -24,6 +24,8 @@ public interface WatchRepository extends JpaRepository<Watch, UUID> {
 
     long countByProjectId(UUID projectId);
 
+    long countByStatus(WatchStatus status);
+
     long countByProjectOrganizationId(UUID organizationId);
 
     List<Watch> findBySourceIdAndStatus(UUID sourceId, WatchStatus status);
