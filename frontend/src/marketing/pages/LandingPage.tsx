@@ -1,12 +1,11 @@
 import { FaqSection } from '@/marketing/components/FaqAccordion';
 import { HeroSection } from '@/marketing/components/hero/HeroSection';
 import { PageMeta } from '@/marketing/components/PageMeta';
-import { BentoSection } from '@/marketing/components/sections/BentoSection';
+import { CapabilitiesSection } from '@/marketing/components/sections/CapabilitiesSection';
 import { CloserSection } from '@/marketing/components/sections/CloserSection';
-import { CompareSection } from '@/marketing/components/sections/CompareSection';
 import { DevelopersSection } from '@/marketing/components/sections/DevelopersSection';
 import { HowItWorksSection } from '@/marketing/components/sections/HowItWorksSection';
-import { OpenSourceSection } from '@/marketing/components/sections/OpenSourceSection';
+import { StatementSection } from '@/marketing/components/sections/StatementSection';
 
 export function LandingPage() {
   return (
@@ -17,11 +16,10 @@ export function LandingPage() {
         path="/"
       />
       <HeroSection />
-      <CompareSection />
+      <StatementSection />
       <HowItWorksSection />
-      <BentoSection />
+      <CapabilitiesSection />
       <DevelopersSection />
-      <OpenSourceSection />
       <FaqSection />
       <CloserSection />
     </>

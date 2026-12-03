@@ -11,15 +11,18 @@ import { SECTION_LINKS } from './marketing-links';
 
 import '@/styles/marketing/base.css';
 import '@/styles/marketing/landing.css';
-import '@/styles/marketing/features.css';
+import '@/styles/marketing/sections.css';
 
 const FOOTER_COLUMNS = [
   {
-    title: 'PRODUCT',
-    links: [{ label: 'How it works', to: { pathname: '/', hash: '#how' } }],
+    title: 'Product',
+    links: [
+      { label: 'Features', to: { pathname: '/', hash: '#product' } },
+      { label: 'How it works', to: { pathname: '/', hash: '#how' } },
+    ],
   },
   {
-    title: 'DEVELOPERS',
+    title: 'Developers',
     links: [
       { label: 'Docs', href: `${REPO_URL}#readme` },
       { label: 'REST API', to: { pathname: '/', hash: '#developers' } },
@@ -28,7 +31,7 @@ const FOOTER_COLUMNS = [
     ],
   },
   {
-    title: 'COMPANY',
+    title: 'Project',
     links: [
       { label: 'GitHub', href: REPO_URL },
       { label: 'Contributing', href: `${REPO_URL}/blob/develop/CONTRIBUTING.md` },
@@ -36,7 +39,7 @@ const FOOTER_COLUMNS = [
     ],
   },
   {
-    title: 'LEGAL',
+    title: 'Legal',
     links: [
       { label: 'Privacy', to: { pathname: '/privacy' } },
       { label: 'Terms', to: { pathname: '/terms' } },
@@ -96,7 +99,7 @@ export function MarketingShell() {
             </Button>
             <Button
               asChild
-              variant="gradient"
+              variant="inverse"
               size="md"
               shape="pill"
               className="max-[720px]:h-[44px]"

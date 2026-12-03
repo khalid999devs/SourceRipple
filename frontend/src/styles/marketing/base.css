@@ -33,7 +33,7 @@
 
     .m-wrap {
       width: 100%;
-      max-width: 1248px;
+      max-width: 1392px;
       margin: 0 auto;
       padding: 0 24px;
     }
@@ -44,14 +44,14 @@
       z-index: 20;
       background: color-mix(in srgb, var(--bg) 80%, transparent);
       backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--hairline);
     }
 
     .m-nav .m-wrap {
       display: flex;
       align-items: center;
       gap: 32px;
-      height: 64px;
+      height: 72px;
     }
 
     .m-links {
@@ -103,31 +103,31 @@
 
     .m-section {
       padding: 112px 0;
-      border-top: 1px solid var(--border);
+      border-top: 1px solid var(--hairline);
     }
 
     .m-h1 {
-      font-size: 60px;
-      font-weight: 600;
-      line-height: 1.04;
-      letter-spacing: -0.035em;
+      font-size: 64px;
+      font-weight: 520;
+      line-height: 1.02;
+      letter-spacing: -0.022em;
     }
 
     .m-h2 {
-      font-size: 38px;
-      font-weight: 600;
-      line-height: 1.12;
-      letter-spacing: -0.028em;
+      font-size: 44px;
+      font-weight: 520;
+      line-height: 1.1;
+      letter-spacing: -0.022em;
     }
 
     .m-h3 {
-      font-size: 17px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
+      font-size: 15px;
+      font-weight: 520;
+      letter-spacing: -0.011em;
     }
 
     .m-lead {
-      font-size: 18px;
+      font-size: 17px;
       line-height: 1.6;
       color: var(--fg-muted);
     }
@@ -297,9 +297,9 @@
 
     .m-footer h2 {
       margin-bottom: 14px;
-      font: 500 12px/1 var(--font-mono);
-      letter-spacing: 0.04em;
-      color: var(--fg-subtle);
+      font-size: 13px;
+      font-weight: 510;
+      color: var(--fg);
     }
 
     .m-footer ul {
@@ -320,8 +320,8 @@
       gap: 24px;
       margin-top: 56px;
       padding-top: 24px;
-      border-top: 1px solid var(--border);
-      font: 400 12px/1.5 var(--font-mono);
+      border-top: 1px solid var(--hairline);
+      font-size: 13px;
       color: var(--fg-subtle);
     }
 

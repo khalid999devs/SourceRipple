@@ -27,15 +27,17 @@ export function AppShell() {
   if (onboarding) return <Outlet />;
 
   return (
-    <div className="flex flex-1">
+    <div className="flex h-dvh overflow-hidden">
       <Sidebar />
       <MobileSidebar />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <OfflineBanner />
-        <TopBar />
-        <main className="flex flex-1 flex-col">
-          <Outlet />
-        </main>
+      <div className="flex min-w-0 flex-1 flex-col min-[721px]:py-2 min-[721px]:pr-2">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-1 min-[721px]:rounded-xl min-[721px]:border">
+          <OfflineBanner />
+          <TopBar />
+          <main id="app-main" className="flex flex-1 flex-col overflow-y-auto">
+            <Outlet />
+          </main>
+        </div>
       </div>
     </div>
   );

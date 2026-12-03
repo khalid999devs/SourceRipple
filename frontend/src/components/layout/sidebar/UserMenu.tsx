@@ -32,25 +32,26 @@ export function UserMenu({ collapsed }: UserMenuProps) {
   const logout = useLogout();
   const displayName = me?.user?.displayName ?? '';
   const email = me?.user?.email ?? '';
-  const roles = me?.roles?.join(' · ') ?? '';
+  const roles =
+    me?.roles?.map((role) => role.charAt(0) + role.slice(1).toLowerCase()).join(' · ') ?? '';
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account menu"
         className={cn(
-          'flex h-11 w-full items-center gap-2 rounded-md px-2 text-left text-sm transition-colors duration-150 hover:bg-surface-2',
+          'flex h-10 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] transition-colors duration-150 hover:bg-surface-2',
           collapsed && 'justify-center px-0',
         )}
       >
-        <span className="grid size-7 shrink-0 place-items-center rounded-full border bg-surface-2 text-xs font-medium">
+        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface-3 text-[10px] font-medium">
           {initialsOf(displayName) || <UserRound aria-hidden className="size-4" />}
         </span>
         {!collapsed && (
           <>
             <span className="flex min-w-0 flex-1 flex-col leading-tight">
               <span className="truncate font-medium">{displayName}</span>
-              <span className="truncate font-mono text-[10px] text-muted-foreground">{roles}</span>
+              <span className="truncate text-xs text-muted-foreground">{roles}</span>
             </span>
             <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           </>

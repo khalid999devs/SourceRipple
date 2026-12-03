@@ -14,6 +14,15 @@ export function changeUrl(change: Change) {
   return `/app/changes/${change.changeId}?project=${change.projectId}`;
 }
 
+/** Splits a canonical URL into its host and path for two-tone rows. */
+export function splitUrl(url = '') {
+  const bare = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  const slash = bare.indexOf('/');
+  return slash < 0
+    ? { host: bare, path: '/' }
+    : { host: bare.slice(0, slash), path: bare.slice(slash) };
+}
+
 const newestFirst = (left: Change, right: Change) =>
   Date.parse(right.occurredAt ?? '') - Date.parse(left.occurredAt ?? '');
 
