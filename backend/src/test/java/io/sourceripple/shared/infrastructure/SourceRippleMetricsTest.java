@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import io.micrometer.prometheusmetrics.PrometheusConfig;
+import io.micrometer.prometheusmetrics.PrometheusMeterRegistry;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
 
@@ -13,16 +15,24 @@ class SourceRippleMetricsTest {
     private final SourceRippleMetrics metrics = new SourceRippleMetrics(registry);
 
     @Test
+    void impactCounterIsExportedUnderTheNameTheDashboardQueries() {
+        PrometheusMeterRegistry prometheus = new PrometheusMeterRegistry(PrometheusConfig.DEFAULT);
+        new SourceRippleMetrics(prometheus).recordImpactCreated("MATCHED");
+
+        assertThat(prometheus.scrape()).contains("sourceripple_impacts_total{confidence=\"MATCHED\"} 1.0");
+    }
+
+    @Test
     void registersAllExpectedImpactConfidenceAndReviewSeries() {
         metrics.recordImpactCreated("matched");
         metrics.recordImpactCreated("UNCERTAIN");
 
-        assertThat(registry.get("sourceripple.impacts.created")
+        assertThat(registry.get("sourceripple.impacts")
                         .tag("confidence", "MATCHED")
                         .counter()
                         .count())
                 .isEqualTo(1.0);
-        assertThat(registry.get("sourceripple.impacts.created")
+        assertThat(registry.get("sourceripple.impacts")
                         .tag("confidence", "UNCERTAIN")
                         .counter()
                         .count())

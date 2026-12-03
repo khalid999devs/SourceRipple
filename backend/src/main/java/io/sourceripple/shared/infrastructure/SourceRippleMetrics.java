@@ -36,8 +36,9 @@ public class SourceRippleMetrics {
 
     public SourceRippleMetrics(MeterRegistry registry) {
         this.monitorChecks = registerCheckCounters(registry);
+        // Prometheus reserves a trailing "_created", so a ".created" name would be exported without it anyway.
         this.impactsCreated = registerCounters(
-                registry, "sourceripple.impacts.created", "confidence", "Impact records created", IMPACT_CONFIDENCES);
+                registry, "sourceripple.impacts", "confidence", "Impact records created", IMPACT_CONFIDENCES);
         this.impactReviews = registerCounters(
                 registry,
                 "sourceripple.impact.reviews",
