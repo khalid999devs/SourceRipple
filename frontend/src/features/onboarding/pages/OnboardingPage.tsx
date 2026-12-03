@@ -113,51 +113,64 @@ export function OnboardingPage() {
 
   return (
     <div className="min-h-dvh w-full">
-      <header className="flex h-16 items-center gap-2 border-b px-4 sm:px-8">
-        <BrandIcon />
-        <strong>SourceRipple</strong>
-        <div className="ml-auto w-40">
+      <header className="flex h-14 items-center gap-3 border-b px-4 sm:px-6">
+        <BrandIcon size={18} />
+        <strong className="text-sm font-semibold">SourceRipple</strong>
+        <div className="ml-auto max-w-52 min-w-32 overflow-hidden rounded-lg border">
           <UserMenu collapsed={false} />
         </div>
       </header>
-      <main className="mx-auto w-full max-w-[568px] px-4 pt-12 sm:pt-[68px]">
+      <main
+        className={cn(
+          'mx-auto w-full px-4',
+          maintainer
+            ? 'max-w-[552px] pt-12 pb-10 sm:pt-[89px]'
+            : 'grid min-h-[calc(100dvh-3.5rem)] max-w-[512px] place-items-center py-8',
+        )}
+      >
         {maintainer ? (
           <>
             <div className="text-center">
-              <h1 className="text-[24px] font-semibold">Set up your workspace</h1>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <h1 className="text-[22px] font-semibold">Set up your workspace</h1>
+              <p className="mt-2 text-sm text-muted-foreground">
                 Three steps. Your first check runs when you create the watch.
               </p>
             </div>
             <ol
               aria-label="Setup steps"
-              className="my-6 flex items-center justify-center gap-3 text-xs"
+              className="my-7 flex items-center justify-center gap-2.5 text-[13px]"
             >
               {steps.map((label, index) => (
                 <li
                   key={label}
                   aria-current={index === step ? 'step' : undefined}
-                  className={cn('flex items-center gap-2', index > step && 'text-muted-foreground')}
+                  className={cn(
+                    'flex items-center gap-2 whitespace-nowrap',
+                    index !== step && 'text-muted-foreground',
+                  )}
                 >
                   <span
                     className={cn(
-                      'grid size-6 place-items-center rounded-full border font-mono',
-                      index === step && 'border-primary text-primary',
-                      index < step && 'text-emerald',
+                      'grid size-5 shrink-0 place-items-center rounded-full border font-mono text-[11px]',
+                      index === step && 'border-primary bg-primary text-primary-foreground',
+                      index < step && 'border-primary/40 bg-primary/10 text-primary',
                     )}
                   >
                     {index < step ? <Check className="size-3" aria-hidden /> : index + 1}
                   </span>
                   {label}
+                  {index < steps.length - 1 && (
+                    <span className="ml-0.5 hidden h-px w-14 bg-border sm:block" aria-hidden />
+                  )}
                 </li>
               ))}
             </ol>
             <form onSubmit={submit} className="rounded-xl border bg-card">
-              <div className="border-b px-5 py-4">
+              <div className="px-6 pt-5">
                 <h2 className="text-base font-semibold">{titles[step]}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">{descriptions[step]}</p>
+                <p className="mt-1 text-[13px] text-muted-foreground">{descriptions[step]}</p>
               </div>
-              <div className="grid gap-4 p-5 text-sm">
+              <div className="grid gap-4 p-6 text-[13px]">
                 {step === 0 && (
                   <label className="grid gap-2">
                     Organization name
@@ -171,7 +184,7 @@ export function OnboardingPage() {
                 )}
                 {step === 1 && (
                   <>
-                    <div className="flex items-center gap-2 rounded-md border bg-surface-2 px-3 py-1.5">
+                    <div className="flex items-center gap-2 border-b pb-3">
                       <CircleCheck className="size-4 text-emerald" aria-hidden />
                       <span>
                         Organization <strong>{organization?.name}</strong> created
@@ -212,7 +225,7 @@ export function OnboardingPage() {
                         value={description}
                         maxLength={1000}
                         onChange={(event) => setDescription(event.target.value)}
-                        className="min-h-[72px] rounded-md border bg-background p-3"
+                        className="min-h-16 rounded-md border bg-card p-3"
                       />
                     </label>
                   </>
@@ -230,9 +243,9 @@ export function OnboardingPage() {
                   </label>
                 )}
               </div>
-              <footer className="flex justify-end gap-2 border-t px-5 py-4">
+              <footer className="flex justify-end gap-2 border-t px-6 py-3.5">
                 {step === 1 && (
-                  <Button type="button" variant="ghost" onClick={editOrganization}>
+                  <Button type="button" size="sm" variant="ghost" onClick={editOrganization}>
                     Back
                   </Button>
                 )}
@@ -245,7 +258,7 @@ export function OnboardingPage() {
                     Back
                   </Button>
                 )}
-                <Button type="submit" disabled={save.isPending}>
+                <Button type="submit" size="sm" disabled={save.isPending}>
                   {save.isPending
                     ? 'Saving…'
                     : step === 0
@@ -261,31 +274,32 @@ export function OnboardingPage() {
             </form>
           </>
         ) : (
-          <section className="rounded-xl border bg-card p-6">
-            <h1 className="text-[22px] font-semibold">Ask the owner to add you</h1>
-            <p className="mt-2 text-sm text-muted-foreground">
+          <section className="w-full rounded-xl border bg-card p-6 sm:p-8">
+            <h1 className="text-center text-[22px] font-semibold">Ask the owner to add you</h1>
+            <p className="mx-auto mt-2 max-w-[360px] text-center text-[13px] leading-5 text-muted-foreground">
               You're not in an organization yet. Send this email to the organization owner; they add
               you in Settings › Members.
             </p>
-            <p className="mt-5 text-xs text-muted-foreground">Your email</p>
-            <div className="mt-2 flex items-center justify-between gap-3 rounded-md border px-3 py-1">
-              <span className="truncate font-mono text-sm">{user?.email}</span>
+            <p className="mt-6 text-xs text-muted-foreground">Your email</p>
+            <div className="mt-2 flex items-center justify-between gap-3 rounded-md border py-1 pr-1 pl-3">
+              <span className="truncate font-mono text-[13px]">{user?.email}</span>
               <Button variant="secondary" size="sm" onClick={() => void copyEmail()}>
                 <Copy aria-hidden />
                 Copy
               </Button>
             </div>
-            <footer className="mt-5 flex flex-wrap items-center justify-between gap-2">
+            <footer className="mt-6 flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs text-muted-foreground">
                 Signed in as {user?.displayName}
               </span>
               <div className="flex gap-2">
-                <Button variant="ghost" onClick={() => logout.mutate()}>
+                <Button variant="ghost" size="sm" onClick={() => logout.mutate()}>
                   <LogOut aria-hidden />
                   Sign out
                 </Button>
                 <Button
                   variant="secondary"
+                  size="sm"
                   disabled={me.isFetching}
                   onClick={() =>
                     void me.refetch().then(({ data }) => {

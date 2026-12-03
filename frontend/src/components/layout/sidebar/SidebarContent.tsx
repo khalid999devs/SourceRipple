@@ -1,9 +1,9 @@
-import { Bell, GitFork } from 'lucide-react';
+import { Bell, Settings } from 'lucide-react';
 
 import { useMe } from '@/features/auth/api';
 import { hasRole } from '@/lib/roles';
 
-import { GITHUB_URL, MAIN_NAV } from './nav-items';
+import { MAIN_NAV } from './nav-items';
 import { OrganizationSwitcher } from './OrganizationSwitcher';
 import { SidebarItem } from './SidebarItem';
 import { UserMenu } from './UserMenu';
@@ -45,7 +45,13 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
           collapsed={collapsed}
           onNavigate={onNavigate}
         />
-        <SidebarItem to={GITHUB_URL} label="GitHub" icon={GitFork} collapsed={collapsed} external />
+        <SidebarItem
+          to="/app/settings"
+          label="Settings"
+          icon={Settings}
+          collapsed={collapsed}
+          onNavigate={onNavigate}
+        />
         <UserMenu collapsed={collapsed} />
       </div>
     </>

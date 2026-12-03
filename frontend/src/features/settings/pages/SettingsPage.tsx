@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Mail, UserMinus, UserPlus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router';
@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from '@/components/ui/overlay/dialog';
 import { authKeys, useMe } from '@/features/auth/api';
+import { organizationProjects, projectWatches } from '@/features/projects/api';
 import { api } from '@/lib/api/client';
 import { notifyError } from '@/lib/notify';
 import { usePreferencesStore } from '@/stores/preferences-store';
@@ -73,15 +74,20 @@ function OrganizationSettings({
         })
       ).data ?? null,
   });
-  const projects = useQuery({
-    queryKey: ['settings', organizationId, 'projects'],
-    queryFn: async () =>
-      (
-        await api.GET('/api/v1/organizations/{organizationId}/projects', {
-          params: { path, query: { page: 0, size: 1 } },
-        })
-      ).data ?? null,
+  const projects = useQuery(organizationProjects(organizationId));
+  const watches = useQueries({
+    queries: (projects.data ?? []).flatMap((project) =>
+      project.id && !project.archivedAt ? [projectWatches(project.id)] : [],
+    ),
   });
+  const activeWatches =
+    projects.isSuccess && watches.every((result) => result.isSuccess)
+      ? watches.reduce(
+          (count, result) =>
+            count + (result.data?.filter((watch) => watch.status === 'ACTIVE').length ?? 0),
+          0,
+        )
+      : undefined;
   const add = useMutation({
     mutationFn: () =>
       api.POST('/api/v1/organizations/{organizationId}/members', {
@@ -128,13 +134,13 @@ function OrganizationSettings({
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-5 lg:px-8 lg:py-7">
       <h1 className="text-[22px] font-semibold">Settings</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {name}
         {members.data?.totalItems != null && ` · ${members.data.totalItems} members`}
       </p>
-      <Tabs defaultValue="members" className="mt-6 gap-4">
+      <Tabs defaultValue="members" className="mt-8 gap-6">
         <TabsList
           aria-label="Settings"
           className="h-9 w-full justify-start gap-5 rounded-none border-0 border-b bg-transparent p-0"
@@ -204,7 +210,7 @@ function OrganizationSettings({
             )}
           </form>
         </TabsContent>
-        <TabsContent value="members" className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <TabsContent value="members" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div className="min-w-0 space-y-4">
             {owner && (
               <form onSubmit={addMember} className="rounded-xl border bg-card">
@@ -249,7 +255,7 @@ function OrganizationSettings({
                   onRetry={() => void members.refetch()}
                 />
               ) : (
-                <div className="overflow-x-auto">
+                <div className="relative overflow-x-auto">
                   <table className="w-full text-left text-[13px]">
                     <thead>
                       <tr className="h-9 border-b font-mono text-[11px] text-subtle uppercase">
@@ -355,8 +361,8 @@ function OrganizationSettings({
               {[
                 ['Name', name],
                 ['Owner', members.data?.items?.find((member) => member.owner)?.email ?? '—'],
-                ['Projects', projects.data?.totalItems ?? '—'],
-                ['Active watches', '—'],
+                ['Projects', projects.data?.length ?? '—'],
+                ['Active watches', activeWatches ?? '—'],
               ].map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-2 py-3">
                   <dt className="text-muted-foreground">{label}</dt>

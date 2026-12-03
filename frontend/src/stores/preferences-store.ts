@@ -8,6 +8,7 @@ export interface InboxFilters {
   status?: string;
   confidence?: string;
   sourceId?: string;
+  date?: string;
 }
 
 interface PreferencesState {

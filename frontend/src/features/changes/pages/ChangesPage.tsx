@@ -1,5 +1,5 @@
-import { useQueries, useQuery } from '@tanstack/react-query';
-import { ArrowRight } from 'lucide-react';
+import { useQueries } from '@tanstack/react-query';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 
@@ -8,19 +8,23 @@ import { RelativeTime } from '@/components/shared/data/RelativeTime';
 import { StatusBadge } from '@/components/shared/data/StatusBadge';
 import { Button } from '@/components/ui/form/button';
 import { Input } from '@/components/ui/form/input';
+import { projectWatches } from '@/features/projects/api';
 import { useProjectScope } from '@/features/projects/useProjectScope';
+import type { components } from '@/lib/api/schema';
 
 import { changeDetail, projectChanges } from '../api';
 
 const pageSize = 20;
 const selectClass = 'rounded-md border bg-card px-2 py-1.5 text-sm';
+const reviewStatuses = ['NEW', 'INVESTIGATING', 'RESOLVED', 'DISMISSED'] as const;
 
 export function ChangesPage() {
-  const { projectId, projects } = useProjectScope();
+  const { projectId, projects, activeProjects } = useProjectScope();
+  const projectIds = projectId ? [projectId] : activeProjects.flatMap((item) => item.id ?? []);
 
   return (
-    <section className="space-y-5">
-      <h1 className="text-2xl font-semibold">Changes</h1>
+    <section className="mx-auto w-full max-w-[1440px] space-y-4 px-4 py-5 lg:px-8 lg:py-6">
+      <h1 className="text-[22px] font-semibold">Changes</h1>
       {projects.isLoading ? (
         <DataState kind="loading" />
       ) : projects.isError ? (
@@ -30,8 +34,8 @@ export function ChangesPage() {
           detail={projects.error.message}
           onRetry={() => void projects.refetch()}
         />
-      ) : projectId ? (
-        <ChangesTable key={projectId} projectId={projectId} />
+      ) : projectIds.length ? (
+        <ChangesTable key={projectIds.join(',')} projectIds={projectIds} />
       ) : (
         <DataState
           kind="empty"
@@ -43,7 +47,7 @@ export function ChangesPage() {
   );
 }
 
-function ChangesTable({ projectId }: { projectId: string }) {
+function ChangesTable({ projectIds }: { projectIds: string[] }) {
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState('');
   const [source, setSource] = useState('');
@@ -51,9 +55,35 @@ function ChangesTable({ projectId }: { projectId: string }) {
   const [type, setType] = useState('');
   const [recent, setRecent] = useState('30');
   const [loadedOn] = useState(Date.now);
-  const changes = useQuery(projectChanges(projectId));
-  const items = changes.data ?? [];
-  const sources = [...new Set(items.flatMap((item) => item.canonicalUrl ?? []))];
+  const results = useQueries({ queries: projectIds.map(projectChanges) });
+  const watchResults = useQueries({ queries: projectIds.map(projectWatches) });
+  const watchNames = new Map(
+    watchResults.flatMap((result) =>
+      (result.data ?? []).flatMap((watch) =>
+        watch.sourceId && watch.name ? [[watch.sourceId, watch.name] as const] : [],
+      ),
+    ),
+  );
+  const failed = results.filter((result) => result.isError);
+  const projectsByChange = new Map<string, string>();
+  const items = results
+    .flatMap((result, index) =>
+      (result.data ?? []).filter((change) => {
+        const id = change.changeId;
+        const projectId = projectIds[index];
+        if (!id || !projectId || projectsByChange.has(id)) return false;
+        projectsByChange.set(id, projectId);
+        return true;
+      }),
+    )
+    .sort((a, b) => (Date.parse(b.occurredAt ?? '') || 0) - (Date.parse(a.occurredAt ?? '') || 0));
+  const sources = new Map(
+    items.flatMap((item) =>
+      item.canonicalUrl
+        ? [[item.canonicalUrl, watchNames.get(item.sourceId ?? '') ?? item.canonicalUrl] as const]
+        : [],
+    ),
+  );
   const cutoff = recent ? loadedOn - Number(recent) * 86_400_000 : 0;
   const term = search.trim().toLowerCase();
   const candidates = items.filter(
@@ -75,16 +105,19 @@ function ChangesTable({ projectId }: { projectId: string }) {
       return [];
     if (
       term &&
-      ![change.canonicalUrl, ...sections.flatMap((section) => [section.key, section.title])].some(
-        (value) => value?.toLowerCase().includes(term),
-      )
+      ![
+        change.canonicalUrl,
+        watchNames.get(change.sourceId ?? ''),
+        ...sections.flatMap((section) => [section.key, section.title]),
+      ].some((value) => value?.toLowerCase().includes(term))
     )
       return [];
     return [
       {
         change,
         section: sections.find((section) => section.type === type) ?? sections[0],
-        impactCount,
+        impacts: detail?.data?.affectedDependencies ?? [],
+        sectionCount: sections.length,
         detail,
       },
     ];
@@ -115,8 +148,10 @@ function ChangesTable({ projectId }: { projectId: string }) {
           onChange={(event) => update(setSource, event.target.value)}
         >
           <option value="">Source</option>
-          {sources.map((url) => (
-            <option key={url}>{url}</option>
+          {[...sources].map(([url, label]) => (
+            <option key={url} value={url}>
+              {label}
+            </option>
           ))}
         </select>
         <select
@@ -172,15 +207,17 @@ function ChangesTable({ projectId }: { projectId: string }) {
           }
         />
       )}
-      {changes.isLoading || (needsEvidence && details.some((result) => result.isLoading)) ? (
-        <DataState kind="loading" />
-      ) : changes.isError ? (
+      {failed.length > 0 && (
         <DataState
           kind="error"
-          title="Could not load changes"
-          detail={changes.error.message}
-          onRetry={() => void changes.refetch()}
+          title="Could not load changes for every project"
+          detail="Some changes may be missing."
+          onRetry={() => failed.forEach((result) => void result.refetch())}
         />
+      )}
+      {results.some((result) => result.isLoading) ||
+      (needsEvidence && details.some((result) => result.isLoading)) ? (
+        <DataState kind="loading" />
       ) : !rows.length ? (
         <DataState
           kind="empty"
@@ -188,9 +225,9 @@ function ChangesTable({ projectId }: { projectId: string }) {
           detail="Try a different search or filter."
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <div className="relative overflow-x-auto rounded-xl border bg-card">
           <table className="w-full min-w-[46rem] text-left text-sm">
-            <thead className="border-b text-xs text-muted-foreground">
+            <thead className="border-b font-mono text-[11px] text-muted-foreground uppercase">
               <tr>
                 {[
                   'Source',
@@ -200,33 +237,65 @@ function ChangesTable({ projectId }: { projectId: string }) {
                   'Detected',
                   'Actions',
                 ].map((label) => (
-                  <th key={label} scope="col" className="px-4 py-3">
+                  <th key={label} scope="col" className="h-9 px-4 font-medium">
                     {label === 'Actions' ? <span className="sr-only">{label}</span> : label}
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody className="divide-y">
-              {rows.map(({ change, section, impactCount, detail }) => (
+              {rows.map(({ change, section, sectionCount, impacts, detail }) => (
                 <tr key={change.changeId}>
-                  <td className="max-w-56 px-4 py-3 break-all">{change.canonicalUrl ?? '—'}</td>
-                  <td className="px-4 py-3">
-                    {section?.type && <StatusBadge status={section.type} />}
-                    <div className="mt-1">
-                      {section?.title ??
-                        section?.key ??
-                        (change.sectionsChanged ?? 0) + ' sections changed'}
-                    </div>
-                    {section?.key && (
-                      <div className="font-mono text-xs text-muted-foreground">{section.key}</div>
+                  <td className="max-w-56 px-4 py-3 break-all">
+                    <p className="font-medium">
+                      {watchNames.get(change.sourceId ?? '') ?? change.canonicalUrl ?? '—'}
+                    </p>
+                    {change.changeId && (
+                      <p
+                        className="font-mono text-xs text-muted-foreground"
+                        title={change.changeId}
+                      >
+                        {change.changeId.slice(0, 8)}
+                      </p>
                     )}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {section?.type && <StatusBadge status={section.type} />}
+                      <span className="font-mono text-xs">
+                        {section?.key ??
+                          section?.title ??
+                          (change.sectionsChanged ?? 0) + ' sections changed'}
+                      </span>
+                      {section?.matchState === 'UNCERTAIN' && <StatusBadge status="UNCERTAIN" />}
+                      {sectionCount > 1 && (
+                        <span className="font-mono text-xs text-muted-foreground">
+                          +{sectionCount - 1}
+                        </span>
+                      )}
+                    </div>
+                    {section && <ChangeExcerpt section={section} />}
                     {detail?.isError && (
                       <button className="text-xs text-rose" onClick={() => void detail.refetch()}>
                         Retry evidence
                       </button>
                     )}
                   </td>
-                  <td className="px-4 py-3">{impactCount ?? '—'}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap gap-1">
+                      {reviewStatuses.map((status) => {
+                        const total = impacts.filter(
+                          (impact) => impact.reviewStatus === status,
+                        ).length;
+                        return total ? (
+                          <StatusBadge key={status} status={status} count={total} />
+                        ) : null;
+                      })}
+                      {!impacts.length && (
+                        <span className="font-mono text-muted-foreground">—</span>
+                      )}
+                    </div>
+                  </td>
                   <td
                     className="px-4 py-3 font-mono text-xs whitespace-nowrap"
                     title={(change.fromVersionId ?? '—') + ' → ' + (change.toVersionId ?? '—')}
@@ -241,10 +310,15 @@ function ChangesTable({ projectId }: { projectId: string }) {
                     {change.changeId && (
                       <Link
                         className="inline-flex items-center"
-                        to={'/app/changes/' + change.changeId + '?project=' + projectId}
+                        to={
+                          '/app/changes/' +
+                          change.changeId +
+                          '?project=' +
+                          projectsByChange.get(change.changeId)
+                        }
                         aria-label="View change"
                       >
-                        <ArrowRight className="size-4" />
+                        <ChevronRight className="size-4" />
                       </Link>
                     )}
                   </td>
@@ -252,28 +326,47 @@ function ChangesTable({ projectId }: { projectId: string }) {
               ))}
             </tbody>
           </table>
-        </div>
-      )}
-      {count > pageSize && (
-        <div className="flex justify-end gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={page === 0}
-            onClick={() => setPage(page - 1)}
-          >
-            Previous
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={(page + 1) * pageSize >= count}
-            onClick={() => setPage(page + 1)}
-          >
-            Next
-          </Button>
+          <div className="flex items-center justify-end gap-2 border-t px-4 py-2">
+            <span className="font-mono text-xs text-muted-foreground">
+              {page * pageSize + 1}–{Math.min((page + 1) * pageSize, count)} of {count}
+            </span>
+            <Button
+              variant="secondary"
+              size="icon"
+              className="size-8"
+              aria-label="Previous page"
+              disabled={page === 0}
+              onClick={() => setPage(page - 1)}
+            >
+              <ChevronLeft />
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon"
+              className="size-8"
+              aria-label="Next page"
+              disabled={(page + 1) * pageSize >= count}
+              onClick={() => setPage(page + 1)}
+            >
+              <ChevronRight />
+            </Button>
+          </div>
         </div>
       )}
     </>
+  );
+}
+
+function ChangeExcerpt({ section }: { section: components['schemas']['Evidence'] }) {
+  const removed = section.diffOps?.find((operation) => operation.op === 'DELETE')?.text?.trim();
+  const added = section.diffOps?.find((operation) => operation.op === 'INSERT')?.text?.trim();
+  if (!removed && !added) return null;
+
+  return (
+    <p className="mt-1 max-w-96 truncate font-mono text-xs text-muted-foreground">
+      {removed && <del className="text-rose">{removed}</del>}
+      {removed && added && ' → '}
+      {added && <ins className="text-emerald no-underline">{added}</ins>}
+    </p>
   );
 }
