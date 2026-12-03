@@ -43,4 +43,6 @@ public interface ImpactRepository extends JpaRepository<Impact, UUID>, JpaSpecif
         ReviewStatus getStatus();
         long getTotal();
     }
+
+    boolean existsByIdAndProjectId(UUID id, UUID projectId);
 }

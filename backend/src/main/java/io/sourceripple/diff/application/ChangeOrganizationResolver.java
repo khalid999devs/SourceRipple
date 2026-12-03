@@ -25,4 +25,9 @@ class ChangeOrganizationResolver implements OrganizationResolver {
     public Optional<UUID> organizationOf(UUID changeId) {
         return changes.findOrganizationIdById(changeId);
     }
+
+    @Override
+    public boolean belongsToProject(UUID resourceId, UUID projectId) {
+        return changes.isWatchedByProject(resourceId, projectId);
+    }
 }

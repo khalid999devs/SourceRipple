@@ -25,4 +25,9 @@ class ImpactOrganizationResolver implements OrganizationResolver {
     public Optional<UUID> organizationOf(UUID impactId) {
         return impacts.findOrganizationIdById(impactId);
     }
+
+    @Override
+    public boolean belongsToProject(UUID resourceId, UUID projectId) {
+        return impacts.existsByIdAndProjectId(resourceId, projectId);
+    }
 }
