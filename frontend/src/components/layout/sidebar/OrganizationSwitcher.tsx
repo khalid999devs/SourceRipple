@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/overlay/dropdown-menu';
+import { features } from '@/app/features';
 import { useMe } from '@/features/auth/api';
 import { cn } from '@/lib/utils';
 import { usePreferencesStore } from '@/stores/preferences-store';
@@ -27,6 +28,27 @@ export function OrganizationSwitcher({ collapsed }: OrganizationSwitcherProps) {
     organizations.find((organization) => organization.id === activeOrganizationId) ??
     organizations[0];
   const name = active?.name ?? 'No organization';
+  const badge = (
+    <span className="grid size-5 shrink-0 place-items-center rounded-[5px] bg-primary text-[11px] font-semibold text-primary-foreground">
+      {name.charAt(0).toUpperCase()}
+    </span>
+  );
+
+  // With one workspace per person there is nothing to switch to, so show the name only.
+  if (!features.multipleOrganizations && organizations.length <= 1) {
+    return (
+      <div
+        title={name}
+        className={cn(
+          'flex h-8 w-full items-center gap-2 px-2 text-[13px]',
+          collapsed && 'justify-center px-0',
+        )}
+      >
+        {badge}
+        {!collapsed && <span className="min-w-0 flex-1 truncate font-medium">{name}</span>}
+      </div>
+    );
+  }
 
   return (
     <DropdownMenu>
@@ -37,9 +59,7 @@ export function OrganizationSwitcher({ collapsed }: OrganizationSwitcherProps) {
           collapsed && 'justify-center px-0',
         )}
       >
-        <span className="grid size-5 shrink-0 place-items-center rounded-[5px] bg-primary text-[11px] font-semibold text-primary-foreground">
-          {name.charAt(0).toUpperCase()}
-        </span>
+        {badge}
         {!collapsed && (
           <>
             <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
@@ -60,13 +80,17 @@ export function OrganizationSwitcher({ collapsed }: OrganizationSwitcherProps) {
             {organization.id === active?.id && <Check aria-label="Active" />}
           </DropdownMenuItem>
         ))}
-        {organizations.length > 0 && <DropdownMenuSeparator />}
-        <DropdownMenuItem asChild>
-          <Link to="/app/onboarding">
-            <Plus aria-hidden />
-            New organization
-          </Link>
-        </DropdownMenuItem>
+        {features.multipleOrganizations && (
+          <>
+            {organizations.length > 0 && <DropdownMenuSeparator />}
+            <DropdownMenuItem asChild>
+              <Link to="/app/onboarding">
+                <Plus aria-hidden />
+                New organization
+              </Link>
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

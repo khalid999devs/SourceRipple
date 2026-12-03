@@ -19,7 +19,7 @@ Preparation (T-24 h and T-15 min) is in the [demo-day runbook](../development/gu
 Present on the live landing page (window 1), scrolling slowly.
 1. Hero: one sentence on the problem. A vendor quietly edits a docs page, and nobody knows which of their projects it breaks.
 2. "How it works": watch, compare, flag.
-3. Developer section: REST API, signed webhooks, the MCP endpoint for agents.
+3. Developer section: signed webhooks and the delivery log.
 4. Open-source section and the GitHub star count.
 
 ## 1:00–2:00 · Architecture · Khalid
@@ -69,7 +69,7 @@ Window 5.
 2. Khalid: the Cloud Run URL, then `/actuator/info` showing the same release SHA as Render.
 
 ## 13:30–15:00 · Q&A buffer · Imrul
-Optional: an MCP client calls `sourceripple_get_change` with the change ID from step 5 of the golden flow and returns the same sections and impacts the UI showed.
+Questions only. MCP is hidden in the web app, so it is not shown; the README explains how to turn it back on.
 
 ## Reset after the demo
 Window 3: fixture back to **v1**, so the next run starts from the baseline.

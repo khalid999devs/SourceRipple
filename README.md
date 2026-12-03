@@ -151,6 +151,16 @@ Each delivery is a JSON `POST` with `X-SR-Event-Id`, `X-SR-Event-Type`, `X-SR-Ti
 4. answer 2xx quickly. 408, 429, 5xx and network errors are retried after 1 m, 5 m, 30 m, 2 h and 6 h;
    other 4xx and every 3xx fail at once, and redirects are never followed.
 
+### Features hidden in the web app
+
+Some built features are hidden from the interface by the flags in `frontend/src/app/features.ts`. Their code, endpoints and tests stay in place, and setting a flag to `true` shows the feature again:
+
+- project API keys and MCP (the endpoints below still work);
+- the webhook **Send test** button;
+- the admin Failing sources and Stats tabs;
+- the privacy and terms pages;
+- creating and switching organizations. A new maintainer gets one workspace automatically, and members are still added in Settings.
+
 ### API keys and MCP
 
 A maintainer creates a project key (`POST /api/v1/projects/{id}/api-keys`). The key `sr_<prefix>_<secret>`

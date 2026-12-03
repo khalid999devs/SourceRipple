@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { features } from '@/app/features';
+
 interface Step {
   title: string;
   text: string;
@@ -59,7 +61,9 @@ const STEPS: Step[] = [
   },
   {
     title: 'Tell the right team',
-    text: 'Impacts reach your inbox, your webhooks and your agents.',
+    text: features.apiKeysAndMcp
+      ? 'Impacts reach your inbox, your webhooks and your agents.'
+      : 'Impacts reach your inbox, your notifications and your webhooks.',
     art: (
       <ul className="snip deliver">
         <li>
@@ -68,9 +72,15 @@ const STEPS: Step[] = [
         <li>
           Webhook <span>impact.detected · 200</span>
         </li>
-        <li>
-          MCP <span>3 read tools</span>
-        </li>
+        {features.apiKeysAndMcp ? (
+          <li>
+            MCP <span>3 read tools</span>
+          </li>
+        ) : (
+          <li>
+            Bell <span>1 notification</span>
+          </li>
+        )}
       </ul>
     ),
   },
