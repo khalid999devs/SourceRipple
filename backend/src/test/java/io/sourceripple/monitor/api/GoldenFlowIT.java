@@ -79,7 +79,7 @@ class GoldenFlowIT extends AbstractIntegrationTest {
         assertThat(jdbc.queryForList("""
                 select d.external_id from impacts i join dependencies d on i.dependency_id = d.id
                 where i.change_event_id = ? and i.review_status = 'NEW' and i.match_confidence = 'MATCHED'
-                """, String.class, UUID.fromString(change))).containsExactlyInAnyOrder("payment-service", "checkout-module");
+                """, String.class, UUID.fromString(change))).containsExactlyInAnyOrder("payment-service", "checkout-module", "workout-planner");
         mvc.perform(get("/api/v1/changes/{id}", change).cookie(reviewer))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sections.length()").value(1))
