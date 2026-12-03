@@ -1,7 +1,7 @@
 import { FaqSection } from '@/marketing/components/FaqAccordion';
 import { HeroSection } from '@/marketing/components/hero/HeroSection';
 import { PageMeta } from '@/marketing/components/PageMeta';
-import { BentoSection } from '@/marketing/components/bento/BentoSection';
+import { BentoSection } from '@/marketing/components/sections/BentoSection';
 import { CloserSection } from '@/marketing/components/sections/CloserSection';
 import { CompareSection } from '@/marketing/components/sections/CompareSection';
 import { DevelopersSection } from '@/marketing/components/sections/DevelopersSection';

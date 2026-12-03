@@ -10,8 +10,6 @@ import { MarketingMenu } from './MarketingMenu';
 import { SECTION_LINKS } from './marketing-links';
 
 import '@/styles/marketing/base.css';
-import '@/styles/marketing/hero.css';
-import '@/styles/marketing/bento.css';
 import '@/styles/marketing/landing.css';
 import '@/styles/marketing/features.css';
 
@@ -98,9 +96,10 @@ export function MarketingShell() {
             </Button>
             <Button
               asChild
-              variant="inverse"
+              variant="gradient"
+              size="md"
               shape="pill"
-              className="h-[42px] px-[20px] text-[15px] max-[720px]:h-[40px] max-[720px]:px-[16px] max-[380px]:h-[36px] max-[380px]:px-[12px] max-[380px]:text-[14px]"
+              className="max-[720px]:h-[44px]"
             >
               <Link to="/register">Get started</Link>
             </Button>

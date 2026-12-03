@@ -29,11 +29,7 @@ export function DevelopersSection() {
     <section className="m-section" id="developers">
       <div className="m-wrap">
         <div className="m-head">
-          <h2 className="m-h2">
-            Webhooks for your systems.
-            <br />
-            MCP for your agents.
-          </h2>
+          <h2 className="m-h2">Webhooks for your systems. MCP for your agents.</h2>
           <p className="m-text">Every event is HMAC-signed. Every impact is one tool call away.</p>
         </div>
         <div className="dev">
