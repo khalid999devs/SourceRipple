@@ -10,6 +10,7 @@ import { StatusBadge } from '@/components/shared/data/StatusBadge';
 import { Button } from '@/components/ui/form/button';
 import { projectWatches } from '@/features/projects/api';
 import { watchVersions } from '@/features/watches/api';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { components } from '@/lib/api/schema';
 import { usePreferencesStore } from '@/stores/preferences-store';
 
@@ -187,8 +188,10 @@ function SectionDiff({
   previous?: components['schemas']['Version'];
   current?: components['schemas']['Version'];
 }) {
-  const mode = usePreferencesStore((state) => state.diffViewMode);
+  const preferredMode = usePreferencesStore((state) => state.diffViewMode);
   const setMode = usePreferencesStore((state) => state.setDiffViewMode);
+  const canSplit = useMediaQuery('(min-width: 721px)');
+  const mode = canSplit ? preferredMode : 'unified';
   const operations = evidence.diffOps ?? [];
   const chunks = (side: 'old' | 'new' | 'both') =>
     operations.map(({ op, text }, index) => {
@@ -213,19 +216,21 @@ function SectionDiff({
         <span className="font-mono text-xs break-all">{evidence.key}</span>
         {evidence.type && <StatusBadge status={evidence.type} />}
         {evidence.matchState === 'UNCERTAIN' && <StatusBadge status="UNCERTAIN" />}
-        <div className="ml-auto flex gap-1" aria-label="Diff layout" role="group">
-          {(['split', 'unified'] as const).map((layout) => (
-            <Button
-              key={layout}
-              size="sm"
-              variant={mode === layout ? 'secondary' : 'ghost'}
-              aria-pressed={mode === layout}
-              onClick={() => setMode(layout)}
-            >
-              {layout === 'split' ? 'Split' : 'Unified'}
-            </Button>
-          ))}
-        </div>
+        {canSplit && (
+          <div className="ml-auto flex gap-1" aria-label="Diff layout" role="group">
+            {(['split', 'unified'] as const).map((layout) => (
+              <Button
+                key={layout}
+                size="sm"
+                variant={mode === layout ? 'secondary' : 'ghost'}
+                aria-pressed={mode === layout}
+                onClick={() => setMode(layout)}
+              >
+                {layout === 'split' ? 'Split' : 'Unified'}
+              </Button>
+            ))}
+          </div>
+        )}
       </div>
       {mode === 'split' ? (
         <div className="grid divide-y sm:grid-cols-2 sm:divide-x sm:divide-y-0">
