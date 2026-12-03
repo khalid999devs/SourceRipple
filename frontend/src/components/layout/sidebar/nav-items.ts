@@ -1,12 +1,12 @@
 import {
-  FolderKanban,
-  GitCompare,
+  Blocks,
+  FileDiff,
+  Folder,
   Globe,
   Inbox,
-  LayoutDashboard,
-  Network,
-  Plug,
-  Shield,
+  LayoutGrid,
+  ShieldCheck,
+  Workflow,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -21,14 +21,14 @@ export interface NavItem {
 }
 
 export const MAIN_NAV: readonly NavItem[] = [
-  { to: '/app', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/app/projects', label: 'Projects', icon: FolderKanban },
+  { to: '/app', label: 'Overview', icon: LayoutGrid, end: true },
+  { to: '/app/projects', label: 'Projects', icon: Folder },
   { to: '/app/watches', label: 'Sources', icon: Globe },
-  { to: '/app/changes', label: 'Changes', icon: GitCompare },
-  { to: '/app/dependencies', label: 'Dependency Map', icon: Network },
+  { to: '/app/changes', label: 'Changes', icon: FileDiff },
+  { to: '/app/dependencies', label: 'Dependency Map', icon: Workflow },
   { to: '/app/impacts', label: 'Impact Inbox', icon: Inbox },
-  { to: '/app/integrations', label: 'Integrations', icon: Plug },
-  { to: '/app/admin', label: 'Admin', icon: Shield, role: 'ADMIN' },
+  { to: '/app/integrations', label: 'Integrations', icon: Blocks },
+  { to: '/app/admin', label: 'Admin', icon: ShieldCheck, role: 'ADMIN' },
 ];
 
 export const GITHUB_URL = 'https://github.com/khalid999devs/SourceRipple';

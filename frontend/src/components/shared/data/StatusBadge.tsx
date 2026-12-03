@@ -44,6 +44,8 @@ export function StatusBadge({ status, count }: { status: Status; count?: number 
   const text = label.charAt(0) + label.slice(1).toLowerCase();
 
   return (
-    <Badge variant={variants[status]}>{count === undefined ? text : `${count} ${text}`}</Badge>
+    <Badge variant={variants[status]}>
+      {count === undefined ? text : `${count} ${label.toLowerCase()}`}
+    </Badge>
   );
 }
