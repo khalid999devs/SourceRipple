@@ -56,6 +56,7 @@ copied, its original copyright and license notice is kept and recorded here.
 | Radix UI primitives (Dialog, Dropdown Menu, Label, Popover, Slot, Tabs, Tooltip) | MIT |
 | lucide-react | ISC |
 | Sonner | MIT |
+| React Flow (@xyflow/react) | MIT |
 | Motion | MIT |
 | Inter Variable font, Copyright 2016 The Inter Project Authors (via Fontsource) | SIL Open Font License 1.1 |
 | Geist Mono font (via Fontsource) | SIL Open Font License 1.1 |

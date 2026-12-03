@@ -1,0 +1,42 @@
+.dependency-graph .react-flow {
+  --xy-background-color: transparent;
+  --xy-edge-stroke: var(--border-strong);
+  --xy-node-border-radius: 8px;
+  --xy-controls-button-background-color: var(--surface-2);
+  --xy-controls-button-background-color-hover: var(--surface-3);
+  --xy-controls-button-color: var(--fg-muted);
+  --xy-controls-button-border-color: var(--border);
+  --xy-attribution-background-color: transparent;
+}
+
+.dependency-graph .react-flow__node {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--fg);
+  padding: 8px 10px;
+  box-shadow: none;
+  cursor: default;
+}
+
+.dependency-graph .react-flow__node.is-link {
+  cursor: pointer;
+}
+
+.dependency-graph .react-flow__node.is-link:hover {
+  background: var(--surface-3);
+}
+
+.dependency-graph .react-flow__node.selected,
+.dependency-graph .react-flow__node:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.dependency-graph .react-flow__handle {
+  opacity: 0;
+}
+
+.dependency-graph .react-flow__attribution a {
+  color: var(--fg-subtle);
+}

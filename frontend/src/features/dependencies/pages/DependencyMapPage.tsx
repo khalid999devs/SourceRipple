@@ -1,6 +1,6 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ellipsis, Plus, Table2, Waypoints } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
 import { DataState } from '@/components/shared/data/DataState';
@@ -37,15 +37,31 @@ import { DependencyEditor } from '../components/DependencyEditor';
 
 const selectClass = 'rounded-md border bg-card px-2 py-1.5 text-sm';
 
+// The graph library only downloads when someone opens the graph view.
+const DependencyGraph = lazy(() => import('../components/DependencyGraph'));
+
 export function DependencyMapPage() {
   const { projects, activeProjects, projectId } = useProjectScope();
   const [params, setParams] = useSearchParams();
   const { data: me } = useMe();
   const canEdit = hasRole(me?.roles, 'MAINTAINER');
   const formProject = projectId || activeProjects[0]?.id || '';
+  const view = params.get('view') === 'graph' ? 'graph' : 'table';
 
   function setProject(id: string) {
-    setParams({ project: id });
+    setParams({ project: id, ...(view === 'graph' ? { view } : {}) });
+  }
+
+  function setView(next: 'table' | 'graph') {
+    setParams(
+      (before) => {
+        const after = new URLSearchParams(before);
+        if (next === 'graph') after.set('view', 'graph');
+        else after.delete('view');
+        return after;
+      },
+      { replace: true },
+    );
   }
 
   return (
@@ -54,11 +70,21 @@ export function DependencyMapPage() {
         <h1 className="text-[22px] font-semibold">Dependency Map</h1>
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex rounded-md border p-0.5">
-            <Button variant="secondary" size="sm" aria-pressed="true">
+            <Button
+              variant={view === 'table' ? 'secondary' : 'ghost'}
+              size="sm"
+              aria-pressed={view === 'table'}
+              onClick={() => setView('table')}
+            >
               <Table2 />
               Table
             </Button>
-            <Button variant="ghost" size="sm" disabled>
+            <Button
+              variant={view === 'graph' ? 'secondary' : 'ghost'}
+              size="sm"
+              aria-pressed={view === 'graph'}
+              onClick={() => setView('graph')}
+            >
               <Waypoints />
               Graph
             </Button>
@@ -90,6 +116,7 @@ export function DependencyMapPage() {
           projects={activeProjects}
           setProject={setProject}
           canEdit={canEdit}
+          view={view}
         />
       ) : (
         <DataState
@@ -136,9 +163,10 @@ interface TableProps {
   projects: { id?: string; name?: string }[];
   setProject: (id: string) => void;
   canEdit: boolean;
+  view: 'table' | 'graph';
 }
 
-function DependencyTable({ projectId, projects, setProject, canEdit }: TableProps) {
+function DependencyTable({ projectId, projects, setProject, canEdit, view }: TableProps) {
   const client = useQueryClient();
   const projectIds = projectId ? [projectId] : projects.flatMap((item) => item.id ?? []);
   const deps = useQueries({ queries: projectIds.map(projectDependencies) });
@@ -274,6 +302,18 @@ function DependencyTable({ projectId, projects, setProject, canEdit }: TableProp
           title="No dependencies found"
           detail="Try a different filter or add a dependency."
         />
+      ) : view === 'graph' ? (
+        <Suspense fallback={<DataState kind="loading" />}>
+          <DependencyGraph
+            items={items}
+            watches={allWatches}
+            projects={projects}
+            openImpacts={openImpacts}
+            onSelect={(dependency) => {
+              if (canEdit) setEditing(dependency);
+            }}
+          />
+        </Suspense>
       ) : (
         <div className="relative overflow-x-auto rounded-xl border bg-card">
           <table className="w-full min-w-[44rem] text-left text-sm">
