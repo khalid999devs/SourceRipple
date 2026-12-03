@@ -3,6 +3,7 @@ import { ArrowUpRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
+import { features } from '@/app/features';
 import { DataState } from '@/components/shared/data/DataState';
 import { RelativeTime } from '@/components/shared/data/RelativeTime';
 import { StatusBadge } from '@/components/shared/data/StatusBadge';
@@ -176,7 +177,7 @@ function ImpactReview({
   const canClose = isOpenImpact(impact);
 
   useEffect(() => {
-    if (!canReview) return;
+    if (!canReview || !features.commandPaletteAndShortcuts) return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(event.target)) return;
       if (isDialogOpen() || mutation.isPending) return;

@@ -1,6 +1,7 @@
 import { Menu, PanelLeft, Plus } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 
+import { features } from '@/app/features';
 import { BrandIcon } from '@/components/shared/BrandIcon';
 import { Button } from '@/components/ui/form/button';
 import { useMe } from '@/features/auth/api';
@@ -47,7 +48,7 @@ export function TopBar() {
       </div>
 
       <div className="flex min-w-0 justify-center">
-        <SearchTrigger />
+        {features.commandPaletteAndShortcuts && <SearchTrigger />}
       </div>
       <Button
         variant="ghost"

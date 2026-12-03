@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Outlet, useMatch } from 'react-router';
 
+import { features } from '@/app/features';
 import { CommandPalette } from '@/components/shared/command/CommandPalette';
 import { ShortcutSheet } from '@/components/shared/command/ShortcutSheet';
 import { OfflineBanner } from '@/components/shared/OfflineBanner';
@@ -43,8 +44,12 @@ export function AppShell() {
           </main>
         </div>
       </div>
-      <CommandPalette />
-      <ShortcutSheet />
+      {features.commandPaletteAndShortcuts && (
+        <>
+          <CommandPalette />
+          <ShortcutSheet />
+        </>
+      )}
     </div>
   );
 }
