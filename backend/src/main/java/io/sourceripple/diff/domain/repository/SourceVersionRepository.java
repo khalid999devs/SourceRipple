@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 public interface SourceVersionRepository extends JpaRepository<SourceVersion, UUID> {
@@ -30,6 +31,16 @@ public interface SourceVersionRepository extends JpaRepository<SourceVersion, UU
             order by v.fetchedAt desc, v.id desc limit 1
             """)
     Optional<UUID> findLatestId(UUID sourceId);
+
+    @Modifying(flushAutomatically = true)
+    @Query(value = """
+            delete from source_versions
+            where id in (
+                select id from source_versions where source_id = :sourceId
+                order by fetched_at desc, id desc offset :retained
+            )
+            """, nativeQuery = true)
+    void pruneOlderVersions(UUID sourceId, int retained);
 
     interface VersionSummary {
         UUID getVersionId();

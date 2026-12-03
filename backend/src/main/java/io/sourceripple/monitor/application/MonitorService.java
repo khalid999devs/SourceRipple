@@ -25,6 +25,9 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +37,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class MonitorService implements BaselineRunner {
 
     private static final Duration CHECK_BUDGET = Duration.ofSeconds(15);
+    private static final Logger log = LoggerFactory.getLogger(MonitorService.class);
 
     private final MonitorScheduler scheduler;
     private final CheckOutcomeService outcomes;
@@ -124,7 +128,7 @@ public class MonitorService implements BaselineRunner {
 
     private CheckResult check(Work work, FetchPurpose purpose, long start, Duration budget) {
         FetchResult response = null;
-        try {
+        try (var ignored = MDC.putCloseable("sourceId", work.sourceId().toString())) {
             Duration maximum = budget.compareTo(CHECK_BUDGET) < 0 ? budget : CHECK_BUDGET;
             Duration remaining = maximum.minusNanos(System.nanoTime() - start);
             if (remaining.isZero() || remaining.isNegative()) {
@@ -134,7 +138,7 @@ public class MonitorService implements BaselineRunner {
                     .withTimeout(remaining);
             response = fetcher.fetch(request);
             if (response.isNotModified() && purpose != FetchPurpose.BASELINE) {
-                return outcomes.success(work, response, null, elapsedMs(start));
+                return recordSuccess(work, response, null, start);
             }
             if (!response.isSuccess()) {
                 return recordHttpFailure(work, response, start);
@@ -146,7 +150,7 @@ public class MonitorService implements BaselineRunner {
                 return outcomes.failure(work, new Failure("LIKELY_JS_RENDERED", response.status(), false, true,
                         null, response.bytes()), elapsedMs(start));
             }
-            return outcomes.success(work, response, document, elapsedMs(start));
+            return recordSuccess(work, response, document, start);
         } catch (SourceFetchFailedException e) {
             return outcomes.failure(work, new Failure(e.code().name(), e.httpStatus(), e.retryable(), false,
                     null, null), elapsedMs(start));
@@ -155,6 +159,16 @@ public class MonitorService implements BaselineRunner {
         } catch (UnsupportedContentException e) {
             return outcomes.failure(work, new Failure(e.code().name(), response == null ? null : response.status(),
                     false, true, null, response == null ? null : response.bytes()), elapsedMs(start));
+        }
+    }
+
+    private CheckResult recordSuccess(Work work, FetchResult response, NormalizedDocument document, long start) {
+        try {
+            return outcomes.success(work, response, document, elapsedMs(start));
+        } catch (RuntimeException failure) {
+            log.error("Unable to record the source check ({})", failure.getClass().getSimpleName());
+            return outcomes.failure(work, new Failure(ErrorCode.INTERNAL_ERROR.name(), response.status(), true,
+                    false, null, response.bytes()), elapsedMs(start));
         }
     }
 
