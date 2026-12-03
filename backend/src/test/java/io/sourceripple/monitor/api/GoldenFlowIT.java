@@ -84,6 +84,15 @@ class GoldenFlowIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.sections[0].key").value("payments/parameters"));
         mvc.perform(get("/api/v1/projects/{id}/impacts", fitness).cookie(maintainer))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalItems").value(0));
+        assertThat(jdbc.queryForObject("""
+                select count(distinct project_id) from notifications
+                where kind = 'IMPACT_DETECTED' and change_event_id = ?
+                """, Long.class, UUID.fromString(change))).isEqualTo(2);
+        assertThat(jdbc.queryForObject("select count(*) from notifications where project_id = ?", Long.class, fitness))
+                .isZero();
+        mvc.perform(get("/api/v1/notifications").cookie(reviewer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[?(@.kind == 'IMPACT_DETECTED')]").isNotEmpty());
 
         jdbc.update("update monitor_runs set started_at = now() - interval '2 minutes' where trigger = 'MANUAL'");
         postJson("/api/v1/watches/" + watch + "/check", maintainer, "{}")
