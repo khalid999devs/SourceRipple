@@ -46,7 +46,8 @@ class SchedulerTickIT extends AbstractIntegrationTest {
                 @Override
                 public MockResponse dispatch(RecordedRequest request) throws InterruptedException {
                     if (request.getUrl().encodedPath().equals("/robots.txt")) {
-                        return new MockResponse.Builder().code(404).build();
+                        return new MockResponse.Builder().addHeader("Content-Type", "text/plain")
+                                .body("User-agent: *\nDisallow: /private\n").build();
                     }
                     entered.countDown();
                     if (!finish.await(10, TimeUnit.SECONDS)) {

@@ -67,7 +67,8 @@ class RoleAccessIT extends AbstractIntegrationTest {
         @Override
         public MockResponse dispatch(RecordedRequest request) {
             if (request.getUrl().encodedPath().equals("/robots.txt")) {
-                return new MockResponse.Builder().code(404).build();
+                return new MockResponse.Builder().addHeader("Content-Type", "text/plain")
+                        .body("User-agent: *\nDisallow: /private\n").build();
             }
             return new MockResponse.Builder().addHeader("Content-Type", "text/html")
                     .body("<html><body><main><h1>Vendor docs</h1><p>Payments</p></main></body></html>")
