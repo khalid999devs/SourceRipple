@@ -14,3 +14,11 @@ Each design pattern from PRD §11.5 has a class diagram, the call path that uses
 ## Demo and evidence
 
 - [Demo script](demo-script.md): the 15-minute demo from PRD §20.2, with an owner and the exact clicks for each segment, plus rehearsal notes.
+- Lighthouse 13.7, mobile, against the Compose app built from `develop` on 2026-12-03:
+
+  | Page | Performance | Accessibility | Best practices | SEO | LCP | Report |
+  |---|---|---|---|---|---|---|
+  | `/` | 100 | 100 | 100 | 100 | 0.9 s | [HTML](evidence/lighthouse-landing.report.html) |
+  | `/privacy` | 100 | 100 | 100 | 100 | 0.9 s | [HTML](evidence/lighthouse-privacy.report.html) |
+
+  Open a report from a local checkout; GitHub shows the HTML as source.
