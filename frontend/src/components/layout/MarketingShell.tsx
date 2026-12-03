@@ -1,8 +1,10 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 
 import { BrandIcon } from '@/components/shared/BrandIcon';
 import { Button } from '@/components/ui/form/button';
+import { useMe } from '@/features/auth/api';
+import { hasSessionHint } from '@/lib/session-hint';
 import { GitHubIcon, GitHubStarsBadge } from '@/marketing/components/GitHubStars';
 import { REPO_URL, useGitHubRepo } from '@/marketing/hooks/useGitHubRepo';
 
@@ -58,6 +60,8 @@ function useHashScroll() {
 
 export function MarketingShell() {
   const stars = useGitHubRepo()?.stars ?? null;
+  const [askForSession] = useState(hasSessionHint);
+  const signedIn = Boolean(useMe({ enabled: askForSession }).data);
   useHashScroll();
 
   return (
@@ -94,9 +98,11 @@ export function MarketingShell() {
               GitHub
               <GitHubStarsBadge stars={stars} />
             </a>
-            <Button asChild variant="ghost" size="md" className="max-[720px]:hidden">
-              <Link to="/login">Log in</Link>
-            </Button>
+            {!signedIn && (
+              <Button asChild variant="ghost" size="md" className="max-[720px]:hidden">
+                <Link to="/login">Log in</Link>
+              </Button>
+            )}
             <Button
               asChild
               variant="inverse"
@@ -104,9 +110,13 @@ export function MarketingShell() {
               shape="pill"
               className="max-[720px]:h-[44px]"
             >
-              <Link to="/register">Get started</Link>
+              {signedIn ? (
+                <Link to="/app">Open dashboard</Link>
+              ) : (
+                <Link to="/register">Get started</Link>
+              )}
             </Button>
-            <MarketingMenu stars={stars} />
+            <MarketingMenu stars={stars} signedIn={signedIn} />
           </div>
         </div>
       </header>
