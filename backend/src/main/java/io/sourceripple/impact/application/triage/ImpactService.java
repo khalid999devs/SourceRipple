@@ -37,9 +37,9 @@ public class ImpactService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public void createImpacts(UUID eventId, UUID sourceId, List<ChangedSection> changes) {
+    public List<Impact> createImpacts(UUID eventId, UUID sourceId, List<ChangedSection> changes) {
         if (changes.isEmpty()) {
-            return;
+            return List.of();
         }
         Map<String, ChangedSection> bySection = new HashMap<>();
         changes.forEach(change -> bySection.put(change.key(), change));
@@ -52,7 +52,7 @@ public class ImpactService {
                 matched.add(new Impact(event, dependency, dependency.getWatch().getProject(), confidence, now));
             }
         }
-        impacts.saveAll(matched);
+        return impacts.saveAll(matched);
     }
 
     static MatchConfidence classify(String key, Map<String, ChangedSection> bySection) {

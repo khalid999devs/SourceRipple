@@ -2,7 +2,9 @@ package io.sourceripple.monitor.application;
 
 import io.sourceripple.content.domain.NormalizedDocument;
 import io.sourceripple.diff.application.ChangeDetectionService;
+import io.sourceripple.diff.application.sections.SectionDiffService.ChangedSection;
 import io.sourceripple.impact.application.triage.ImpactService;
+import io.sourceripple.impact.domain.model.Impact;
 import io.sourceripple.monitor.application.MonitorScheduler.Work;
 import io.sourceripple.monitor.application.retention.RetentionService;
 import io.sourceripple.monitor.domain.BackoffPolicy;
@@ -10,6 +12,10 @@ import io.sourceripple.monitor.domain.model.MonitorRun;
 import io.sourceripple.monitor.domain.model.RunOutcome;
 import io.sourceripple.monitor.domain.model.RunTrigger;
 import io.sourceripple.monitor.domain.repository.MonitorRunRepository;
+import io.sourceripple.notify.application.NotificationDispatcher;
+import io.sourceripple.notify.application.NotificationService;
+import io.sourceripple.notify.domain.ChangeNotification.Change;
+import io.sourceripple.notify.domain.model.NotificationKind;
 import io.sourceripple.shared.api.ErrorCode;
 import io.sourceripple.source.application.fetch.FetchResult;
 import io.sourceripple.source.application.watch.policy.SourceCapacity;
@@ -24,6 +30,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,11 +45,13 @@ class CheckOutcomeService {
     private final SourceCapacity capacity;
     private final RetentionService retention;
     private final ImpactService impacts;
+    private final NotificationDispatcher dispatcher;
+    private final NotificationService notifications;
     private final BackoffPolicy backoff = new BackoffPolicy();
 
     CheckOutcomeService(SourceRepository sources, WatchRepository watches, MonitorRunRepository runs,
             ChangeDetectionService changes, Clock clock, SourceCapacity capacity, RetentionService retention,
-            ImpactService impacts) {
+            ImpactService impacts, NotificationDispatcher dispatcher, NotificationService notifications) {
         this.sources = sources;
         this.watches = watches;
         this.runs = runs;
@@ -51,6 +60,8 @@ class CheckOutcomeService {
         this.capacity = capacity;
         this.retention = retention;
         this.impacts = impacts;
+        this.dispatcher = dispatcher;
+        this.notifications = notifications;
     }
 
     @Transactional
@@ -74,7 +85,13 @@ class CheckOutcomeService {
                     case CHANGED -> RunOutcome.CHANGED;
                 };
         if (result != null && result.changeEventId() != null) {
-            impacts.createImpacts(result.changeEventId(), source.getId(), result.changedSections());
+            List<Impact> created = impacts.createImpacts(result.changeEventId(), source.getId(),
+                    result.changedSections());
+            dispatcher.dispatchChange(new Change(result.changeEventId(), source.getId(), now),
+                    source.getCanonicalUrl(),
+                    watches.findBySourceIdAndStatusAndProjectArchivedAtIsNull(source.getId(), WatchStatus.ACTIVE),
+                    created,
+                    result.changedSections().stream().map(ChangedSection::key).collect(Collectors.toSet()));
         }
         if (result != null && result.storedVersion()) {
             retention.prune(source.getId());
@@ -106,8 +123,15 @@ class CheckOutcomeService {
         String sourceError = potentialRemoval(work, failure.httpStatus()) ? "POTENTIAL_REMOVAL" : failure.code();
         source.recordFailure(now, next, sourceError);
         if (!shouldRetry) {
-            watches.findBySourceIdAndStatus(source.getId(), WatchStatus.ACTIVE)
-                    .forEach(watch -> watch.markCheckFailed(failure.unsupported()));
+            watches.findBySourceIdAndStatus(source.getId(), WatchStatus.ACTIVE).forEach(watch -> {
+                watch.markCheckFailed(failure.unsupported());
+                if (watch.getStatus() == WatchStatus.ERROR && watch.getProject().getArchivedAt() == null) {
+                    notifications.notifyMembers(watch.getProject().getOrganization().getId(),
+                            watch.getProject().getId(), NotificationKind.SOURCE_FAILING,
+                            source.getCanonicalUrl() + " is failing (" + failure.code() + ") in "
+                                    + watch.getProject().getName());
+                }
+            });
             source.updateSchedule(null, now);
         }
 
