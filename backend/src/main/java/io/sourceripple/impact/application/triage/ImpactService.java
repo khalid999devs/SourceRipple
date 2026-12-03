@@ -1,5 +1,6 @@
 package io.sourceripple.impact.application.triage;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.sourceripple.diff.application.sections.SectionDiffService.ChangedSection;
 import io.sourceripple.diff.domain.model.ChangeEvent;
 import io.sourceripple.diff.domain.model.ChangeType;
@@ -9,6 +10,7 @@ import io.sourceripple.impact.domain.model.Impact;
 import io.sourceripple.impact.domain.model.MatchConfidence;
 import io.sourceripple.impact.domain.repository.DependencyRepository;
 import io.sourceripple.impact.domain.repository.ImpactRepository;
+import io.sourceripple.shared.infrastructure.SourceRippleMetrics;
 import jakarta.persistence.EntityManager;
 import java.time.Clock;
 import java.time.Instant;
@@ -17,6 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,12 +31,20 @@ public class ImpactService {
     private final ImpactRepository impacts;
     private final EntityManager entities;
     private final Clock clock;
+    private final SourceRippleMetrics metrics;
 
     public ImpactService(DependencyRepository dependencies, ImpactRepository impacts, EntityManager entities, Clock clock) {
+        this(dependencies, impacts, entities, clock, new SourceRippleMetrics(new SimpleMeterRegistry()));
+    }
+
+    @Autowired
+    public ImpactService(DependencyRepository dependencies, ImpactRepository impacts, EntityManager entities, Clock clock,
+            SourceRippleMetrics metrics) {
         this.dependencies = dependencies;
         this.impacts = impacts;
         this.entities = entities;
         this.clock = clock;
+        this.metrics = metrics;
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -52,7 +63,9 @@ public class ImpactService {
                 matched.add(new Impact(event, dependency, dependency.getWatch().getProject(), confidence, now));
             }
         }
-        return impacts.saveAll(matched);
+        List<Impact> saved = impacts.saveAll(matched);
+        saved.forEach(impact -> metrics.recordImpactCreated(impact.getMatchConfidence().name()));
+        return saved;
     }
 
     static MatchConfidence classify(String key, Map<String, ChangedSection> bySection) {

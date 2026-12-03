@@ -1,5 +1,6 @@
 package io.sourceripple.diff.application;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.sourceripple.content.domain.NormalizedDocument;
 import io.sourceripple.content.domain.NormalizedSection;
 import io.sourceripple.content.domain.TextNormalizer;
@@ -13,12 +14,14 @@ import io.sourceripple.diff.domain.repository.SourceSectionRepository;
 import io.sourceripple.diff.domain.repository.SourceVersionRepository;
 import io.sourceripple.diff.domain.repository.ChangeEventRepository;
 import io.sourceripple.diff.domain.repository.ChangeEventSectionRepository;
+import io.sourceripple.shared.infrastructure.SourceRippleMetrics;
 import io.sourceripple.source.domain.model.Source;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,14 +34,23 @@ public class ChangeDetectionService {
     private final ChangeEventRepository events;
     private final ChangeEventSectionRepository evidence;
     private final SectionDiffService diffs;
+    private final SourceRippleMetrics metrics;
 
     public ChangeDetectionService(SourceVersionRepository versions, SourceSectionRepository sections,
             ChangeEventRepository events, ChangeEventSectionRepository evidence, SectionDiffService diffs) {
+        this(versions, sections, events, evidence, diffs, new SourceRippleMetrics(new SimpleMeterRegistry()));
+    }
+
+    @Autowired
+    public ChangeDetectionService(SourceVersionRepository versions, SourceSectionRepository sections,
+            ChangeEventRepository events, ChangeEventSectionRepository evidence, SectionDiffService diffs,
+            SourceRippleMetrics metrics) {
         this.versions = versions;
         this.sections = sections;
         this.events = events;
         this.evidence = evidence;
         this.diffs = diffs;
+        this.metrics = metrics;
     }
 
     public boolean hasVersion(UUID sourceId) {
@@ -85,6 +97,7 @@ public class ChangeDetectionService {
         ChangeEvent event = events.save(new ChangeEvent(source, before, after, fingerprint, changes.size(), fetchedAt));
         evidence.saveAll(changes.stream().map(change -> new ChangeEventSection(event, change.key(), change.title(),
                 change.type(), change.state(), change.oldText(), change.newText(), change.ops())).toList());
+        metrics.recordChangesDetected(1);
         return new Result(Outcome.CHANGED, event.getId(), true, changes);
     }
 

@@ -9,6 +9,7 @@ import io.sourceripple.impact.domain.model.ReviewStatus;
 import io.sourceripple.impact.domain.repository.ImpactRepository;
 import io.sourceripple.shared.api.ErrorCode;
 import io.sourceripple.shared.api.error.status.ConflictException;
+import io.sourceripple.shared.infrastructure.SourceRippleMetrics;
 import java.time.Clock;
 import java.util.UUID;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -23,14 +24,16 @@ public class ImpactReviewService {
     private final UserRepository users;
     private final AccessPolicy access;
     private final Clock clock;
+    private final SourceRippleMetrics metrics;
 
     public ImpactReviewService(ImpactRepository impacts, ImpactQueryService queries, UserRepository users,
-            AccessPolicy access, Clock clock) {
+            AccessPolicy access, Clock clock, SourceRippleMetrics metrics) {
         this.impacts = impacts;
         this.queries = queries;
         this.users = users;
         this.access = access;
         this.clock = clock;
+        this.metrics = metrics;
     }
 
     @PreAuthorize("hasAnyRole('MAINTAINER','REVIEWER')")
@@ -41,6 +44,7 @@ public class ImpactReviewService {
         String note = request.note() == null || request.note().isBlank() ? null : request.note().strip();
         validateTransition(impact.getReviewStatus(), request.status(), note);
         impact.review(request.status(), note, users.getReferenceById(reviewer), clock.instant());
+        metrics.recordImpactReview(request.status().name());
         return queries.response(impact);
     }
 

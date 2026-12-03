@@ -13,6 +13,7 @@ import io.sourceripple.monitor.domain.model.RunOutcome;
 import io.sourceripple.monitor.domain.model.RunTrigger;
 import io.sourceripple.notify.application.webhook.DeliveryService;
 import io.sourceripple.shared.api.ErrorCode;
+import io.sourceripple.shared.infrastructure.SourceRippleMetrics;
 import io.sourceripple.source.application.fetch.FetchPurpose;
 import io.sourceripple.source.application.fetch.FetchRequest;
 import io.sourceripple.source.application.fetch.FetchResult;
@@ -26,6 +27,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -47,10 +49,11 @@ public class MonitorService implements BaselineRunner {
     private final ContentInspector inspector;
     private final HostPacer hostPacer;
     private final DeliveryService deliveries;
+    private final SourceRippleMetrics metrics;
 
     public MonitorService(MonitorScheduler scheduler, CheckOutcomeService outcomes, WebFetcher fetcher,
             SourceAdapterFactory adapters, ContentInspector inspector, HostPacer hostPacer,
-            DeliveryService deliveries) {
+            DeliveryService deliveries, SourceRippleMetrics metrics) {
         this.scheduler = scheduler;
         this.outcomes = outcomes;
         this.fetcher = fetcher;
@@ -58,6 +61,11 @@ public class MonitorService implements BaselineRunner {
         this.inspector = inspector;
         this.hostPacer = hostPacer;
         this.deliveries = deliveries;
+        this.metrics = metrics;
+    }
+
+    public void refreshGauges() {
+        scheduler.refreshGauges();
     }
 
     public DueWorkResult runDueWork(Duration budget, RunTrigger trigger) {
@@ -68,7 +76,8 @@ public class MonitorService implements BaselineRunner {
             return new DueWorkResult(0, 0, scheduler.remainingDue());
         }
 
-        long deadline = System.nanoTime() + budget.toNanos();
+        long tickStart = System.nanoTime();
+        long deadline = tickStart + budget.toNanos();
         List<Work> claims = scheduler.claimDue(trigger);
         int processed = 0;
         int delivered = 0;
@@ -90,8 +99,10 @@ public class MonitorService implements BaselineRunner {
             for (; index < claims.size(); index++) {
                 scheduler.releaseUnstarted(claims.get(index), null);
             }
+            delivered += dispatchDue(deadline);
+            metrics.schedulerTickDuration().record(System.nanoTime() - tickStart, TimeUnit.NANOSECONDS);
+            scheduler.refreshGauges();
         }
-        delivered += dispatchDue(deadline);
         return new DueWorkResult(processed, delivered, scheduler.remainingDue());
     }
 
@@ -106,6 +117,7 @@ public class MonitorService implements BaselineRunner {
             return awaitBaseline(sourceId, start);
         }
         CheckResult result = check(claim.work(), FetchPurpose.BASELINE, start, CHECK_BUDGET);
+        scheduler.refreshGauges();
         return result.outcome() == RunOutcome.BASELINE ? Status.READY : Status.FAILED;
     }
 
@@ -131,6 +143,7 @@ public class MonitorService implements BaselineRunner {
         long start = System.nanoTime();
         CheckResult result = check(scheduler.claimManual(sourceId), FetchPurpose.MANUAL, start, CHECK_BUDGET);
         dispatch(result);
+        scheduler.refreshGauges();
         return result;
     }
 
@@ -166,7 +179,12 @@ public class MonitorService implements BaselineRunner {
             }
             FetchRequest request = FetchRequest.conditional(work.url(), work.etag(), work.lastModified(), purpose)
                     .withTimeout(remaining);
-            response = fetcher.fetch(request);
+            long fetchStart = System.nanoTime();
+            try {
+                response = fetcher.fetch(request);
+            } finally {
+                metrics.fetchDuration().record(System.nanoTime() - fetchStart, TimeUnit.NANOSECONDS);
+            }
             if (response.isNotModified() && purpose != FetchPurpose.BASELINE) {
                 return recordSuccess(work, response, null, start);
             }

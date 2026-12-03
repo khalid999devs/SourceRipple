@@ -20,6 +20,8 @@ public interface SourceRepository extends JpaRepository<Source, UUID> {
 
     long countByStatus(SourceStatus status);
 
+    long countByLastErrorCodeIsNotNull();
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from Source s where s.id = :sourceId")
     Optional<Source> findByIdForUpdate(UUID sourceId);

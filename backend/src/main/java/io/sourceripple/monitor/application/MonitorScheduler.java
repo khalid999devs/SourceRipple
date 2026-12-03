@@ -1,5 +1,6 @@
 package io.sourceripple.monitor.application;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.sourceripple.diff.application.ChangeDetectionService;
 import io.sourceripple.monitor.domain.model.MonitorRun;
 import io.sourceripple.monitor.domain.model.RunTrigger;
@@ -7,15 +8,19 @@ import io.sourceripple.monitor.domain.repository.MonitorRunRepository;
 import io.sourceripple.shared.api.ErrorCode;
 import io.sourceripple.shared.api.error.status.NotFoundException;
 import io.sourceripple.shared.api.error.status.RateLimitedException;
+import io.sourceripple.shared.infrastructure.SourceRippleMetrics;
 import io.sourceripple.shared.infrastructure.config.SourceRippleProperties;
 import io.sourceripple.source.domain.model.Source;
+import io.sourceripple.source.domain.model.WatchStatus;
 import io.sourceripple.source.domain.repository.SourceRepository;
+import io.sourceripple.source.domain.repository.WatchRepository;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,20 +30,40 @@ class MonitorScheduler {
     private static final Duration MANUAL_WINDOW = Duration.ofMinutes(1);
 
     private final SourceRepository sources;
+    private final WatchRepository watches;
     private final MonitorRunRepository runs;
     private final ChangeDetectionService changes;
     private final Clock clock;
     private final Duration lease;
     private final int batch;
+    private final SourceRippleMetrics metrics;
 
     MonitorScheduler(SourceRepository sources, MonitorRunRepository runs, ChangeDetectionService changes,
             Clock clock, SourceRippleProperties properties) {
+        this(sources, null, runs, changes, clock, properties, new SourceRippleMetrics(new SimpleMeterRegistry()));
+    }
+
+    @Autowired
+    MonitorScheduler(SourceRepository sources, WatchRepository watches, MonitorRunRepository runs,
+            ChangeDetectionService changes, Clock clock, SourceRippleProperties properties,
+            SourceRippleMetrics metrics) {
         this.sources = sources;
+        this.watches = watches;
         this.runs = runs;
         this.changes = changes;
         this.clock = clock;
-        lease = properties.scheduler().lease();
-        batch = properties.scheduler().claimBatch();
+        this.lease = properties.scheduler().lease();
+        this.batch = properties.scheduler().claimBatch();
+        this.metrics = metrics;
+    }
+
+    @Transactional(readOnly = true)
+    public void refreshGauges() {
+        metrics.setSourcesDue(sources.countDue(clock.instant()));
+        metrics.setSourcesFailing(sources.countByLastErrorCodeIsNotNull());
+        if (watches != null) {
+            metrics.setWatchesActive(watches.countByStatus(WatchStatus.ACTIVE));
+        }
     }
 
     @Transactional
