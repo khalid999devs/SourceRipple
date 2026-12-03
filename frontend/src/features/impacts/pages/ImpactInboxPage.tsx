@@ -26,6 +26,14 @@ import { ImpactReviewSheet } from '../components/ImpactReviewSheet';
 
 const statuses = ['NEW', 'INVESTIGATING', 'RESOLVED', 'DISMISSED'];
 const confidences = ['MATCHED', 'UNCERTAIN'];
+const dates = ['7', '30', '90'];
+const filterParams: Record<keyof InboxFilters, string> = {
+  projectId: 'project',
+  status: 'status',
+  confidence: 'confidence',
+  sourceId: 'source',
+  date: 'date',
+};
 
 export function ImpactInboxPage() {
   const { projects } = useProjectScope();
@@ -37,7 +45,15 @@ export function ImpactInboxPage() {
   const [loadedOn] = useState(Date.now);
   const availableProjects = projects.data?.filter((project) => project.id) ?? [];
   const changeId = params.get('change');
-  const requestedProject = params.get('project') ?? (changeId ? undefined : savedFilters.projectId);
+  const scopedFilters = {
+    status: statuses.find((value) => value === params.get(filterParams.status)),
+    confidence: confidences.find((value) => value === params.get(filterParams.confidence)),
+    sourceId: params.get(filterParams.sourceId) ?? undefined,
+    date: dates.find((value) => value === params.get(filterParams.date)),
+  };
+  const filters = changeId ? scopedFilters : savedFilters;
+  const requestedProject =
+    params.get(filterParams.projectId) ?? (changeId ? undefined : savedFilters.projectId);
   const projectId = availableProjects.find((project) => project.id === requestedProject)?.id ?? '';
   const results = useQueries({
     queries: availableProjects.map((project) => projectImpacts(project.id ?? '')),
@@ -55,15 +71,14 @@ export function ImpactInboxPage() {
       item.sourceId ? [[item.sourceId, item.canonicalUrl ?? item.sourceId] as const] : [],
     ),
   );
-  const sourceId =
-    savedFilters.sourceId && sources.has(savedFilters.sourceId) ? savedFilters.sourceId : '';
-  const cutoff = savedFilters.date ? loadedOn - Number(savedFilters.date) * 86_400_000 : 0;
+  const sourceId = filters.sourceId && sources.has(filters.sourceId) ? filters.sourceId : '';
+  const cutoff = filters.date ? loadedOn - Number(filters.date) * 86_400_000 : 0;
   const filtered = currentProject.filter(
     (item) =>
-      (!savedFilters.status || item.reviewStatus === savedFilters.status) &&
-      (!savedFilters.confidence || item.confidence === savedFilters.confidence) &&
+      (!filters.status || item.reviewStatus === filters.status) &&
+      (!filters.confidence || item.confidence === filters.confidence) &&
       (!sourceId || item.sourceId === sourceId) &&
-      (!savedFilters.date || Date.parse(item.createdAt ?? '') >= cutoff),
+      (!filters.date || Date.parse(item.createdAt ?? '') >= cutoff),
   );
   const selected = params.get('selected');
   const selectedIndex = filtered.findIndex((item) => item.impactId === selected);
@@ -85,30 +100,35 @@ export function ImpactInboxPage() {
 
   function filter(key: keyof InboxFilters, value: string) {
     setLimit(30);
-    if (key === 'projectId') {
-      saveFilters({ ...savedFilters, projectId: value || undefined, sourceId: undefined });
+    if (!changeId) {
+      saveFilters({
+        ...savedFilters,
+        [key]: value || undefined,
+        ...(key === 'projectId' ? { sourceId: undefined } : {}),
+      });
+    }
+    if (changeId || key === 'projectId') {
       setParams(
         (before) => {
           const next = new URLSearchParams(before);
-          if (value) next.set('project', value);
-          else next.delete('project');
+          const param = filterParams[key];
+          if (value) next.set(param, value);
+          else next.delete(param);
+          if (key === 'projectId') next.delete(filterParams.sourceId);
           return next;
         },
         { replace: true },
       );
-    } else {
-      saveFilters({ ...savedFilters, [key]: value || undefined });
     }
   }
 
   function clearFilters() {
-    saveFilters({});
+    if (!changeId) saveFilters({});
     setLimit(30);
     setParams(
       (before) => {
         const next = new URLSearchParams(before);
-        next.delete('project');
-        next.delete('change');
+        for (const param of Object.values(filterParams)) next.delete(param);
         return next;
       },
       { replace: true },
@@ -147,13 +167,13 @@ export function ImpactInboxPage() {
         />
         <Filter
           name="Status"
-          value={savedFilters.status ?? ''}
+          value={filters.status ?? ''}
           onChange={(value) => filter('status', value)}
           options={statuses.map((item) => [item, item])}
         />
         <Filter
           name="Confidence"
-          value={savedFilters.confidence ?? ''}
+          value={filters.confidence ?? ''}
           onChange={(value) => filter('confidence', value)}
           options={confidences.map((item) => [item, item])}
         />
@@ -165,7 +185,7 @@ export function ImpactInboxPage() {
         />
         <Filter
           name="Date"
-          value={savedFilters.date ?? ''}
+          value={filters.date ?? ''}
           onChange={(value) => filter('date', value)}
           options={[
             ['7', 'Last 7 days'],
