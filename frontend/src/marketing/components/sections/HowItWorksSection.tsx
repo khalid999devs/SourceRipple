@@ -54,12 +54,8 @@ export function HowItWorksSection() {
           <div className="step-cell">
             <div className="step-art">
               <svg className="graph" viewBox="0 0 260 150" fill="none" aria-hidden="true">
-                <path
-                  d="M88 75 C 114 75, 114 25, 140 25"
-                  stroke="var(--primary)"
-                  strokeWidth="1.25"
-                />
-                <path d="M88 75 L 140 75" stroke="var(--primary)" strokeWidth="1.25" />
+                <path d="M88 75 C 114 75, 114 25, 140 25" stroke="var(--blue)" strokeWidth="1.25" />
+                <path d="M88 75 L 140 75" stroke="var(--blue)" strokeWidth="1.25" />
                 <rect
                   x="0.5"
                   y="62.5"
@@ -80,7 +76,7 @@ export function HowItWorksSection() {
                   height="25"
                   rx="6"
                   fill="var(--surface-2)"
-                  stroke="var(--primary)"
+                  stroke="var(--blue)"
                   strokeOpacity="0.5"
                 />
                 <text x="152" y="29" fill="var(--fg)">
@@ -93,7 +89,7 @@ export function HowItWorksSection() {
                   height="25"
                   rx="6"
                   fill="var(--surface-2)"
-                  stroke="var(--primary)"
+                  stroke="var(--blue)"
                   strokeOpacity="0.5"
                 />
                 <text x="152" y="79" fill="var(--fg)">

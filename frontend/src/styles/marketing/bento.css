@@ -1,0 +1,669 @@
+@layer components {
+  .m-body {
+    .bento-section .m-h2 {
+      font-size: 56px;
+      text-align: center;
+    }
+
+    .bento-sub {
+      margin-top: 14px;
+      font-size: 17px;
+      text-align: center;
+    }
+
+    .bgrid {
+      display: grid;
+      grid-template-columns: 1fr 0.68fr 1fr;
+      grid-template-rows: 400px 230px 400px;
+      gap: 22px;
+      margin-top: 64px;
+    }
+
+    .bcard {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgb(255 255 255 / 6%);
+      border-radius: 16px;
+      background: #0b0e15;
+    }
+
+    .bcard.is-diff {
+      grid-column: 1 / 3;
+      grid-row: 1;
+    }
+
+    .bcard.is-watch {
+      grid-column: 3;
+      grid-row: 1 / 3;
+    }
+
+    .bcard.is-triage {
+      grid-column: 1;
+      grid-row: 2 / 4;
+    }
+
+    .bcard.is-accent {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .bcard.is-map {
+      grid-column: 2 / 4;
+      grid-row: 3;
+    }
+
+    .bcopy {
+      position: relative;
+      z-index: 3;
+      max-width: 400px;
+      padding: 40px 44px;
+    }
+
+    .bico {
+      width: 30px;
+      height: 30px;
+      color: #dfe5ee;
+    }
+
+    .bcopy h3 {
+      margin-top: 22px;
+      font-size: 27px;
+      font-weight: 400;
+      letter-spacing: -0.025em;
+    }
+
+    .bcopy p {
+      margin-top: 12px;
+      font-size: 17px;
+      font-weight: 300;
+      line-height: 1.5;
+      color: var(--fg-muted);
+    }
+
+    .bmore {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 22px;
+      font-size: 17px;
+      color: var(--fg);
+      transition: gap 150ms ease-out;
+    }
+
+    .bmore svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .bmore:hover {
+      gap: 12px;
+    }
+
+    .bdots,
+    .blines {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .bdots {
+      background-image: radial-gradient(rgb(255 255 255 / 9%) 1px, transparent 1.2px);
+      background-size: 6px 6px;
+      -webkit-mask: radial-gradient(70% 70% at 60% 100%, #000, transparent);
+      mask: radial-gradient(70% 70% at 60% 100%, #000, transparent);
+    }
+
+    .blines {
+      background-image: repeating-linear-gradient(
+        135deg,
+        rgb(255 255 255 / 4%) 0 1px,
+        transparent 1px 9px
+      );
+      -webkit-mask: linear-gradient(90deg, transparent 20%, #000);
+      mask: linear-gradient(90deg, transparent 20%, #000);
+    }
+
+    .bglow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      pointer-events: none;
+    }
+
+    .bglow.is-violet {
+      background: var(--violet);
+    }
+
+    .bglow.is-blue {
+      background: var(--blue);
+    }
+
+    .is-diff .bglow {
+      left: 160px;
+      bottom: -140px;
+      width: 420px;
+      height: 260px;
+      opacity: 0.35;
+    }
+
+    .is-watch .bglow.is-violet {
+      right: -60px;
+      top: 330px;
+      width: 300px;
+      height: 200px;
+      opacity: 0.45;
+    }
+
+    .is-watch .bglow.is-blue {
+      left: 40px;
+      top: 420px;
+      width: 260px;
+      height: 160px;
+      opacity: 0.18;
+    }
+
+    .is-triage .bglow {
+      left: 80px;
+      bottom: -60px;
+      width: 360px;
+      height: 220px;
+      opacity: 0.4;
+    }
+
+    .is-map .bglow {
+      right: 120px;
+      bottom: -140px;
+      width: 420px;
+      height: 220px;
+      opacity: 0.22;
+    }
+
+    .bpanel {
+      position: absolute;
+      border: 1px solid rgb(255 255 255 / 10%);
+      background: #090c12;
+      box-shadow: 0 30px 60px rgb(0 0 0 / 55%);
+    }
+
+    .bdiff {
+      left: 400px;
+      top: -1px;
+      right: -1px;
+      height: 300px;
+      padding: 12px 0;
+      overflow: hidden;
+      border-radius: 0 0 0 14px;
+      font-size: 12.5px;
+      line-height: 21px;
+      white-space: pre;
+    }
+
+    .bdiff > div {
+      min-height: 21px;
+    }
+
+    .bdiff .n {
+      display: inline-block;
+      width: 34px;
+      margin-right: 22px;
+      text-align: right;
+      color: #3b4354;
+    }
+
+    .bdiff .c {
+      color: #4d5668;
+    }
+
+    .bdiff .s {
+      color: var(--blue);
+    }
+
+    .bdiff b {
+      font-weight: 400;
+    }
+
+    .bdiff .is-rem {
+      background: rgb(240 102 124 / 9%);
+      box-shadow: inset 2px 0 var(--rose);
+    }
+
+    .bdiff .is-rem b {
+      color: var(--rose);
+    }
+
+    .bdiff .is-add {
+      background: rgb(60 207 142 / 10%);
+      box-shadow: inset 2px 0 var(--emerald);
+    }
+
+    .bdiff .is-add b {
+      color: var(--emerald);
+    }
+
+    .bwatch {
+      position: absolute;
+      inset: 0;
+    }
+
+    .bconst {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.5;
+    }
+
+    .bwatch-field {
+      position: absolute;
+      left: 36px;
+      right: 36px;
+      top: 430px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 58px;
+      padding: 0 10px 0 24px;
+      border-radius: 999px;
+      background: #0a0d14;
+      box-shadow:
+        0 0 0 1.5px rgb(110 120 255 / 55%),
+        0 0 40px rgb(110 120 255 / 35%),
+        inset 0 0 20px rgb(110 120 255 / 10%);
+    }
+
+    .bwatch-field .mono {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      font-size: 14px;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      color: #d8deea;
+    }
+
+    .bwatch-btn {
+      display: flex;
+      align-items: center;
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--grad-from), var(--grad-to));
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .bwatch-meta {
+      position: absolute;
+      left: 60px;
+      right: 36px;
+      top: 510px;
+      z-index: 3;
+      font-size: 12px;
+      color: var(--fg-subtle);
+    }
+
+    .btiles {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 52px;
+      height: 156px;
+    }
+
+    .btile {
+      position: absolute;
+      bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 150px;
+      height: 140px;
+      padding: 14px;
+      border: 1px solid rgb(255 255 255 / 8%);
+      border-radius: 12px;
+      background: #0e121a;
+    }
+
+    .btile:nth-child(1) {
+      left: -70px;
+      opacity: 0.6;
+    }
+
+    .btile:nth-child(2) {
+      left: 92px;
+    }
+
+    .btile:nth-child(3) {
+      left: 254px;
+      bottom: 0;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 160px;
+      height: 156px;
+      border-color: rgb(110 120 255 / 45%);
+      background: #101521;
+      box-shadow: 0 0 50px rgb(110 120 255 / 22%);
+    }
+
+    .btile:nth-child(4) {
+      left: 426px;
+    }
+
+    .btile b {
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .btile .mono {
+      margin-top: 4px;
+      font-size: 10.5px;
+      color: var(--fg-subtle);
+    }
+
+    .btile .ring-mark {
+      width: 54px;
+      height: 54px;
+      -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%);
+      mask: radial-gradient(circle, transparent 62%, #000 63%);
+    }
+
+    .bchip {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .bchip.is-new {
+      background: var(--amber);
+      color: #2a1a02;
+    }
+
+    .bchip.is-investigating {
+      background: var(--sky);
+      color: #04182a;
+    }
+
+    .bchip.is-resolved {
+      background: var(--emerald);
+      color: #03200f;
+    }
+
+    .bcard.is-accent {
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--grad-from), var(--grad-to));
+    }
+
+    .is-accent svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .is-accent p {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      text-align: center;
+      color: #fff;
+    }
+
+    .bmap {
+      left: 400px;
+      top: 90px;
+      right: -1px;
+      bottom: -1px;
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      border-radius: 14px 0 0;
+      font-size: 12px;
+    }
+
+    .bmap-side {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 12px 10px;
+      border-right: 1px solid rgb(255 255 255 / 7%);
+      color: var(--fg-muted);
+    }
+
+    .bmap-side > span {
+      padding: 6px 8px;
+      white-space: nowrap;
+    }
+
+    .bmap-side .is-active {
+      border-radius: 99px;
+      background: #e9edf4;
+      font-weight: 500;
+      color: #07090d;
+    }
+
+    .bmap-org {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 6px 10px;
+      color: var(--fg);
+    }
+
+    .bmap-org .ring-mark {
+      width: 14px;
+      height: 14px;
+    }
+
+    .bmap-grid {
+      padding: 14px 16px;
+      font-size: 11.5px;
+    }
+
+    .bmap-row {
+      display: grid;
+      grid-template-columns: 122px 84px 64px auto;
+      align-items: center;
+      margin-top: 12px;
+      white-space: nowrap;
+    }
+
+    .bmap-row.is-head {
+      margin-top: 0;
+      font-size: 11px;
+      color: var(--fg-subtle);
+    }
+
+    .bmap-row.is-head .is-changed {
+      color: var(--blue);
+    }
+
+    .bmap-row.is-dim {
+      color: var(--fg-subtle);
+    }
+
+    .bdot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: #262d3b;
+    }
+
+    .bdot.is-hit {
+      background: var(--amber);
+      box-shadow: 0 0 10px var(--amber);
+    }
+
+    .bdot.is-on {
+      background: var(--fg-muted);
+    }
+
+    @media (max-width: 1100px) {
+      .bgrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: none;
+        grid-auto-rows: auto;
+      }
+
+      .bcard.is-diff,
+      .bcard.is-map {
+        grid-column: 1 / -1;
+        grid-row: auto;
+      }
+
+      .bcard.is-watch,
+      .bcard.is-triage,
+      .bcard.is-accent {
+        grid-column: auto;
+        grid-row: auto;
+      }
+
+      .bcard.is-diff,
+      .bcard.is-map {
+        min-height: 400px;
+      }
+
+      .bcard.is-watch,
+      .bcard.is-triage {
+        min-height: 560px;
+      }
+
+      .bcard.is-accent {
+        grid-column: 1 / -1;
+        min-height: 200px;
+      }
+
+      .btiles {
+        left: 50%;
+        width: 580px;
+        transform: translateX(-50%);
+      }
+
+      .bwatch-field {
+        top: auto;
+        bottom: 90px;
+      }
+
+      .bwatch-meta {
+        top: auto;
+        bottom: 60px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .bento-section .m-h2 {
+        font-size: 36px;
+      }
+
+      .bento-sub {
+        font-size: 16px;
+      }
+
+      .bgrid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+        margin-top: 40px;
+      }
+
+      .bcard.is-diff,
+      .bcard.is-watch,
+      .bcard.is-triage,
+      .bcard.is-accent,
+      .bcard.is-map {
+        grid-column: auto;
+        min-height: 0;
+      }
+
+      .bcard.is-diff,
+      .bcard.is-map {
+        display: flex;
+        flex-direction: column-reverse;
+      }
+
+      .bcopy {
+        padding: 28px 24px;
+      }
+
+      .bcopy h3 {
+        font-size: 23px;
+      }
+
+      .bcopy p,
+      .bmore {
+        font-size: 16px;
+      }
+
+      .bdiff,
+      .bmap {
+        position: relative;
+        inset: auto;
+        margin-left: 24px;
+        border-right: 0;
+      }
+
+      .bdiff {
+        height: 230px;
+        border-top: 0;
+      }
+
+      .bmap {
+        height: 210px;
+        border-bottom: 0;
+        grid-template-columns: 1fr;
+      }
+
+      .bmap-side {
+        display: none;
+      }
+
+      .bcard.is-watch,
+      .bcard.is-triage {
+        min-height: 470px;
+      }
+
+      .bwatch-field {
+        left: 20px;
+        right: 20px;
+        height: 52px;
+        padding-left: 18px;
+      }
+
+      .bwatch-field .mono {
+        font-size: 13px;
+      }
+
+      .bwatch-meta {
+        left: 40px;
+        right: 20px;
+        font-size: 11px;
+      }
+
+      .btiles {
+        width: 520px;
+        transform: translateX(-50%) scale(0.72);
+        transform-origin: bottom center;
+        bottom: 24px;
+      }
+
+      .bcard.is-accent {
+        min-height: 180px;
+      }
+
+      .is-accent p {
+        font-size: 28px;
+      }
+    }
+  }
+}

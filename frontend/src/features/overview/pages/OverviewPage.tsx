@@ -150,7 +150,7 @@ export function OverviewPage() {
                     className="flex items-center justify-between gap-3 px-5 py-3 text-sm transition-colors hover:bg-surface-2"
                   >
                     <span className="flex min-w-0 items-center gap-3">
-                      <span aria-hidden className="size-2 shrink-0 rounded-full bg-cyan" />
+                      <span aria-hidden className="size-2 shrink-0 rounded-full bg-brand" />
                       <span className="truncate">{item.canonicalUrl}</span>
                     </span>
                     <RelativeTime at={item.occurredAt} />

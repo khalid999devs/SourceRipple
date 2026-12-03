@@ -7,7 +7,7 @@ import { CTA_CLASS } from '@/marketing/components/cta';
 import { GitHubIcon } from '@/marketing/components/GitHubStars';
 import { REPO_URL, useGitHubRepo } from '@/marketing/hooks/useGitHubRepo';
 
-const LANGUAGE_COLORS = ['var(--violet)', 'var(--primary)', 'var(--surface-3)'];
+const LANGUAGE_COLORS = ['var(--violet)', 'var(--blue)', 'var(--surface-3)'];
 
 export function OpenSourceSection() {
   const repo = useGitHubRepo();
