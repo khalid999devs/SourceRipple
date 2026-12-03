@@ -170,14 +170,14 @@ Agents connect to the Streamable HTTP MCP endpoint at `/mcp` with the same heade
 
 ## Design patterns
 
-| Pattern | Where | Diagram |
-|---|---|---|
-| Adapter | `SourceAdapter` ← `HtmlPageAdapter`, `RssFeedAdapter` | _docs/diagrams_ |
-| Factory | `SourceAdapterFactory` | _docs/diagrams_ |
-| Proxy | `SafeFetchProxy` wrapping `OkHttpWebFetcher` | _docs/diagrams_ |
-| Bridge | `ChangeNotification` × `NotificationChannel` | _docs/diagrams_ |
-| Flyweight | `ExtractionRuleSetPool` | _docs/diagrams_ |
-| Singleton | `GlobalFetchLimits` | _docs/diagrams_ |
+| Pattern | Where | Test | Diagram |
+|---|---|---|---|
+| Adapter | `SourceAdapter` ← `HtmlPageAdapter`, `RssFeedAdapter` | U15, U16 | [pattern-adapter.md](docs/diagrams/pattern-adapter.md) |
+| Factory | `SourceAdapterFactory` | U14 | [pattern-factory.md](docs/diagrams/pattern-factory.md) |
+| Proxy | `SafeFetchProxy` wrapping `OkHttpWebFetcher` | U12, U13 | [pattern-proxy.md](docs/diagrams/pattern-proxy.md) |
+| Bridge | `ChangeNotification` × `NotificationChannel` | U27 | [pattern-bridge.md](docs/diagrams/pattern-bridge.md) |
+| Flyweight | `ExtractionRuleSetPool` | U28 | [pattern-flyweight.md](docs/diagrams/pattern-flyweight.md) |
+| Singleton | `GlobalFetchLimits` | U12, U13 | [pattern-singleton.md](docs/diagrams/pattern-singleton.md) |
 
 ## Run locally
 
@@ -218,6 +218,16 @@ Demo accounts: the seeder creates `maintainer@demo.local` and `reviewer@demo.loc
 Integration tests need a running Docker daemon. Reports: `backend/target/surefire-reports`,
 `backend/target/failsafe-reports`, coverage in `backend/target/site/jacoco` and `jacoco-it`.
 CI uploads all of them as the `backend-reports` artifact.
+
+The backend has 39 unit test classes (148 test methods) and 33 integration test classes (91 test methods). Parameterized cases expand in the CI count. Every PRD test ID (U1–U30 and I1–I16) maps to a class in the [test ID tracker](docs/development/PHASE_PLAN.md#test-id-ownership-tracker-prd-14).
+
+**Security headers.** Every page and API response carries:
+- a Content-Security-Policy that allows only this origin and `https://api.github.com` (for the star count);
+- `Referrer-Policy: strict-origin-when-cross-origin`;
+- `X-Content-Type-Options: nosniff`;
+- `X-Frame-Options: DENY`.
+
+`UnauthenticatedAccessIT` checks these headers.
 
 ## CI/CD
 
