@@ -77,7 +77,7 @@ class ProjectServiceTest {
     void archiveSetsArchivedAtAndNotifiesListenersOnce() {
         UUID projectId = UUID.randomUUID();
         Project project = new Project(mock(Organization.class), "Shop", "shop", null, NOW);
-        when(projects.findById(projectId)).thenReturn(Optional.of(project));
+        when(projects.findByIdForUpdate(projectId)).thenReturn(Optional.of(project));
 
         service.archive(projectId);
         service.archive(projectId);

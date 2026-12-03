@@ -125,6 +125,35 @@ public class Watch {
         return status;
     }
 
+    public void update(
+            String name, WatchMode mode, List<String> sectionKeys, int intervalHours,
+            boolean notifyOnChange, WatchStatus status) {
+        this.name = name;
+        this.mode = mode;
+        this.sectionKeys = List.copyOf(sectionKeys);
+        this.intervalHours = intervalHours;
+        this.notifyOnChange = notifyOnChange;
+        this.status = status;
+    }
+
+    public void pauseForProjectArchive() {
+        if (status == WatchStatus.ACTIVE) {
+            status = WatchStatus.PAUSED;
+        }
+    }
+
+    public void markCheckFailed(boolean unsupported) {
+        if (status == WatchStatus.ACTIVE) {
+            status = unsupported ? WatchStatus.UNSUPPORTED : WatchStatus.ERROR;
+        }
+    }
+
+    public void recoverAfterCheck() {
+        if (status == WatchStatus.ERROR) {
+            status = WatchStatus.ACTIVE;
+        }
+    }
+
     public User getCreatedBy() {
         return createdBy;
     }

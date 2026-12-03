@@ -8,9 +8,7 @@ import io.sourceripple.content.domain.TextNormalizer;
 import io.sourceripple.content.domain.rules.ExtractionRuleSet;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -31,17 +29,16 @@ public class RssFeedAdapter implements SourceAdapter {
         String title = TextNormalizer.normalize(text(feed.selectFirst(atom ? "feed > title" : "channel > title")));
 
         List<NormalizedSection> sections = new ArrayList<>();
-        Map<String, Integer> usedKeys = new HashMap<>();
+        SectionKeys keys = new SectionKeys();
         List<Element> entries = feed.select(atom ? "entry" : "item");
         for (int index = 0; index < entries.size(); index++) {
             Element entry = entries.get(index);
-            String key = key(entry, atom, index);
-            int seen = usedKeys.merge(key, 1, Integer::sum);
+            String key = keys.assign(key(entry, atom, index));
             String entryTitle = TextNormalizer.normalize(text(entry.selectFirst("title")));
             String content = atom
                     ? firstText(entry, "summary", "content")
                     : firstText(entry, "description", "content|encoded", "encoded");
-            sections.add(NormalizedSection.of(seen == 1 ? key : key + "-" + seen, entryTitle, plainText(content)));
+            sections.add(NormalizedSection.of(key, entryTitle, plainText(content)));
         }
         return NormalizedDocument.of(SourceKind.RSS, title, sections);
     }
