@@ -34,7 +34,7 @@ public class SchedulerController {
 
         try {
             var result = monitor.runDueWork(scheduler.tickBudget(), RunTrigger.TICK);
-            return new TickResponse(result.sourcesProcessed(), 0, result.remainingDue());
+            return new TickResponse(result.sourcesProcessed(), result.deliveriesAttempted(), result.remainingDue());
         } finally {
             tickRunning.set(false);
         }

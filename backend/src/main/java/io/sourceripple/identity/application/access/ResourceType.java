@@ -5,5 +5,6 @@ public enum ResourceType {
     WATCH,
     DEPENDENCY,
     CHANGE,
-    IMPACT
+    IMPACT,
+    WEBHOOK
 }

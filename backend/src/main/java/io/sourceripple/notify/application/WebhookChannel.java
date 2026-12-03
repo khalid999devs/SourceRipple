@@ -58,7 +58,7 @@ public class WebhookChannel implements NotificationChannel {
         return body;
     }
 
-    static String newEventId() {
+    public static String newEventId() {
         return "evt_" + UUID.randomUUID().toString().replace("-", "");
     }
 

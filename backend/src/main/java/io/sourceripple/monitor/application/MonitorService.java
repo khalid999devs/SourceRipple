@@ -11,6 +11,7 @@ import io.sourceripple.monitor.application.MonitorScheduler.Work;
 import io.sourceripple.monitor.application.pacing.HostPacer;
 import io.sourceripple.monitor.domain.model.RunOutcome;
 import io.sourceripple.monitor.domain.model.RunTrigger;
+import io.sourceripple.notify.application.webhook.DeliveryService;
 import io.sourceripple.shared.api.ErrorCode;
 import io.sourceripple.source.application.fetch.FetchPurpose;
 import io.sourceripple.source.application.fetch.FetchRequest;
@@ -45,15 +46,18 @@ public class MonitorService implements BaselineRunner {
     private final SourceAdapterFactory adapters;
     private final ContentInspector inspector;
     private final HostPacer hostPacer;
+    private final DeliveryService deliveries;
 
     public MonitorService(MonitorScheduler scheduler, CheckOutcomeService outcomes, WebFetcher fetcher,
-            SourceAdapterFactory adapters, ContentInspector inspector, HostPacer hostPacer) {
+            SourceAdapterFactory adapters, ContentInspector inspector, HostPacer hostPacer,
+            DeliveryService deliveries) {
         this.scheduler = scheduler;
         this.outcomes = outcomes;
         this.fetcher = fetcher;
         this.adapters = adapters;
         this.inspector = inspector;
         this.hostPacer = hostPacer;
+        this.deliveries = deliveries;
     }
 
     public DueWorkResult runDueWork(Duration budget, RunTrigger trigger) {
@@ -61,12 +65,13 @@ public class MonitorService implements BaselineRunner {
             throw new IllegalArgumentException("Due work requires a scheduler trigger.");
         }
         if (budget.isZero() || budget.isNegative()) {
-            return new DueWorkResult(0, scheduler.remainingDue());
+            return new DueWorkResult(0, 0, scheduler.remainingDue());
         }
 
         long deadline = System.nanoTime() + budget.toNanos();
         List<Work> claims = scheduler.claimDue(trigger);
         int processed = 0;
+        int delivered = 0;
         int index = 0;
         try {
             while (index < claims.size() && deadline - System.nanoTime() > 0) {
@@ -78,7 +83,7 @@ public class MonitorService implements BaselineRunner {
                 }
                 long started = System.nanoTime();
                 Duration available = Duration.ofNanos(Math.max(0, deadline - started));
-                check(work, FetchPurpose.SCHEDULED, started, available);
+                delivered += dispatch(check(work, FetchPurpose.SCHEDULED, started, available));
                 processed++;
             }
         } finally {
@@ -86,7 +91,8 @@ public class MonitorService implements BaselineRunner {
                 scheduler.releaseUnstarted(claims.get(index), null);
             }
         }
-        return new DueWorkResult(processed, scheduler.remainingDue());
+        delivered += dispatchDue(deadline);
+        return new DueWorkResult(processed, delivered, scheduler.remainingDue());
     }
 
     @Override
@@ -123,7 +129,31 @@ public class MonitorService implements BaselineRunner {
 
     public CheckResult checkSource(UUID sourceId) {
         long start = System.nanoTime();
-        return check(scheduler.claimManual(sourceId), FetchPurpose.MANUAL, start, CHECK_BUDGET);
+        CheckResult result = check(scheduler.claimManual(sourceId), FetchPurpose.MANUAL, start, CHECK_BUDGET);
+        dispatch(result);
+        return result;
+    }
+
+    /** The change transaction has committed by now, so its outbox rows can be sent. */
+    private int dispatch(CheckResult result) {
+        if (result.changeEventId() == null) {
+            return 0;
+        }
+        try {
+            return deliveries.dispatchQueued(result.changeEventId());
+        } catch (RuntimeException failure) {
+            log.error("Unable to send webhooks for a change ({})", failure.getClass().getSimpleName());
+            return 0;
+        }
+    }
+
+    private int dispatchDue(long deadline) {
+        try {
+            return deliveries.dispatchDue(deadline);
+        } catch (RuntimeException failure) {
+            log.error("Unable to send due webhooks ({})", failure.getClass().getSimpleName());
+            return 0;
+        }
     }
 
     private CheckResult check(Work work, FetchPurpose purpose, long start, Duration budget) {
@@ -183,5 +213,5 @@ public class MonitorService implements BaselineRunner {
         return Duration.ofNanos(System.nanoTime() - start).toMillis();
     }
 
-    public record DueWorkResult(int sourcesProcessed, long remainingDue) {}
+    public record DueWorkResult(int sourcesProcessed, int deliveriesAttempted, long remainingDue) {}
 }

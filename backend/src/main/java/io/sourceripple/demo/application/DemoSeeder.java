@@ -5,6 +5,9 @@ import io.sourceripple.demo.application.seed.DemoWorkspace;
 import io.sourceripple.impact.api.dto.dependency.DependencyRequest;
 import io.sourceripple.impact.application.dependency.DependencyService;
 import io.sourceripple.impact.domain.model.ObjectType;
+import io.sourceripple.notify.api.dto.CreateWebhookRequest;
+import io.sourceripple.notify.application.webhook.WebhookEndpointService;
+import io.sourceripple.notify.domain.ImpactNotification;
 import io.sourceripple.shared.api.ErrorCode;
 import io.sourceripple.shared.api.error.ApiException;
 import io.sourceripple.shared.api.error.status.ConflictException;
@@ -36,15 +39,18 @@ public class DemoSeeder {
     private final SourceRippleProperties properties;
     private final DependencyService dependencies;
     private final UrlCanonicalizer urls;
+    private final WebhookEndpointService webhooks;
 
     public DemoSeeder(DemoAccounts accounts, DemoWorkspace workspace, WatchService watches,
-            SourceRippleProperties properties, DependencyService dependencies, UrlCanonicalizer urls) {
+            SourceRippleProperties properties, DependencyService dependencies, UrlCanonicalizer urls,
+            WebhookEndpointService webhooks) {
         this.accounts = accounts;
         this.workspace = workspace;
         this.watches = watches;
         this.properties = properties;
         this.dependencies = dependencies;
         this.urls = urls;
+        this.webhooks = webhooks;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -77,6 +83,7 @@ public class DemoSeeder {
             dependency(projects.mobileCheckout(), mobile, parameters, ObjectType.CODE_COMPONENT, "checkout-module",
                     "Checkout module");
             dependency(projects.fitness(), fitness, null, ObjectType.SERVICE, "workout-planner", "Workout planner");
+            webhook(projects.ecommerce(), base + "/demo/receiver");
         } catch (RuntimeException failure) {
             log.warn("Demo seeding stopped ({})", failure.getClass().getSimpleName());
         } finally {
@@ -95,6 +102,19 @@ public class DemoSeeder {
             return watches.list(project, 0, 100).items().stream()
                     .filter(item -> item.canonicalUrl().equals(canonical))
                     .findFirst().orElseThrow().watchId();
+        }
+    }
+
+    /** The receiver verifies with the same configured secret, so the demo shows a valid signature. */
+    private void webhook(UUID project, String url) {
+        String secret = properties.demo().webhookSecret();
+        if (secret == null || secret.isBlank()) {
+            log.warn("The demo webhook needs SOURCERIPPLE_DEMO_WEBHOOK_SECRET.");
+            return;
+        }
+        String canonical = urls.canonicalize(url).value();
+        if (webhooks.list(project).stream().noneMatch(endpoint -> endpoint.url().equals(canonical))) {
+            webhooks.create(project, new CreateWebhookRequest(url, List.of(ImpactNotification.EVENT_TYPE), secret));
         }
     }
 
