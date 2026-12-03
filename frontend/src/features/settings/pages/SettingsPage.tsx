@@ -3,6 +3,7 @@ import { Mail, UserMinus, UserPlus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router';
 
+import { features } from '@/app/features';
 import { DataState } from '@/components/shared/data/DataState';
 import { RelativeTime } from '@/components/shared/data/RelativeTime';
 import { Badge } from '@/components/ui/display/badge';
@@ -198,14 +199,16 @@ function OrganizationSettings({
                 >
                   Save changes
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="text-rose"
-                  onClick={() => confirm({ name })}
-                >
-                  Delete organization
-                </Button>
+                {features.multipleOrganizations && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="text-rose"
+                    onClick={() => confirm({ name })}
+                  >
+                    Delete organization
+                  </Button>
+                )}
               </div>
             )}
           </form>

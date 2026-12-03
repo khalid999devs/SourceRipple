@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Check, CircleCheck, Copy, LogOut, RefreshCw } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
+import { features } from '@/app/features';
 import { UserMenu } from '@/components/layout/sidebar/UserMenu';
 import { BrandIcon } from '@/components/shared/BrandIcon';
 import { Button } from '@/components/ui/form/button';
@@ -14,6 +15,8 @@ import { notifyError } from '@/lib/notify';
 import { hasRole } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import { usePreferencesStore } from '@/stores/preferences-store';
+
+import { AutoWorkspace } from '../components/AutoWorkspace';
 
 const steps = ['Organization', 'Project', 'First watch'];
 const titles = ['Create an organization', 'Create a project', 'Add your first watch'];
@@ -109,6 +112,11 @@ export function OnboardingPage() {
     } catch (error) {
       notifyError(error);
     }
+  }
+
+  if (!features.multipleOrganizations && maintainer) {
+    if (me.data?.organizations?.length) return <Navigate to="/app" replace />;
+    return <AutoWorkspace displayName={user?.displayName} />;
   }
 
   return (

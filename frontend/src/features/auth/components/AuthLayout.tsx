@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router';
 
+import { features } from '@/app/features';
 import { BrandIcon } from '@/components/shared/BrandIcon';
 import { useMe } from '@/features/auth/api';
 import { safeNextPath } from '@/features/auth/next-path';
@@ -54,14 +55,19 @@ export function AuthLayout({ title, description, footer, children, wide }: AuthL
       </main>
 
       <footer className="relative pb-8 text-center text-xs text-subtle">
-        Open source · Apache-2.0 ·{' '}
-        <Link to="/privacy" className="hover:text-foreground">
-          Privacy
-        </Link>{' '}
-        ·{' '}
-        <Link to="/terms" className="hover:text-foreground">
-          Terms
-        </Link>
+        Open source · Apache-2.0
+        {features.legalPages && (
+          <>
+            {' · '}
+            <Link to="/privacy" className="hover:text-foreground">
+              Privacy
+            </Link>
+            {' · '}
+            <Link to="/terms" className="hover:text-foreground">
+              Terms
+            </Link>
+          </>
+        )}
       </footer>
     </div>
   );

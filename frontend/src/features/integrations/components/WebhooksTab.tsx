@@ -4,6 +4,7 @@ import { Pause, Play, Plus, Send, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 
+import { features } from '@/app/features';
 import { CopyButton } from '@/components/shared/data/CopyButton';
 import { DataState } from '@/components/shared/data/DataState';
 import { DataTable } from '@/components/shared/data/DataTable';
@@ -201,7 +202,7 @@ export function WebhooksTab({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {activeWebhook && (
+          {features.webhookTestPing && activeWebhook && (
             <RoleGate role="MAINTAINER" roles={roles} explain>
               <Button
                 type="button"
@@ -368,7 +369,11 @@ export function WebhooksTab({
                     <DataState
                       kind="empty"
                       title="No deliveries yet"
-                      detail="Send a test webhook or wait for a monitored source change to queue an outbox delivery."
+                      detail={
+                        features.webhookTestPing
+                          ? 'Send a test webhook or wait for a monitored source change to queue an outbox delivery.'
+                          : 'Deliveries appear here when a monitored source change creates an impact.'
+                      }
                     />
                   }
                 />

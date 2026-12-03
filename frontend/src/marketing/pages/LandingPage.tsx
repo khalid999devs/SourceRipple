@@ -1,3 +1,4 @@
+import { features } from '@/app/features';
 import { FaqSection } from '@/marketing/components/FaqAccordion';
 import { HeroSection } from '@/marketing/components/hero/HeroSection';
 import { PageMeta } from '@/marketing/components/PageMeta';
@@ -12,7 +13,7 @@ export function LandingPage() {
     <>
       <PageMeta
         title="SourceRipple · Know which projects a web change touches"
-        description="Open-source, agent-ready change intelligence. SourceRipple watches the pages your products depend on, shows exactly what changed and flags the projects that depend on it."
+        description={`Open-source${features.apiKeysAndMcp ? ', agent-ready' : ''} change intelligence. SourceRipple watches the pages your products depend on, shows exactly what changed and flags the projects that depend on it.`}
         path="/"
       />
       <HeroSection />

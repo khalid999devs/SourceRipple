@@ -1,6 +1,7 @@
 import { useQueries } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 
+import { features } from '@/app/features';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/display/tabs';
 import { useMe } from '@/features/auth/api';
 import { useProjectScope } from '@/features/projects/useProjectScope';
@@ -10,7 +11,7 @@ import { ApiKeysTab } from '../components/ApiKeysTab';
 import { McpTab } from '../components/McpTab';
 import { WebhooksTab } from '../components/WebhooksTab';
 
-const VALID_TABS = new Set(['webhooks', 'keys', 'mcp']);
+const VALID_TABS = new Set(features.apiKeysAndMcp ? ['webhooks', 'keys', 'mcp'] : ['webhooks']);
 
 const tabClass =
   'rounded-none border-b-2 border-transparent px-0 data-[state=active]:border-primary data-[state=active]:bg-transparent';
@@ -36,7 +37,9 @@ export function IntegrationsPage() {
     queries: scopedProjects.map((item) => projectWebhooksQuery(item.id ?? '')),
   });
   const apiKeyQueries = useQueries({
-    queries: scopedProjects.map((item) => projectApiKeysQuery(item.id ?? '')),
+    queries: features.apiKeysAndMcp
+      ? scopedProjects.map((item) => projectApiKeysQuery(item.id ?? ''))
+      : [],
   });
 
   const webhooks = webhookQueries
@@ -83,8 +86,9 @@ export function IntegrationsPage() {
     <div className="mx-auto w-full max-w-[1440px] px-4 py-5 lg:px-8 lg:py-7">
       <h1 className="text-[22px] font-semibold">Integrations</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Send signed webhook events to external tools, manage read-only API keys, and connect MCP
-        clients.
+        {features.apiKeysAndMcp
+          ? 'Send signed webhook events to external tools, manage read-only API keys, and connect MCP clients.'
+          : 'Send signed webhook events to external tools.'}
       </p>
 
       <Tabs value={activeTab} onValueChange={setTab} className="mt-8 gap-6">
@@ -95,12 +99,16 @@ export function IntegrationsPage() {
           <TabsTrigger value="webhooks" className={tabClass}>
             Webhooks
           </TabsTrigger>
-          <TabsTrigger value="keys" className={tabClass}>
-            API keys
-          </TabsTrigger>
-          <TabsTrigger value="mcp" className={tabClass}>
-            MCP
-          </TabsTrigger>
+          {features.apiKeysAndMcp && (
+            <>
+              <TabsTrigger value="keys" className={tabClass}>
+                API keys
+              </TabsTrigger>
+              <TabsTrigger value="mcp" className={tabClass}>
+                MCP
+              </TabsTrigger>
+            </>
+          )}
         </TabsList>
 
         <TabsContent value="webhooks">
@@ -120,24 +128,28 @@ export function IntegrationsPage() {
           />
         </TabsContent>
 
-        <TabsContent value="keys">
-          <ApiKeysTab
-            projects={projectOptions}
-            selectedProjectId={projectId}
-            apiKeys={apiKeys}
-            isLoading={projects.isLoading || apiKeyQueries.some((query) => query.isLoading)}
-            isError={Boolean(apiKeysError)}
-            errorMessage={
-              apiKeysError?.error instanceof Error ? apiKeysError.error.message : undefined
-            }
-            onRetry={() => apiKeyQueries.forEach((query) => void query.refetch())}
-            roles={me?.roles}
-          />
-        </TabsContent>
+        {features.apiKeysAndMcp && (
+          <>
+            <TabsContent value="keys">
+              <ApiKeysTab
+                projects={projectOptions}
+                selectedProjectId={projectId}
+                apiKeys={apiKeys}
+                isLoading={projects.isLoading || apiKeyQueries.some((query) => query.isLoading)}
+                isError={Boolean(apiKeysError)}
+                errorMessage={
+                  apiKeysError?.error instanceof Error ? apiKeysError.error.message : undefined
+                }
+                onRetry={() => apiKeyQueries.forEach((query) => void query.refetch())}
+                roles={me?.roles}
+              />
+            </TabsContent>
 
-        <TabsContent value="mcp">
-          <McpTab />
-        </TabsContent>
+            <TabsContent value="mcp">
+              <McpTab />
+            </TabsContent>
+          </>
+        )}
       </Tabs>
     </div>
   );

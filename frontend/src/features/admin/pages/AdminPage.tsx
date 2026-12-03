@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 
+import { features } from '@/app/features';
 import { Badge } from '@/components/ui/display/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/display/tabs';
 
@@ -12,7 +13,11 @@ import { MonitorRunsTab } from '../components/MonitorRunsTab';
 import { StatsTab } from '../components/StatsTab';
 import { UsersTab } from '../components/UsersTab';
 
-const VALID_TABS = new Set(['users', 'runs', 'failing', 'stats', 'demo']);
+const VALID_TABS = new Set(
+  features.adminFailingSourcesAndStats
+    ? ['users', 'runs', 'failing', 'stats', 'demo']
+    : ['users', 'runs', 'demo'],
+);
 
 const tabClass =
   'rounded-none border-b-2 border-transparent px-0 data-[state=active]:border-primary data-[state=active]:bg-transparent';
@@ -42,8 +47,9 @@ export function AdminPage() {
     <div className="mx-auto w-full max-w-[1440px] px-4 py-5 lg:px-8 lg:py-7">
       <h1 className="text-[22px] font-semibold">Admin</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        Manage accounts and roles, inspect monitor runs and failing sources, and control demo
-        fixtures.
+        {features.adminFailingSourcesAndStats
+          ? 'Manage accounts and roles, inspect monitor runs and failing sources, and control demo fixtures.'
+          : 'Manage accounts and roles, inspect monitor runs, and control demo fixtures.'}
       </p>
 
       <Tabs value={activeTab} onValueChange={setTab} className="mt-8 gap-6">
@@ -57,13 +63,17 @@ export function AdminPage() {
           <TabsTrigger value="runs" className={tabClass}>
             Monitor runs
           </TabsTrigger>
-          <TabsTrigger value="failing" className={tabClass}>
-            <span>Failing sources</span>
-            {failingCount > 0 && <Badge variant="rose">{failingCount}</Badge>}
-          </TabsTrigger>
-          <TabsTrigger value="stats" className={tabClass}>
-            Stats
-          </TabsTrigger>
+          {features.adminFailingSourcesAndStats && (
+            <>
+              <TabsTrigger value="failing" className={tabClass}>
+                <span>Failing sources</span>
+                {failingCount > 0 && <Badge variant="rose">{failingCount}</Badge>}
+              </TabsTrigger>
+              <TabsTrigger value="stats" className={tabClass}>
+                Stats
+              </TabsTrigger>
+            </>
+          )}
           <TabsTrigger value="demo" className={tabClass}>
             Demo
           </TabsTrigger>
@@ -84,24 +94,28 @@ export function AdminPage() {
           />
         </TabsContent>
 
-        <TabsContent value="failing">
-          <FailingSourcesTab
-            onInspectSourceRuns={(sourceId) => {
-              setSourceFilter(sourceId);
-              setTab('runs');
-            }}
-          />
-        </TabsContent>
+        {features.adminFailingSourcesAndStats && (
+          <>
+            <TabsContent value="failing">
+              <FailingSourcesTab
+                onInspectSourceRuns={(sourceId) => {
+                  setSourceFilter(sourceId);
+                  setTab('runs');
+                }}
+              />
+            </TabsContent>
 
-        <TabsContent value="stats">
-          <StatsTab
-            stats={stats.data}
-            isLoading={stats.isLoading}
-            isError={stats.isError}
-            errorMessage={stats.error instanceof Error ? stats.error.message : undefined}
-            onRetry={() => void stats.refetch()}
-          />
-        </TabsContent>
+            <TabsContent value="stats">
+              <StatsTab
+                stats={stats.data}
+                isLoading={stats.isLoading}
+                isError={stats.isError}
+                errorMessage={stats.error instanceof Error ? stats.error.message : undefined}
+                onRetry={() => void stats.refetch()}
+              />
+            </TabsContent>
+          </>
+        )}
 
         <TabsContent value="demo">
           <DemoTab />
