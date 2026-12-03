@@ -229,6 +229,8 @@ The backend has 39 unit test classes (148 test methods) and 33 integration test 
 
 `UnauthenticatedAccessIT` checks these headers.
 
+**Failing-then-fixed evidence.** [#115](https://github.com/khalid999devs/SourceRipple/pull/115) changed the golden-flow test to expect a third impact, for Fitness App's `workout-planner`. The [red run](https://github.com/khalid999devs/SourceRipple/actions/runs/47111349730) fails on `GoldenFlowIT`, because a payments change must not flag Fitness App. The next commit restores the expectation and its [green run](https://github.com/khalid999devs/SourceRipple/actions/runs/47112021496) passes.
+
 ## CI/CD
 
 ```mermaid
