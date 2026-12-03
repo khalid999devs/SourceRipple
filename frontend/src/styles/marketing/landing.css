@@ -1,6 +1,81 @@
 @layer components {
   .m-body {
-    .field {
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 88px 0 0;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(
+        color-mix(in srgb, var(--fg) 9%, transparent) 1px,
+        transparent 1.4px
+      );
+      background-size: 24px 24px;
+      -webkit-mask-image: radial-gradient(ellipse 52% 46% at 50% 40%, black 20%, transparent 100%);
+      mask-image: radial-gradient(ellipse 52% 46% at 50% 40%, black 20%, transparent 100%);
+    }
+
+    .hero .m-wrap {
+      position: relative;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      text-align: center;
+    }
+
+    .announce {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 32px;
+      padding: 0 12px 0 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: color-mix(in srgb, var(--surface-1) 80%, transparent);
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+
+    .announce .lucide {
+      width: 14px;
+      height: 14px;
+      color: var(--fg-subtle);
+    }
+
+    .hero .m-h1 {
+      max-width: 900px;
+      margin-top: 4px;
+      font-size: 72px;
+      line-height: 1;
+      letter-spacing: -0.045em;
+    }
+
+    .hero .m-lead {
+      max-width: 640px;
+    }
+
+    .hero .m-ctas {
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .stage {
+      position: relative;
+      margin-top: 72px;
+    }
+
+    .field,
+    .field-nodes {
       position: absolute;
       left: 50%;
       top: 0;
@@ -15,6 +90,11 @@
       mask-image: radial-gradient(circle closest-side, black 34%, transparent 100%);
     }
 
+    .field-nodes text {
+      font: 400 11px var(--font-mono);
+      fill: var(--fg-subtle);
+    }
+
     .haze {
       position: absolute;
       left: 50%;
@@ -24,11 +104,108 @@
       transform: translateX(-50%);
       background: radial-gradient(
         ellipse 50% 50% at 50% 60%,
-        color-mix(in srgb, var(--blue) 13%, transparent),
+        color-mix(in srgb, var(--primary) 13%, transparent),
         color-mix(in srgb, var(--violet) 6%, transparent) 45%,
         transparent 72%
       );
       pointer-events: none;
+    }
+
+    .shot {
+      position: relative;
+      z-index: 1;
+      border-radius: 14px;
+      box-shadow:
+        var(--highlight),
+        0 40px 120px rgb(0 0 0 / 60%);
+      -webkit-mask-image: linear-gradient(to bottom, black 82%, transparent);
+      mask-image: linear-gradient(to bottom, black 82%, transparent);
+    }
+
+    .shot::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 18%;
+      right: 18%;
+      z-index: 2;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--grad-from) 35%,
+        var(--grad-to) 65%,
+        transparent
+      );
+    }
+
+    .shot-view {
+      width: 1200px;
+      height: 750px;
+      overflow: hidden;
+    }
+
+    .shot-view img {
+      display: block;
+      width: 1200px;
+      height: 750px;
+      max-width: none;
+    }
+
+    .phone {
+      position: relative;
+      z-index: 1;
+      display: none;
+      width: 300px;
+      height: 649px;
+      margin: 0 auto;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--border-strong);
+      box-shadow:
+        var(--highlight),
+        0 32px 80px rgb(0 0 0 / 55%);
+    }
+
+    .phone img {
+      display: block;
+      width: 300px;
+      height: 649px;
+    }
+
+    .kinds {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      margin-top: 8px;
+      padding: 36px 0 72px;
+    }
+
+    .kinds p {
+      font-size: 14px;
+      color: var(--fg-subtle);
+    }
+
+    .kinds ul {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--fg-muted);
+    }
+
+    .kinds li {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kinds .lucide {
+      width: 16px;
+      height: 16px;
+      color: var(--fg-subtle);
     }
 
     .t {
@@ -142,7 +319,11 @@
     .cmp.is-ours {
       border-color: var(--border-strong);
       background:
-        linear-gradient(180deg, color-mix(in srgb, var(--blue) 4%, transparent), transparent 40%),
+        linear-gradient(
+          180deg,
+          color-mix(in srgb, var(--primary) 4%, transparent),
+          transparent 40%
+        ),
         var(--surface-1);
     }
 
@@ -153,7 +334,13 @@
       left: 12%;
       right: 12%;
       height: 1px;
-      background: linear-gradient(90deg, transparent, var(--blue), transparent);
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--grad-from),
+        var(--grad-to),
+        transparent
+      );
     }
 
     .cmp .diff {
@@ -377,9 +564,57 @@
     }
 
     @media (max-width: 720px) {
-      .field {
+      .hero {
+        padding: 48px 0 0;
+      }
+
+      .hero-copy {
+        gap: 20px;
+      }
+
+      .hero .m-h1 {
+        font-size: 42px;
+      }
+
+      .hero .m-ctas {
+        width: 100%;
+      }
+
+      .stage {
+        margin-top: 48px;
+      }
+
+      .field,
+      .field-nodes {
         width: 1100px;
         height: 1100px;
+      }
+
+      .field-nodes {
+        display: none;
+      }
+
+      .shot {
+        display: none;
+      }
+
+      .phone {
+        display: block;
+      }
+
+      .kinds {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 40px 0 56px;
+      }
+
+      .kinds ul {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 24px;
+        align-self: stretch;
+        width: 100%;
       }
 
       .compare {

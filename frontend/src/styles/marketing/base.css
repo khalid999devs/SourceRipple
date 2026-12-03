@@ -17,7 +17,7 @@
     }
 
     .link {
-      color: var(--blue);
+      color: var(--primary);
     }
 
     .lucide {
@@ -42,31 +42,23 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      padding: 20px 24px 0;
-      pointer-events: none;
+      background: color-mix(in srgb, var(--bg) 80%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
 
     .m-nav .m-wrap {
       display: flex;
       align-items: center;
-      gap: 30px;
-      width: fit-content;
-      max-width: 100%;
-      height: 58px;
-      padding: 0 8px 0 22px;
-      border: 1px solid rgb(255 255 255 / 8%);
-      border-radius: 999px;
-      background: rgb(17 21 30 / 80%);
-      backdrop-filter: blur(14px);
-      box-shadow: 0 10px 30px rgb(0 0 0 / 40%);
-      pointer-events: auto;
+      gap: 32px;
+      height: 64px;
     }
 
     .m-links {
       display: flex;
-      gap: 26px;
-      font-size: 15px;
-      color: #c4cad6;
+      gap: 24px;
+      font-size: 14px;
+      color: var(--fg-muted);
     }
 
     .m-links a:hover {
@@ -122,14 +114,10 @@
     }
 
     .m-h2 {
-      font-size: 48px;
-      font-weight: 500;
-      line-height: 1.08;
-      letter-spacing: -0.04em;
-      background: linear-gradient(180deg, #fff 20%, #9aa3b4 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+      font-size: 38px;
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.028em;
     }
 
     .m-h3 {
@@ -151,17 +139,15 @@
     }
 
     .m-head {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-      max-width: 760px;
-      margin: 0 auto 64px;
-      text-align: center;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 96px;
+      align-items: start;
+      margin-bottom: 56px;
     }
 
     .m-head .m-text {
-      font-size: 17px;
+      justify-self: start;
     }
 
     .m-ctas {
@@ -210,9 +196,10 @@
     }
 
     .m-panel {
-      border-radius: 16px;
-      border: 1px solid rgb(255 255 255 / 7%);
-      background: #0b0e15;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--surface-1);
+      box-shadow: var(--highlight);
     }
 
     .diff {
@@ -343,15 +330,9 @@
         padding: 0 20px;
       }
 
-      .m-nav {
-        padding: 12px 12px 0;
-      }
-
       .m-nav .m-wrap {
-        width: 100%;
-        height: 52px;
+        height: 56px;
         gap: 12px;
-        padding: 0 6px 0 16px;
       }
 
       .m-links,
@@ -368,7 +349,7 @@
       }
 
       .m-h2 {
-        font-size: 34px;
+        font-size: 30px;
       }
 
       .m-lead {
@@ -376,12 +357,9 @@
       }
 
       .m-head {
-        gap: 12px;
-        margin-bottom: 40px;
-      }
-
-      .m-head .m-text {
-        font-size: 16px;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        margin-bottom: 32px;
       }
 
       .m-footer-grid {
@@ -396,18 +374,6 @@
       .m-footer-base {
         flex-direction: column;
       }
-    }
-  }
-
-  @media (max-width: 380px) {
-    .m-body .m-nav .m-wrap {
-      gap: 8px;
-      padding-left: 12px;
-    }
-
-    .m-body .m-nav .m-logo {
-      gap: 8px;
-      font-size: 14px;
     }
   }
 
@@ -527,7 +493,7 @@
   }
 
   .toc a.is-active {
-    border-left-color: var(--blue);
+    border-left-color: var(--primary);
     color: var(--fg);
   }
 
