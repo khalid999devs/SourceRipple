@@ -113,4 +113,11 @@ public class Impact {
     public Instant getCreatedAt() {
         return createdAt;
     }
+
+    public void review(ReviewStatus status, String note, User reviewer, Instant at) {
+        reviewStatus = status;
+        reviewerNote = note;
+        reviewedBy = reviewer;
+        reviewedAt = at;
+    }
 }

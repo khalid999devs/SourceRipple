@@ -2,6 +2,7 @@ package io.sourceripple.impact.domain.repository;
 
 import io.sourceripple.impact.domain.model.Dependency;
 import jakarta.persistence.LockModeType;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -28,4 +29,12 @@ public interface DependencyRepository extends JpaRepository<Dependency, UUID> {
               and (:excludedId is null or d.id <> :excludedId)
             """)
     boolean duplicate(UUID watchId, String sectionKey, String externalId, UUID excludedId);
+
+    @Query("""
+            select d from Dependency d join fetch d.watch w join fetch w.project p
+            where w.source.id = :sourceId and w.status = io.sourceripple.source.domain.model.WatchStatus.ACTIVE
+              and p.archivedAt is null and d.active = true
+            order by d.id
+            """)
+    List<Dependency> findActiveTargets(UUID sourceId);
 }

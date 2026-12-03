@@ -85,14 +85,19 @@ public class ChangeDetectionService {
         ChangeEvent event = events.save(new ChangeEvent(source, before, after, fingerprint, changes.size(), fetchedAt));
         evidence.saveAll(changes.stream().map(change -> new ChangeEventSection(event, change.key(), change.title(),
                 change.type(), change.state(), change.oldText(), change.newText(), change.ops())).toList());
-        return new Result(Outcome.CHANGED, event.getId(), true);
+        return new Result(Outcome.CHANGED, event.getId(), true, changes);
     }
 
     public void prune(UUID sourceId, int retained) {
         versions.pruneOlderVersions(sourceId, retained);
     }
 
-    public record Result(Outcome outcome, UUID changeEventId, boolean storedVersion) {}
+    public record Result(Outcome outcome, UUID changeEventId, boolean storedVersion, List<ChangedSection> changedSections) {
+
+        public Result(Outcome outcome, UUID changeEventId, boolean storedVersion) {
+            this(outcome, changeEventId, storedVersion, List.of());
+        }
+    }
 
     public enum Outcome {
         BASELINE,
