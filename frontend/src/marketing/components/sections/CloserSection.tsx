@@ -11,7 +11,7 @@ export function CloserSection() {
     <section className="closer">
       <div className="haze" aria-hidden="true" />
       <svg className="field" viewBox="0 0 1800 1800" fill="none" aria-hidden="true">
-        <g stroke="var(--primary)" strokeOpacity="0.14">
+        <g stroke="var(--blue)" strokeOpacity="0.14">
           <circle cx="900" cy="900" r="160" />
           <circle cx="900" cy="900" r="280" />
           <circle cx="900" cy="900" r="540" />
@@ -26,7 +26,7 @@ export function CloserSection() {
           strokeDasharray="1 7"
         />
         <path d={TICKS} stroke="var(--fg-muted)" strokeOpacity="0.28" />
-        <g stroke="var(--primary)" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.6">
+        <g stroke="var(--blue)" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.6">
           <circle
             cx="900"
             cy="900"
@@ -47,7 +47,7 @@ export function CloserSection() {
         <h2 className="m-h2">Know what changed, and who it affects.</h2>
         <p className="m-lead">Start with one URL. Your first baseline takes under five minutes.</p>
         <div className="m-ctas">
-          <Button asChild size="xl" shape="pill" className={CTA_CLASS}>
+          <Button asChild variant="gradient" size="xl" shape="pill" className={CTA_CLASS}>
             <Link to="/register">Get started</Link>
           </Button>
         </div>

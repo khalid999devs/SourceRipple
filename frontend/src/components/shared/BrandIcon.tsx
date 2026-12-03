@@ -12,7 +12,7 @@ export function BrandIcon({ size = 22, ...props }: BrandIconProps) {
     <svg viewBox="0 0 24 24" fill="none" width={size} height={size} aria-hidden="true" {...props}>
       <defs>
         <linearGradient id={gradient} x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-          <stop stopColor="var(--primary)" />
+          <stop stopColor="var(--blue)" />
           <stop offset="1" stopColor="var(--violet)" />
         </linearGradient>
       </defs>

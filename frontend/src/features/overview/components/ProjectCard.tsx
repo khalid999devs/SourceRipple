@@ -32,13 +32,13 @@ export function ProjectCard({ id, name, summary, latest }: ProjectCardProps) {
     <article
       className={cn(
         'flex min-h-52 flex-col gap-4 rounded-xl bg-card p-5',
-        fresh ? 'glow-cyan' : investigating ? 'glow-violet' : '',
+        fresh ? 'glow-blue' : investigating ? 'glow-violet' : '',
       )}
     >
       <header className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="truncate text-base font-semibold">
-            <Link to={`/app/projects/${id}`} className="transition-colors hover:text-cyan">
+            <Link to={`/app/projects/${id}`} className="transition-colors hover:text-brand">
               {name}
             </Link>
           </h2>
@@ -62,7 +62,7 @@ export function ProjectCard({ id, name, summary, latest }: ProjectCardProps) {
         {latest ? (
           <Link
             to={changeUrl(latest)}
-            className="mt-0.5 block truncate text-sm font-medium transition-colors hover:text-cyan"
+            className="mt-0.5 block truncate text-sm font-medium transition-colors hover:text-brand"
           >
             {shortUrl(latest.canonicalUrl)}
           </Link>
@@ -86,7 +86,7 @@ export function ProjectCard({ id, name, summary, latest }: ProjectCardProps) {
           size="sm"
           variant={open ? 'default' : 'secondary'}
           className={cn(
-            fresh && 'bg-cyan text-[#031318] hover:bg-cyan/85',
+            fresh && 'bg-ripple-gradient text-white hover:brightness-110',
             !fresh && investigating && 'bg-violet text-[#120a33] hover:bg-violet/85',
           )}
         >
