@@ -18,7 +18,7 @@ import { SECTION_LINKS } from './marketing-links';
 
 const MENU_BUTTON = 'hidden size-[44px] p-0 max-[720px]:inline-flex [&_svg]:size-[16px]';
 
-export function MarketingMenu({ stars }: { stars: number | null }) {
+export function MarketingMenu({ stars, signedIn }: { stars: number | null; signedIn: boolean }) {
   const location = useLocation();
   const [menu, setMenu] = useState({ open: false, key: location.key });
   if (menu.key !== location.key) {
@@ -65,12 +65,20 @@ export function MarketingMenu({ stars }: { stars: number | null }) {
             <GitHubStarsBadge stars={stars} />
           </a>
           <div className="m-sheet-ctas">
-            <Button asChild variant="secondary" className="h-[48px] text-[15px]">
-              <Link to="/login">Log in</Link>
-            </Button>
-            <Button asChild className="h-[48px] text-[15px]">
-              <Link to="/register">Get started</Link>
-            </Button>
+            {signedIn ? (
+              <Button asChild className="h-[48px] text-[15px]">
+                <Link to="/app">Open dashboard</Link>
+              </Button>
+            ) : (
+              <>
+                <Button asChild variant="secondary" className="h-[48px] text-[15px]">
+                  <Link to="/login">Log in</Link>
+                </Button>
+                <Button asChild className="h-[48px] text-[15px]">
+                  <Link to="/register">Get started</Link>
+                </Button>
+              </>
+            )}
           </div>
         </nav>
       </SheetContent>
