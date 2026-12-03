@@ -249,8 +249,62 @@ flowchart LR
 
 ## Deployment
 
-_Step-by-step guides for Render + Render Postgres and Google Cloud Run + Neon + Cloud Scheduler are added
-in Phase 11. Cloud Run notes: [infra/cloudrun/README.md](infra/cloudrun/README.md)._
+SourceRipple deploys the same Docker image to two free hosts. Only pushes to `main` deploy, through the `deploy-render` and `deploy-cloudrun` jobs in [`ci.yml`](.github/workflows/ci.yml).
+
+Each job stays skipped until its repository variables exist. After a deploy, the job polls `/actuator/info` until `git.commit` equals the pushed SHA and fails if it never does.
+
+| | Render + Render Postgres | Google Cloud Run + Neon |
+|---|---|---|
+| Role | Primary (required) | Second deployment (bonus) |
+| CPU model | A sleeping instance; CPU runs while it is awake | CPU only while a request is in flight |
+| Scheduler mode | `both`: an internal loop while awake, plus a GitHub cron tick every 3 h ([`scheduler-tick.yml`](.github/workflows/scheduler-tick.yml)) | `external`: only Cloud Scheduler's hourly tick; no background work |
+| Database | Render Postgres Free, internal host (expires 30 days after creation) | Neon Free, direct host (not `-pooler`), `?sslmode=require` |
+| How CI deploys | POST the deploy hook with `&ref=<sha>` (Auto-Deploy off) | WIF auth, push the image to Artifact Registry, `gcloud run deploy` |
+| Commit shown in `/actuator/info` | `RENDER_GIT_COMMIT` (set by Render) | `GIT_COMMIT` (set by the job) |
+
+### Render (step by step)
+
+1. Render → New → **PostgreSQL**: Free, PostgreSQL 17, Singapore. Note the creation date.
+2. Convert its **internal** connection to JDBC form:
+   - `SPRING_DATASOURCE_URL=jdbc:postgresql://<internal-host>:5432/<db>`
+   - user and password go in `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`, never in the URL.
+3. Render → New → **Web Service** from this repository:
+   - branch `main`, runtime Docker, `./Dockerfile`, Free, Singapore;
+   - health check `/actuator/health`;
+   - **Auto-Deploy Off**.
+4. Set the environment from the table below with `SPRING_PROFILES_ACTIVE=prod` and `SOURCERIPPLE_SCHEDULER_MODE=both`. Render provides `PORT` itself.
+5. Add to GitHub:
+   - secret `RENDER_DEPLOY_HOOK_URL` (Settings → Deploy Hook);
+   - variable `RENDER_APP_URL` (`https://<service>.onrender.com`);
+   - secret `TICK_TOKEN`, equal to the service's `SOURCERIPPLE_TICK_TOKEN`.
+6. Run **scheduler-tick** once from the Actions tab, then merge a release into `main`.
+
+### Cloud Run (step by step)
+
+The full commands, which need a GCP project with billing, are in the [deployment runbook](docs/development/guides/operations/deployment-runbook.md#3-cloud-run--neon-khalid--174).
+
+1. **Neon:** create a project (Postgres 17). Turn off connection pooling to get the direct host, and use `jdbc:postgresql://<host>/<db>?sslmode=require`.
+2. **GCP APIs:** enable Run, Artifact Registry, IAM Credentials and Cloud Scheduler.
+3. **Artifact Registry:** create the Docker repository `sourceripple` and apply [`infra/cloudrun/cleanup-policy.json`](infra/cloudrun/cleanup-policy.json), which keeps the two newest images and so stays under the free 0.5 GB.
+4. **Deployer account:** create a service account with `run.admin`, `artifactregistry.writer` and `iam.serviceAccountUser`. Bind it to a Workload Identity Federation provider limited to this repository; no JSON keys.
+5. **First deploy, by hand:** deploy the service once with the full environment from the table below, `SOURCERIPPLE_SCHEDULER_MODE=external` and the Cloud Run URL as `SOURCERIPPLE_PUBLIC_BASE_URL`.
+   - Later CI deploys only swap the image and `GIT_COMMIT`, so no app secrets pass through Actions.
+6. **GitHub settings:**
+   - secrets `GCP_WIF_PROVIDER` and `GCP_SERVICE_ACCOUNT`;
+   - variables `GCP_PROJECT_ID`, `GCP_REGION`, `CLOUD_RUN_SERVICE` and `CLOUD_RUN_URL`.
+7. **Cloud Scheduler:** `POST <CLOUD_RUN_URL>/internal/scheduler/tick` with header `X-SR-Tick-Token`, schedule `0 * * * *`.
+
+**Service limits.** CI keeps these on every deploy: min 0 and max 1 instance (one scheduler, free tier), 1 vCPU, 1 GiB, startup CPU boost, concurrency 20, timeout 300 s, public access. More notes: [infra/cloudrun/README.md](infra/cloudrun/README.md).
+
+### After every release
+
+```sh
+for U in "$RENDER_APP_URL" "$CLOUD_RUN_URL"; do
+  curl -fsS "$U/actuator/health"                                       # {"status":"UP"}
+  curl -fsS "$U/actuator/info" | jq -r .git.commit                      # the release SHA
+  curl -s -o /dev/null -w '%{http_code}\n' "$U/actuator/prometheus"     # 401
+done
+```
 
 **Environment variables** (full list with comments in [`.env.example`](.env.example)):
 

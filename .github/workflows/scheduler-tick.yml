@@ -1,0 +1,34 @@
+name: scheduler-tick
+
+# Render's free instance sleeps after 15 idle minutes, so its internal loop stops.
+# This wakes it every three hours and asks it to check due sources.
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  tick:
+    if: vars.RENDER_APP_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: POST /internal/scheduler/tick
+        env:
+          APP_URL: ${{ vars.RENDER_APP_URL }}
+          TOKEN: ${{ secrets.TICK_TOKEN }}
+        run: |
+          test -n "$TOKEN"
+          for attempt in $(seq 1 12); do
+            status="$(curl -s -o /tmp/tick.json -w '%{http_code}' --max-time 60 \
+              -X POST -H "X-SR-Tick-Token: $TOKEN" "$APP_URL/internal/scheduler/tick" || true)"
+            if [ "$status" = "200" ]; then
+              cat /tmp/tick.json
+              exit 0
+            fi
+            echo "Attempt $attempt: HTTP ${status:-none}; the instance may still be waking."
+            sleep 20
+          done
+          exit 1
