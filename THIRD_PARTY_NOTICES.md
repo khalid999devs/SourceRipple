@@ -57,6 +57,7 @@ copied, its original copyright and license notice is kept and recorded here.
 | lucide-react | ISC |
 | Sonner | MIT |
 | React Flow (@xyflow/react) | MIT |
+| cmdk | MIT |
 | Motion | MIT |
 | Inter Variable font, Copyright 2016 The Inter Project Authors (via Fontsource) | SIL Open Font License 1.1 |
 | Geist Mono font (via Fontsource) | SIL Open Font License 1.1 |
