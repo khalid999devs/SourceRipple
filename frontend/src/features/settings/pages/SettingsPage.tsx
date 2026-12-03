@@ -255,7 +255,7 @@ function OrganizationSettings({
                   onRetry={() => void members.refetch()}
                 />
               ) : (
-                <div className="overflow-x-auto">
+                <div className="relative overflow-x-auto">
                   <table className="w-full text-left text-[13px]">
                     <thead>
                       <tr className="h-9 border-b font-mono text-[11px] text-subtle uppercase">

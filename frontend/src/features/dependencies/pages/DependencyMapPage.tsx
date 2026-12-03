@@ -275,7 +275,7 @@ function DependencyTable({ projectId, projects, setProject, canEdit }: TableProp
           detail="Try a different filter or add a dependency."
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <div className="relative overflow-x-auto rounded-xl border bg-card">
           <table className="w-full min-w-[44rem] text-left text-sm">
             <thead className="border-b font-mono text-[11px] text-muted-foreground uppercase">
               <tr>

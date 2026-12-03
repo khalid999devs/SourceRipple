@@ -225,7 +225,7 @@ function ChangesTable({ projectIds }: { projectIds: string[] }) {
           detail="Try a different search or filter."
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl border bg-card">
+        <div className="relative overflow-x-auto rounded-xl border bg-card">
           <table className="w-full min-w-[46rem] text-left text-sm">
             <thead className="border-b font-mono text-[11px] text-muted-foreground uppercase">
               <tr>
