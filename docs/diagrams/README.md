@@ -10,3 +10,7 @@ Each design pattern from PRD §11.5 has a class diagram, the call path that uses
 | [Bridge](pattern-bridge.md) | `ChangeNotification` × `NotificationChannel` | U27 |
 | [Flyweight](pattern-flyweight.md) | `ExtractionRuleSetPool` shares rule sets | U28 |
 | [Singleton](pattern-singleton.md) | Spring singleton beans compared with GoF Singleton | U12, U13 |
+
+## Demo and evidence
+
+- [Demo script](demo-script.md): the 15-minute demo from PRD §20.2, with an owner and the exact clicks for each segment, plus rehearsal notes.
