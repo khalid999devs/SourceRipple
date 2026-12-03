@@ -15,6 +15,10 @@ import { usePreferencesStore } from '@/stores/preferences-store';
 const WEEK = 7 * 24 * 60 * 60 * 1_000;
 type Change = components['schemas']['Summary'];
 
+function changeUrl(change: Change & { projectId: string }) {
+  return `/app/changes/${change.changeId}?project=${change.projectId}`;
+}
+
 function getRecentChanges(ids: string[]) {
   const cutoff = Date.now() - WEEK;
   return Promise.all(
@@ -29,7 +33,7 @@ function getRecentChanges(ids: string[]) {
         totalPages = data?.totalPages ?? 0;
         if (!batch.length || Date.parse(batch.at(-1)?.occurredAt ?? '') < cutoff) break;
       }
-      return items;
+      return items.map((change) => ({ ...change, projectId }));
     }),
   ).then((lists) => {
     const changes = Array.from(
@@ -68,7 +72,9 @@ export function OverviewPage() {
     queryFn: () => getRecentChanges(ids),
   });
   const recent = changes.data?.recent ?? [];
-  const changeId = recent[0]?.changeId ?? '';
+  const mostRecent = recent[0];
+  const changeId = mostRecent?.changeId ?? '';
+  const impactsUrl = `/app/impacts?change=${changeId}`;
   const latest = useQuery({
     queryKey: ['overview', 'change', changeId],
     enabled: Boolean(changeId),
@@ -122,7 +128,8 @@ export function OverviewPage() {
           <h1 className="text-[22px] font-semibold">Overview</h1>
           {summaryReady && changes.data && (
             <p className="mt-1 text-sm text-muted-foreground">
-              {open} open impacts · {fresh} new · {changes.data.count} changes in 7 days
+              {open} open impacts · {fresh} new · {changes.data.count}{' '}
+              {changes.data.count === 1 ? 'change' : 'changes'} in 7 days
             </p>
           )}
         </div>
@@ -162,7 +169,7 @@ export function OverviewPage() {
         />
       ) : changes.isPending ? (
         <DataState kind="loading" />
-      ) : recent.length === 0 ? (
+      ) : !mostRecent ? (
         <DataState
           kind="empty"
           title="No changes yet"
@@ -175,12 +182,12 @@ export function OverviewPage() {
               <h2 className="text-sm font-semibold">Latest change</h2>
               <div className="flex gap-2">
                 <Button asChild variant="secondary" size="sm">
-                  <Link to={`/app/changes/${changeId}`}>Open change</Link>
+                  <Link to={changeUrl(mostRecent)}>Open change</Link>
                 </Button>
                 {affected.length > 0 && (
                   <Button asChild size="sm">
-                    <Link to={`/app/impacts?selected=${affected[0]?.impactId}`}>
-                      Review {affected.length} impacts
+                    <Link to={impactsUrl}>
+                      Review {affected.length} {affected.length === 1 ? 'impact' : 'impacts'}
                     </Link>
                   </Button>
                 )}
@@ -230,7 +237,7 @@ export function OverviewPage() {
                     {affected.map((item) => (
                       <li key={item.impactId}>
                         <Link
-                          to={`/app/impacts?selected=${item.impactId}`}
+                          to={`${impactsUrl}&selected=${item.impactId}`}
                           className="flex items-center justify-between gap-2 rounded-lg border bg-surface-2 p-3 text-sm hover:border-primary-line"
                         >
                           <span>
@@ -268,10 +275,7 @@ export function OverviewPage() {
                   key={item.changeId}
                   className="flex items-center justify-between gap-2 px-4 py-3 text-sm"
                 >
-                  <Link
-                    className="truncate hover:text-primary"
-                    to={`/app/changes/${item.changeId}`}
-                  >
+                  <Link className="truncate hover:text-primary" to={changeUrl(item)}>
                     {item.canonicalUrl}
                   </Link>
                   <RelativeTime at={item.occurredAt} />
