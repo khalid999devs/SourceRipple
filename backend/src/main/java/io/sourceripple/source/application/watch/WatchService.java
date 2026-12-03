@@ -130,6 +130,23 @@ public class WatchService {
         return requested;
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
+    @Transactional
+    public WatchResponse setAdminPause(UUID watchId, boolean paused) {
+        UUID sourceId = watches.findSourceIdById(watchId).orElseThrow(WatchService::watchNotFound);
+        Source source = scheduling.lockSource(sourceId);
+        Watch watch = watches.findById(watchId).orElseThrow(WatchService::watchNotFound);
+        if (paused) {
+            watch.pauseByAdmin();
+        } else if (watch.getStatus() != WatchStatus.PAUSED_BY_ADMIN) {
+            throw new ConflictException(ErrorCode.INVALID_TRANSITION, "Only an admin-paused watch can be resumed here.");
+        } else {
+            watch.resumeByAdmin(watch.getProject().getArchivedAt() != null);
+        }
+        scheduling.refresh(source);
+        return WatchResponse.from(watch);
+    }
+
     @PreAuthorize("hasRole('MAINTAINER')")
     @Transactional
     public void delete(UUID watchId) {
