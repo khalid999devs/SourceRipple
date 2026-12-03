@@ -7,8 +7,11 @@ const flags = {
   apiKeysAndMcp: false,
   /** The "Send test" webhook button. */
   webhookTestPing: false,
-  /** The Failing sources and Stats tabs in the admin console. */
-  adminFailingSourcesAndStats: false,
+  /**
+   * The Monitor runs, Failing sources and Stats tabs in the admin console. The backend endpoints are
+   * off too unless sourceripple.features.admin-monitoring is true.
+   */
+  adminMonitoring: false,
   /** The privacy and terms pages and every link to them. */
   legalPages: false,
   /** Creating and switching organizations; a new maintainer gets one workspace automatically. */

@@ -36,6 +36,7 @@ spring:
   ai:
     mcp:
       server:
+        enabled: ${sourceripple.features.mcp-tools}
         name: sourceripple
         version: 1.0.0
         protocol: streamable
@@ -90,6 +91,11 @@ springdoc:
     path: /swagger-ui.html
 
 sourceripple:
+  # Built features switched off to keep the showcase small. Their code and tests stay; set true to restore.
+  features:
+    mcp-tools: ${SOURCERIPPLE_FEATURES_MCP_TOOLS:false}
+    admin-monitoring: ${SOURCERIPPLE_FEATURES_ADMIN_MONITORING:false}
+    webhook-test: ${SOURCERIPPLE_FEATURES_WEBHOOK_TEST:false}
   public-base-url: ${SOURCERIPPLE_PUBLIC_BASE_URL:http://localhost:8080}
   encryption-key: ${SOURCERIPPLE_ENCRYPTION_KEY:}
   tick-token: ${SOURCERIPPLE_TICK_TOKEN:}

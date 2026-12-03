@@ -14,9 +14,7 @@ import { StatsTab } from '../components/StatsTab';
 import { UsersTab } from '../components/UsersTab';
 
 const VALID_TABS = new Set(
-  features.adminFailingSourcesAndStats
-    ? ['users', 'runs', 'failing', 'stats', 'demo']
-    : ['users', 'runs', 'demo'],
+  features.adminMonitoring ? ['users', 'runs', 'failing', 'stats', 'demo'] : ['users', 'demo'],
 );
 
 const tabClass =
@@ -47,9 +45,9 @@ export function AdminPage() {
     <div className="mx-auto w-full max-w-[1440px] px-4 py-5 lg:px-8 lg:py-7">
       <h1 className="text-[22px] font-semibold">Admin</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        {features.adminFailingSourcesAndStats
+        {features.adminMonitoring
           ? 'Manage accounts and roles, inspect monitor runs and failing sources, and control demo fixtures.'
-          : 'Manage accounts and roles, inspect monitor runs, and control demo fixtures.'}
+          : 'Manage accounts and roles, and control demo fixtures.'}
       </p>
 
       <Tabs value={activeTab} onValueChange={setTab} className="mt-8 gap-6">
@@ -60,11 +58,11 @@ export function AdminPage() {
           <TabsTrigger value="users" className={tabClass}>
             Users
           </TabsTrigger>
-          <TabsTrigger value="runs" className={tabClass}>
-            Monitor runs
-          </TabsTrigger>
-          {features.adminFailingSourcesAndStats && (
+          {features.adminMonitoring && (
             <>
+              <TabsTrigger value="runs" className={tabClass}>
+                Monitor runs
+              </TabsTrigger>
               <TabsTrigger value="failing" className={tabClass}>
                 <span>Failing sources</span>
                 {failingCount > 0 && <Badge variant="rose">{failingCount}</Badge>}
@@ -79,23 +77,24 @@ export function AdminPage() {
           </TabsTrigger>
         </TabsList>
 
-        {(activeTab === 'users' || activeTab === 'runs' || activeTab === 'failing') && (
-          <AdminStatsStrip stats={stats.data} isLoading={stats.isLoading} />
-        )}
+        {features.adminMonitoring &&
+          (activeTab === 'users' || activeTab === 'runs' || activeTab === 'failing') && (
+            <AdminStatsStrip stats={stats.data} isLoading={stats.isLoading} />
+          )}
 
         <TabsContent value="users">
           <UsersTab />
         </TabsContent>
 
-        <TabsContent value="runs">
-          <MonitorRunsTab
-            sourceFilter={sourceFilter}
-            onClearSourceFilter={() => setSourceFilter('')}
-          />
-        </TabsContent>
-
-        {features.adminFailingSourcesAndStats && (
+        {features.adminMonitoring && (
           <>
+            <TabsContent value="runs">
+              <MonitorRunsTab
+                sourceFilter={sourceFilter}
+                onClearSourceFilter={() => setSourceFilter('')}
+              />
+            </TabsContent>
+
             <TabsContent value="failing">
               <FailingSourcesTab
                 onInspectSourceRuns={(sourceId) => {

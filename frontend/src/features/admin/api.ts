@@ -1,6 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
+import { features } from '@/app/features';
 import { ApiError, networkError, toApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
 import { CSRF_HEADER, csrfToken, needsCsrfToken } from '@/lib/api/csrf';
@@ -130,6 +131,7 @@ export function useAdminStats() {
     queryKey: adminKeys.stats(),
     queryFn: () => adminRequest<AdminStats>('/api/v1/admin/stats'),
     retry: false,
+    enabled: features.adminMonitoring,
   });
 }
 
@@ -150,6 +152,7 @@ export function useAdminMonitorRuns(
     queryFn: () =>
       adminRequest<AdminPageResponse<AdminMonitorRun>>(`/api/v1/admin/monitor-runs?${search}`),
     retry: false,
+    enabled: features.adminMonitoring,
   });
 }
 
@@ -162,6 +165,7 @@ export function useAdminSources(status: string, page: number, size = 20) {
     queryFn: () =>
       adminRequest<AdminPageResponse<AdminSourceRow>>(`/api/v1/admin/sources?${search}`),
     retry: false,
+    enabled: features.adminMonitoring,
   });
 }
 

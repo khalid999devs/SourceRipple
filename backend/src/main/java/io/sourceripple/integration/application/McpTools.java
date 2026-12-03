@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.ai.mcp.annotation.McpTool;
 import org.springframework.ai.mcp.annotation.McpToolParam;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
@@ -25,8 +26,10 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Read-only tools for agents. They call the same services as REST, so a key sees exactly what
  * {@code GET /api/v1/...} would show it. Page text is moved under {@code untrusted_web_content}.
+ * Off unless {@code sourceripple.features.mcp-tools} is true.
  */
 @Component
+@ConditionalOnProperty(name = "sourceripple.features.mcp-tools", havingValue = "true")
 public class McpTools {
 
     static final String UNTRUSTED = "untrusted_web_content";
