@@ -39,7 +39,7 @@ export function HeroSection() {
             every project that depends on it.
           </p>
           <div className="m-ctas">
-            <Button asChild size="xl" shape="pill" className={CTA_CLASS}>
+            <Button asChild variant="gradient" size="xl" shape="pill" className={CTA_CLASS}>
               <Link to="/register">Get started</Link>
             </Button>
           </div>

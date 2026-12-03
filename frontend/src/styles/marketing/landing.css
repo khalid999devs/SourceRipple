@@ -133,8 +133,8 @@
       background: linear-gradient(
         90deg,
         transparent,
-        var(--primary) 35%,
-        var(--violet) 65%,
+        var(--grad-from) 35%,
+        var(--grad-to) 65%,
         transparent
       );
     }
@@ -334,7 +334,13 @@
       left: 12%;
       right: 12%;
       height: 1px;
-      background: linear-gradient(90deg, transparent, var(--primary), transparent);
+      background: linear-gradient(
+        90deg,
+        transparent,
+        var(--grad-from),
+        var(--grad-to),
+        transparent
+      );
     }
 
     .cmp .diff {

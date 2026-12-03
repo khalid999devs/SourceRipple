@@ -1,5 +1,10 @@
 package io.sourceripple.identity.application.access;
 
 public enum ResourceType {
-    PROJECT
+    PROJECT,
+    WATCH,
+    DEPENDENCY,
+    CHANGE,
+    IMPACT,
+    WEBHOOK
 }

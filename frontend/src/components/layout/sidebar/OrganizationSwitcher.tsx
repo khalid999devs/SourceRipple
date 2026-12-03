@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/overlay/dropdown-menu';
+import { BrandIcon } from '@/components/shared/BrandIcon';
 import { useMe } from '@/features/auth/api';
 import { cn } from '@/lib/utils';
 import { usePreferencesStore } from '@/stores/preferences-store';
@@ -37,9 +38,7 @@ export function OrganizationSwitcher({ collapsed }: OrganizationSwitcherProps) {
           collapsed && 'justify-center px-0',
         )}
       >
-        <span className="grid size-7 shrink-0 place-items-center rounded-md bg-ripple-gradient text-xs font-semibold text-primary-foreground">
-          {name.charAt(0).toUpperCase()}
-        </span>
+        <BrandIcon className="shrink-0" />
         {!collapsed && (
           <>
             <span className="min-w-0 flex-1 truncate font-medium">{name}</span>

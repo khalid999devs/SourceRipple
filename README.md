@@ -140,6 +140,34 @@ _The endpoint table is added as controllers ship._
 |---|---|---|
 | | | |
 
+### Receiving webhooks
+
+Each delivery is a JSON `POST` with `X-SR-Event-Id`, `X-SR-Event-Type`, `X-SR-Timestamp` (unix seconds) and
+`X-SR-Signature: v1=<hex HMAC-SHA256(secret, timestamp + "." + rawBody)>`. A receiver should:
+
+1. compute the HMAC over the raw bytes it received and compare it in constant time;
+2. reject timestamps more than 5 minutes from its own clock;
+3. deduplicate by `X-SR-Event-Id`, which stays the same across retries;
+4. answer 2xx quickly. 408, 429, 5xx and network errors are retried after 1 m, 5 m, 30 m, 2 h and 6 h;
+   other 4xx and every 3xx fail at once, and redirects are never followed.
+
+### API keys and MCP
+
+A maintainer creates a project key (`POST /api/v1/projects/{id}/api-keys`). The key `sr_<prefix>_<secret>`
+is shown once, and only its SHA-256 hash is stored. Send it as `Authorization: Bearer sr_…`. A key reads its
+own project's watches, dependencies, changes and impacts. Other projects look missing (404), and a revoked
+key gets 401. People, organizations, webhooks, keys and `/admin` are never reachable with a key.
+
+Agents connect to the Streamable HTTP MCP endpoint at `/mcp` with the same header. The read tools are
+`sourceripple_list_projects`, `sourceripple_list_impacts(projectId, since?, status?)` and
+`sourceripple_get_change(changeId)`. Text copied from monitored pages is returned under
+`untrusted_web_content`.
+
+```json
+{ "mcpServers": { "sourceripple": { "type": "http", "url": "https://<host>/mcp",
+  "headers": { "Authorization": "Bearer sr_…" } } } }
+```
+
 ## Design patterns
 
 | Pattern | Where | Diagram |

@@ -35,6 +35,7 @@ function SheetOverlay({ className, ...props }: ComponentProps<typeof SheetPrimit
 interface SheetContentProps extends ComponentProps<typeof SheetPrimitive.Content> {
   side?: SheetSide;
   showClose?: boolean;
+  overlayClassName?: string;
 }
 
 export function SheetContent({
@@ -42,11 +43,12 @@ export function SheetContent({
   children,
   side = 'right',
   showClose = true,
+  overlayClassName,
   ...props
 }: SheetContentProps) {
   return (
     <SheetPrimitive.Portal>
-      <SheetOverlay />
+      <SheetOverlay className={overlayClassName} />
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(

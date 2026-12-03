@@ -4,6 +4,7 @@ import io.sourceripple.shared.domain.GlobalFetchLimits;
 import io.sourceripple.shared.infrastructure.config.SourceRippleProperties;
 import io.sourceripple.source.application.RobotsPolicyService;
 import io.sourceripple.source.application.fetch.WebFetcher;
+import io.sourceripple.source.application.fetch.WebhookTransport;
 import io.sourceripple.source.domain.AddressPolicy;
 import io.sourceripple.source.domain.UrlCanonicalizer;
 import okhttp3.Dns;
@@ -40,6 +41,20 @@ public class FetchConfig {
                 new RemoteAddressInterceptor(addressPolicy),
                 userAgent(buildProperties.getIfAvailable()));
         return new SafeFetchProxy(http, canonicalizer, robots, limits);
+    }
+
+    @Bean
+    WebhookTransport webhookTransport(
+            GlobalFetchLimits limits,
+            AddressPolicy addressPolicy,
+            UrlCanonicalizer canonicalizer,
+            ObjectProvider<BuildProperties> buildProperties) {
+        OkHttpWebFetcher http = new OkHttpWebFetcher(
+                limits,
+                new GuardedDns(addressPolicy, Dns.SYSTEM),
+                new RemoteAddressInterceptor(addressPolicy),
+                userAgent(buildProperties.getIfAvailable()));
+        return (url, headers, body, timeout) -> http.post(canonicalizer.canonicalize(url).value(), headers, body, timeout);
     }
 
     static String userAgent(BuildProperties build) {

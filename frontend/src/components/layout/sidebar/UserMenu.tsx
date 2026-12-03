@@ -1,4 +1,4 @@
-import { ChevronsUpDown, LogOut, UserRound } from 'lucide-react';
+import { BookOpen, ChevronsUpDown, GitFork, LogOut, UserRound } from 'lucide-react';
 import { Link } from 'react-router';
 
 import {
@@ -11,6 +11,8 @@ import {
 } from '@/components/ui/overlay/dropdown-menu';
 import { useLogout, useMe } from '@/features/auth/api';
 import { cn } from '@/lib/utils';
+
+import { GITHUB_URL } from './nav-items';
 
 interface UserMenuProps {
   collapsed: boolean;
@@ -30,6 +32,7 @@ export function UserMenu({ collapsed }: UserMenuProps) {
   const logout = useLogout();
   const displayName = me?.user?.displayName ?? '';
   const email = me?.user?.email ?? '';
+  const roles = me?.roles?.join(' · ') ?? '';
 
   return (
     <DropdownMenu>
@@ -47,7 +50,7 @@ export function UserMenu({ collapsed }: UserMenuProps) {
           <>
             <span className="flex min-w-0 flex-1 flex-col leading-tight">
               <span className="truncate font-medium">{displayName}</span>
-              <span className="truncate text-xs text-muted-foreground">{email}</span>
+              <span className="truncate font-mono text-[10px] text-muted-foreground">{roles}</span>
             </span>
             <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
           </>
@@ -61,8 +64,20 @@ export function UserMenu({ collapsed }: UserMenuProps) {
         <DropdownMenuItem asChild>
           <Link to="/app/settings">
             <UserRound aria-hidden />
-            Profile and settings
+            Profile
           </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a href={GITHUB_URL + '#readme'} target="_blank" rel="noreferrer">
+            <BookOpen aria-hidden />
+            Docs
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a href={GITHUB_URL} target="_blank" rel="noreferrer">
+            <GitFork aria-hidden />
+            GitHub
+          </a>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={logout.isPending} onSelect={() => logout.mutate()}>

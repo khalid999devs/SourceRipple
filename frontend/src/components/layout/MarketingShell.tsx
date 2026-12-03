@@ -102,7 +102,13 @@ export function MarketingShell() {
                 <Link to="/login">Log in</Link>
               </Button>
             )}
-            <Button asChild size="md" shape="pill" className="max-[720px]:h-[44px]">
+            <Button
+              asChild
+              variant="gradient"
+              size="md"
+              shape="pill"
+              className="max-[720px]:h-[44px]"
+            >
               <Link to="/register">Get started</Link>
             </Button>
             <MarketingMenu stars={stars} me={me ?? null} />

@@ -67,7 +67,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<ApiError> handleConstraintViolation(DataIntegrityViolationException ex) {
-        log.warn("Constraint violation: {}", ex.getMostSpecificCause().getMessage());
+        log.warn("Database constraint rejected a request");
         return respond(
                 ErrorCode.INVALID_TRANSITION,
                 "The request conflicts with a concurrent change. Reload and try again.",

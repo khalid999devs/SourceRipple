@@ -7,6 +7,12 @@ export function HeroSvgField() {
     <>
       <div className="haze" aria-hidden="true" />
       <svg className="field" viewBox="0 0 1800 1800" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="hero-ripple" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="var(--grad-from)" />
+            <stop offset="1" stopColor="var(--grad-to)" />
+          </linearGradient>
+        </defs>
         <g stroke="var(--primary)" strokeOpacity="0.14">
           <circle cx="900" cy="900" r="120" />
           <circle cx="900" cy="900" r="220" />
@@ -24,7 +30,7 @@ export function HeroSvgField() {
           strokeDasharray="1 7"
         />
         <path d={TICKS} stroke="var(--fg-muted)" strokeOpacity="0.28" />
-        <g stroke="var(--primary)" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.6">
+        <g stroke="url(#hero-ripple)" strokeWidth="1.5" strokeLinecap="round" strokeOpacity="0.6">
           <circle
             cx="900"
             cy="900"
@@ -50,15 +56,15 @@ export function HeroSvgField() {
       </svg>
       <svg className="field-nodes" viewBox="0 0 1800 1800" fill="none" aria-hidden="true">
         <g>
-          <circle cx="333" cy="779" r="8" stroke="var(--primary)" strokeOpacity="0.35" />
-          <circle cx="333" cy="779" r="3" fill="var(--primary)" />
+          <circle cx="333" cy="779" r="8" stroke="var(--grad-to)" strokeOpacity="0.4" />
+          <circle cx="333" cy="779" r="3" fill="var(--grad-to)" />
           <text x="348" y="783">
             payments/parameters
           </text>
         </g>
         <g>
-          <circle cx="1541" cy="573" r="8" stroke="var(--primary)" strokeOpacity="0.35" />
-          <circle cx="1541" cy="573" r="3" fill="var(--primary)" />
+          <circle cx="1541" cy="573" r="8" stroke="var(--grad-to)" strokeOpacity="0.4" />
+          <circle cx="1541" cy="573" r="3" fill="var(--grad-to)" />
           <text x="1526" y="577" textAnchor="end">
             nutrition/rate-limits
           </text>
