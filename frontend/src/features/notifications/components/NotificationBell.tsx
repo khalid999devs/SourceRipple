@@ -33,19 +33,25 @@ export function NotificationBell({ collapsed, onNavigate }: NotificationBellProp
           <button
             type="button"
             aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
-            className="relative flex h-9 w-full items-center gap-3 rounded-full px-3.5 text-sm text-muted-foreground transition-colors duration-150 hover:bg-surface-2 hover:text-foreground"
+            className="relative flex h-[30px] w-full items-center gap-2.5 rounded-md px-2 text-[13px] text-foreground/80 transition-colors duration-150 hover:bg-surface-2 hover:text-foreground"
           >
-            <Bell aria-hidden="true" strokeWidth={1.75} className="size-[18px] shrink-0" />
+            <Bell
+              aria-hidden="true"
+              strokeWidth={1.75}
+              className="size-4 shrink-0 text-muted-foreground"
+            />
             <span className={cn('truncate', collapsed && 'sr-only')}>Notifications</span>
-            {unreadCount > 0 && (
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'size-1.5 shrink-0 rounded-full bg-primary',
-                  collapsed ? 'absolute top-2 right-2' : 'ml-auto',
-                )}
-              />
-            )}
+            {unreadCount > 0 &&
+              (collapsed ? (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-primary"
+                />
+              ) : (
+                <span aria-hidden="true" className="ml-auto text-xs text-muted-foreground">
+                  {unreadCount}
+                </span>
+              ))}
           </button>
         </PopoverTrigger>
       </SidebarTooltip>

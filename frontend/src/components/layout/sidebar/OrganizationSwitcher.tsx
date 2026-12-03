@@ -9,7 +9,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/overlay/dropdown-menu';
-import { BrandIcon } from '@/components/shared/BrandIcon';
 import { useMe } from '@/features/auth/api';
 import { cn } from '@/lib/utils';
 import { usePreferencesStore } from '@/stores/preferences-store';
@@ -34,15 +33,17 @@ export function OrganizationSwitcher({ collapsed }: OrganizationSwitcherProps) {
       <DropdownMenuTrigger
         aria-label={`Organization: ${name}`}
         className={cn(
-          'flex h-10 w-full items-center gap-2 rounded-md px-2 text-left text-sm transition-colors duration-150 hover:bg-surface-2',
+          'flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-[13px] transition-colors duration-150 hover:bg-surface-2',
           collapsed && 'justify-center px-0',
         )}
       >
-        <BrandIcon className="shrink-0" />
+        <span className="grid size-5 shrink-0 place-items-center rounded-[5px] bg-primary text-[11px] font-semibold text-primary-foreground">
+          {name.charAt(0).toUpperCase()}
+        </span>
         {!collapsed && (
           <>
             <span className="min-w-0 flex-1 truncate font-medium">{name}</span>
-            <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+            <ChevronsUpDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
           </>
         )}
       </DropdownMenuTrigger>

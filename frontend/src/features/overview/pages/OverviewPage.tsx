@@ -1,5 +1,4 @@
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { DataState } from '@/components/shared/data/DataState';
@@ -9,11 +8,18 @@ import { useMe } from '@/features/auth/api';
 import { organizationProjects, projectSummary, projectWatches } from '@/features/projects/api';
 import { usePreferencesStore } from '@/stores/preferences-store';
 
-import { changeUrl, getRecentChanges, overviewKeys } from '../api';
-import { ProjectCard } from '../components/ProjectCard';
+import { getRecentChanges, overviewKeys } from '../api';
+import { ProjectRows } from '../components/ProjectRows';
+import { RecentChanges } from '../components/RecentChanges';
 import { SourceHealth } from '../components/SourceHealth';
 
-const MAX_CARDS = 6;
+const MAX_ROWS = 8;
+
+function greeting(hour: number) {
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
 
 export function OverviewPage() {
   const { data: me } = useMe();
@@ -44,7 +50,7 @@ export function OverviewPage() {
   };
   const cards = [...visible]
     .sort((left, right) => openFor(right.id ?? '') - openFor(left.id ?? ''))
-    .slice(0, MAX_CARDS);
+    .slice(0, MAX_ROWS);
 
   const summaryReady = projects.isSuccess && summaries.every((query) => query.isSuccess);
   const watchReady = projects.isSuccess && watches.every((query) => query.isSuccess);
@@ -59,6 +65,12 @@ export function OverviewPage() {
     .sort()
     .at(-1);
   const recent = changes.data?.recent ?? [];
+  const fresh = ids.reduce(
+    (total, id) => total + (summaryById.get(id)?.impactsByStatus?.NEW ?? 0),
+    0,
+  );
+  const firstName = me?.user?.displayName?.split(/\s+/)[0] ?? '';
+  const ready = summaryReady && watchReady && Boolean(changes.data);
 
   if (projects.isPending) return <DataState kind="loading" />;
 
@@ -72,61 +84,100 @@ export function OverviewPage() {
       />
     );
 
+  const stats = [
+    { label: 'Open impacts', value: open, note: fresh ? `${fresh} new` : 'none new' },
+    {
+      label: 'Watched sources',
+      value: new Set(allWatches.map((watch) => watch.sourceId)).size,
+      note: failing ? `${failing} failing` : 'all healthy',
+    },
+    { label: 'Changes · 7 days', value: changes.data?.count ?? 0, note: 'across projects' },
+    { label: 'Projects', value: visible.length, note: selected ? 'filtered' : 'active' },
+  ];
+
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-6 p-4 sm:p-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-[22px] font-semibold">Overview</h1>
-          {summaryReady && watchReady && changes.data && (
-            <p className="mt-1 text-sm text-muted-foreground">
-              {open} open {open === 1 ? 'impact' : 'impacts'} · {changes.data.count}{' '}
-              {changes.data.count === 1 ? 'change' : 'changes'} in 7 days · {failing} failing{' '}
-              {failing === 1 ? 'source' : 'sources'}
-            </p>
-          )}
-        </div>
-        {last && (
-          <div className="text-xs text-muted-foreground">
-            Monitoring · last check <RelativeTime at={last} />
-          </div>
-        )}
-      </header>
+    <div className="flex flex-1 flex-col lg:flex-row">
+      <div className="min-w-0 flex-1 space-y-8 px-4 py-6 sm:px-8 sm:py-7">
+        <header>
+          <h1 className="text-[22px] font-semibold tracking-[-0.02em]">
+            {greeting(new Date().getHours())}
+            {firstName && `, ${firstName}`}
+          </h1>
+          <p className="mt-1.5 text-[13.5px] text-muted-foreground">
+            {!ready
+              ? 'Loading your workspace.'
+              : open
+                ? `${open} open ${open === 1 ? 'impact needs' : 'impacts need'} review.`
+                : 'Nothing needs review right now.'}
+            {last && (
+              <>
+                {' '}
+                Last check <RelativeTime at={last} />.
+              </>
+            )}
+          </p>
+        </header>
 
-      {cards.length === 0 ? (
-        <DataState
-          kind="empty"
-          title="No projects yet"
-          detail="Create a project, then watch the pages it depends on."
-          action={
-            <Button asChild size="sm">
-              <Link to="/app/projects">Go to projects</Link>
-            </Button>
-          }
-        />
-      ) : (
-        <section aria-label="Projects" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {cards.map((entry) => (
-            <ProjectCard
-              key={entry.id}
-              id={entry.id ?? ''}
-              name={entry.name ?? ''}
-              summary={summaryById.get(entry.id ?? '')}
-              latest={changes.data?.latestByProject.get(entry.id ?? '')}
-            />
+        <dl className="grid grid-cols-2 overflow-hidden rounded-[10px] border bg-background md:grid-cols-4">
+          {stats.map((stat, index) => (
+            <div
+              key={stat.label}
+              className={`px-[18px] py-4 ${index ? 'border-l' : ''} ${index === 2 ? 'max-md:border-t max-md:border-l-0' : ''} ${index === 3 ? 'max-md:border-t' : ''}`}
+            >
+              <dt className="text-[12.5px] text-muted-foreground">{stat.label}</dt>
+              <dd className="mt-1.5 flex items-baseline gap-2">
+                <span className="text-2xl font-medium tracking-[-0.02em]">
+                  {ready ? stat.value : '–'}
+                </span>
+                <span className="text-xs text-subtle">{ready ? stat.note : ''}</span>
+              </dd>
+            </div>
           ))}
-        </section>
-      )}
+        </dl>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <section className="rounded-xl bg-card">
-          <header className="flex items-center justify-between px-5 py-4">
-            <h2 className="text-sm font-semibold">Recent changes</h2>
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/app/changes">
-                View all
-                <ArrowRight aria-hidden />
-              </Link>
-            </Button>
+        <section>
+          <header className="mb-2 flex items-baseline gap-2 px-1 text-[13px]">
+            <h2 className="font-medium">Projects</h2>
+            <span className="text-subtle">{visible.length}</span>
+            <Link
+              to="/app/projects"
+              className="ml-auto text-muted-foreground transition-colors duration-150 hover:text-foreground"
+            >
+              View all
+            </Link>
+          </header>
+          {cards.length === 0 ? (
+            <DataState
+              kind="empty"
+              title="No projects yet"
+              detail="Create a project, then watch the pages it depends on."
+              action={
+                <Button asChild size="sm">
+                  <Link to="/app/projects">Go to projects</Link>
+                </Button>
+              }
+            />
+          ) : (
+            <ProjectRows
+              rows={cards.map((entry) => ({
+                id: entry.id ?? '',
+                name: entry.name ?? '',
+                summary: summaryById.get(entry.id ?? ''),
+              }))}
+            />
+          )}
+        </section>
+
+        <section>
+          <header className="mb-2 flex items-baseline gap-2 px-1 text-[13px]">
+            <h2 className="font-medium">Recent changes</h2>
+            <span className="text-subtle">{recent.length}</span>
+            <Link
+              to="/app/changes"
+              className="ml-auto text-muted-foreground transition-colors duration-150 hover:text-foreground"
+            >
+              Open changes
+            </Link>
           </header>
           {changes.isError ? (
             <DataState
@@ -138,31 +189,22 @@ export function OverviewPage() {
           ) : changes.isPending ? (
             <DataState kind="loading" />
           ) : recent.length === 0 ? (
-            <p className="border-t px-5 py-6 text-sm text-muted-foreground">
+            <p className="border-t border-hairline px-1 py-5 text-[13px] text-muted-foreground">
               Changes will appear here after a watched page updates.
             </p>
           ) : (
-            <ul>
-              {recent.map((item) => (
-                <li key={item.changeId} className="border-t">
-                  <Link
-                    to={changeUrl(item)}
-                    className="flex items-center justify-between gap-3 px-5 py-3 text-sm transition-colors hover:bg-surface-2"
-                  >
-                    <span className="flex min-w-0 items-center gap-3">
-                      <span aria-hidden className="size-2 shrink-0 rounded-full bg-brand" />
-                      <span className="truncate">{item.canonicalUrl}</span>
-                    </span>
-                    <RelativeTime at={item.occurredAt} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <RecentChanges changes={recent} />
           )}
         </section>
-
-        {watchReady ? <SourceHealth watches={allWatches} /> : <DataState kind="loading" />}
       </div>
+
+      <aside className="border-t px-4 py-6 sm:px-6 lg:w-[340px] lg:shrink-0 lg:border-t-0 lg:border-l">
+        {watchReady ? (
+          <SourceHealth watches={allWatches} latest={recent[0]} />
+        ) : (
+          <DataState kind="loading" />
+        )}
+      </aside>
     </div>
   );
 }
