@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
 
+import { features } from '@/app/features';
 import { useUiStore } from '@/stores/ui-store';
 
 const SEQUENCE_MS = 1000;
@@ -40,6 +41,7 @@ export function useShortcuts(): void {
   const navigate = useNavigate();
 
   useEffect(() => {
+    if (!features.commandPaletteAndShortcuts) return;
     let pendingG = 0;
 
     function onKeyDown(event: KeyboardEvent) {

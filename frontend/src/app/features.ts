@@ -13,6 +13,10 @@ const flags = {
   legalPages: false,
   /** Creating and switching organizations; a new maintainer gets one workspace automatically. */
   multipleOrganizations: false,
+  /** The ⌘K command palette, the search box that opens it and every keyboard shortcut. */
+  commandPaletteAndShortcuts: false,
+  /** The Graph view of the dependency map; the table stays. */
+  dependencyGraph: false,
 };
 
 export const features: Readonly<Record<keyof typeof flags, boolean>> = flags;

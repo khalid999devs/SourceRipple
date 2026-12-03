@@ -29,19 +29,19 @@ Present on the live landing page (window 1), scrolling slowly.
 
 ## 2:00–6:30 · Golden flow live on Render · Ajoy
 Window 1, signed in as the maintainer.
-1. Click **Open dashboard**. Demo Org has three projects: E-commerce, Mobile Checkout and Fitness App. Press **⌘K** once to show the command palette, then Esc.
+1. Click **Open dashboard**. Demo Org has three projects: E-commerce, Mobile Checkout and Fitness App.
 2. Open the payments watch: the baseline version is present and the last run is UNCHANGED.
 3. Window 3 (admin): Demo tab → fixture **v2**.
 4. Window 1: **Check now**. The run row shows **CHANGED**.
 5. Open the change. Diff `customer_id → customer_reference`; the footer counts as ignored noise. Toggle split and unified once.
 6. **Impacts**: **2 NEW** (payment-service, checkout-module). Filter by Fitness App and show **0**.
-7. **Dependencies** → **Graph**: the payments section fans out to both dependencies, and the live edges are amber.
+7. **Dependencies**: the payments section maps to both dependencies, each with its open impact.
 8. **Integrations** → E-commerce webhook → delivery log shows **DELIVERED**. Window 3: Demo tab → receiver events show **signature valid**.
 
 If **Check now** takes more than 10 seconds, say so out loud and carry on. Cold starts are covered in the runbook.
 
 ## 6:30–8:00 · Roles · Ajoy
-1. Window 2 (reviewer): open one of the two NEW impacts. Press **r** to resolve, type a note, then save. The keyboard triage keys are on the `?` sheet.
+1. Window 2 (reviewer): open one of the two NEW impacts. Type a note, then click **Resolve**.
 2. The top bar has no **New watch** button for the reviewer.
 3. Open the payments watch as the reviewer. In the DevTools console, try to delete it:
    `fetch('/api/v1/watches/' + location.pathname.split('/').pop(), {method: 'DELETE', headers: {'X-XSRF-TOKEN': decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)[1])}}).then(r => r.status)` → **403**, and the watch is still there.

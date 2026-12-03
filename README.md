@@ -159,7 +159,9 @@ Some built features are hidden from the interface by the flags in `frontend/src/
 - the webhook **Send test** button;
 - the admin Failing sources and Stats tabs;
 - the privacy and terms pages;
-- creating and switching organizations. A new maintainer gets one workspace automatically, and members are still added in Settings.
+- creating and switching organizations. A new maintainer gets one workspace automatically, and members are still added in Settings;
+- the ⌘K command palette and every keyboard shortcut;
+- the Graph view of the dependency map. The table stays.
 
 ### API keys and MCP
 
