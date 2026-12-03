@@ -7,19 +7,13 @@ import { DataState } from '@/components/shared/data/DataState';
 import { RelativeTime } from '@/components/shared/data/RelativeTime';
 import { StatusBadge } from '@/components/shared/data/StatusBadge';
 import { Button } from '@/components/ui/form/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/components/ui/overlay/dialog';
 import { useMe } from '@/features/auth/api';
 import { useProjectScope } from '@/features/projects/useProjectScope';
+import { isDialogOpen, isTypingTarget } from '@/hooks/useShortcuts';
 import { hasRole } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import { type InboxFilters, usePreferencesStore } from '@/stores/preferences-store';
+import { useUiStore } from '@/stores/ui-store';
 
 import { type Impact, isOpenImpact, projectImpacts } from '../api';
 import { ImpactReviewSheet } from '../components/ImpactReviewSheet';
@@ -137,6 +131,25 @@ export function ImpactInboxPage() {
 
   const previous = selectedIndex > 0 ? filtered[selectedIndex - 1]?.impactId : undefined;
   const next = selectedIndex >= 0 ? filtered[selectedIndex + 1]?.impactId : undefined;
+  const first = filtered[0]?.impactId;
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(event.target)) return;
+      if (isDialogOpen()) return;
+      const target =
+        event.key === 'j'
+          ? (next ?? (selected ? undefined : first))
+          : event.key === 'k'
+            ? previous
+            : undefined;
+      if (!target) return;
+      event.preventDefault();
+      select(target);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   return (
     <section
@@ -385,54 +398,17 @@ function ImpactRow({
 }
 
 function Shortcuts() {
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    function show(event: KeyboardEvent) {
-      if (event.key !== '?' || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (
-        event.target instanceof HTMLElement &&
-        event.target.closest('input,textarea,select,[contenteditable],[role="dialog"]')
-      )
-        return;
-      event.preventDefault();
-      setOpen(true);
-    }
-    window.addEventListener('keydown', show);
-    return () => window.removeEventListener('keydown', show);
-  }, []);
+  const open = useUiStore((state) => state.setShortcutSheetOpen);
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="ml-auto hidden sm:inline-flex">
-          <Keyboard />
-          Keyboard shortcuts <kbd className="rounded border px-1 font-mono">?</kbd>
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Keyboard shortcuts</DialogTitle>
-          <DialogDescription>Navigate the Impact Inbox with your keyboard.</DialogDescription>
-        </DialogHeader>
-        <dl className="grid grid-cols-[auto_1fr] gap-2 text-sm">
-          <dt>
-            <kbd>Tab</kbd>
-          </dt>
-          <dd>Move between controls</dd>
-          <dt>
-            <kbd>Enter</kbd>
-          </dt>
-          <dd>Open the focused impact</dd>
-          <dt>
-            <kbd>Esc</kbd>
-          </dt>
-          <dd>Close the detail panel</dd>
-          <dt>
-            <kbd>?</kbd>
-          </dt>
-          <dd>Show keyboard shortcuts</dd>
-        </dl>
-      </DialogContent>
-    </Dialog>
+    <Button
+      variant="ghost"
+      size="sm"
+      className="ml-auto hidden sm:inline-flex"
+      onClick={() => open(true)}
+    >
+      <Keyboard />
+      Keyboard shortcuts <kbd className="rounded border px-1 font-mono">?</kbd>
+    </Button>
   );
 }

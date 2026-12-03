@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowUpRight, ChevronDown, ChevronUp } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 
 import { DataState } from '@/components/shared/data/DataState';
@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/overlay/sheet';
 import { changesKeys } from '@/features/changes/api';
 import { projectsKeys } from '@/features/projects/api';
+import { isDialogOpen, isTypingTarget } from '@/hooks/useShortcuts';
 
 import {
   type Impact,
@@ -49,6 +50,7 @@ export function ImpactReviewSheet({ id, canReview, close, previous, next }: Prop
       }}
     >
       <SheetContent
+        data-keys="passthrough"
         className="w-full gap-0 sm:max-w-lg xl:top-[52px] xl:h-[calc(100dvh-52px)] xl:w-[600px] xl:max-w-none"
         overlayClassName="xl:top-[52px] xl:bg-transparent"
       >
@@ -101,6 +103,7 @@ function ImpactReview({
   const client = useQueryClient();
   const [note, setNote] = useState(impact.reviewerNote ?? '');
   const [noteError, setNoteError] = useState(false);
+  const noteField = useRef<HTMLTextAreaElement>(null);
   const detailKey = impactsKeys.detail(id);
   const listKey = impactsKeys.project(impact.projectId ?? '');
   const mutation = useMutation({
@@ -171,6 +174,26 @@ function ImpactReview({
   const dependency = impact.displayName ?? impact.externalId;
   const canInvestigate = Boolean(impact.reviewStatus && impact.reviewStatus !== 'INVESTIGATING');
   const canClose = isOpenImpact(impact);
+
+  useEffect(() => {
+    if (!canReview) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(event.target)) return;
+      if (isDialogOpen() || mutation.isPending) return;
+      if (event.key === 'e' && canInvestigate) submit('INVESTIGATING');
+      else if (event.key === 'r' && canClose) submit('RESOLVED');
+      else if (event.key === 'd' && canClose) {
+        if (note.trim()) submit('DISMISSED');
+        else {
+          setNoteError(true);
+          noteField.current?.focus();
+        }
+      } else return;
+      event.preventDefault();
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
   const changeUrl =
     impact.changeId &&
     '/app/changes/' + impact.changeId + (impact.projectId ? '?project=' + impact.projectId : '');
@@ -259,6 +282,7 @@ function ImpactReview({
           <label className="block space-y-2 text-sm font-medium">
             <span>Note</span>
             <textarea
+              ref={noteField}
               maxLength={2000}
               rows={3}
               className="block w-full rounded-md border bg-card p-2 text-sm"
