@@ -48,7 +48,7 @@ export function SidebarItem({
 }: SidebarItemProps) {
   const content = (
     <>
-      <Icon aria-hidden className="size-4 shrink-0" />
+      <Icon aria-hidden strokeWidth={1.75} className="size-[18px] shrink-0" />
       <span className={cn('truncate', collapsed && 'sr-only')}>{label}</span>
     </>
   );
