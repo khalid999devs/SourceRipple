@@ -109,15 +109,10 @@ const MAP_ROWS = [
 export function MapPanel() {
   return (
     <div className="bpanel bmap" aria-hidden="true">
-      <div className="bmap-side">
-        <div className="bmap-org">
-          <span className="ring-mark" />
-          Demo Org
-        </div>
-        <span>Sources</span>
-        <span>Changes</span>
-        <span className="is-active">Dependency Map</span>
-        <span>Impact Inbox</span>
+      <div className="bmap-bar">
+        <span className="ring-mark" />
+        Demo Org
+        <span className="bmap-crumb">/ Dependency Map</span>
       </div>
       <div className="bmap-grid mono">
         <div className="bmap-row is-head">
@@ -127,7 +122,7 @@ export function MapPanel() {
           <span>rate-limits</span>
         </div>
         {MAP_ROWS.map((row) => (
-          <div key={row.name} className={`bmap-row${row.dim ? 'is-dim' : ''}`}>
+          <div key={row.name} className={row.dim ? 'bmap-row is-dim' : 'bmap-row'}>
             <span>{row.name}</span>
             {row.cells.map((cell, index) => (
               <span key={index}>

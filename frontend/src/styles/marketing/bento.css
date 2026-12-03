@@ -14,9 +14,9 @@
     .bgrid {
       display: grid;
       grid-template-columns: 1fr 0.68fr 1fr;
-      grid-template-rows: 400px 230px 400px;
-      gap: 22px;
-      margin-top: 64px;
+      grid-template-rows: 300px 190px 290px;
+      gap: 16px;
+      margin-top: 48px;
     }
 
     .bcard {
@@ -55,26 +55,26 @@
     .bcopy {
       position: relative;
       z-index: 3;
-      max-width: 400px;
-      padding: 40px 44px;
+      max-width: 380px;
+      padding: 30px 34px;
     }
 
     .bico {
-      width: 30px;
-      height: 30px;
+      width: 26px;
+      height: 26px;
       color: #dfe5ee;
     }
 
     .bcopy h3 {
-      margin-top: 22px;
-      font-size: 27px;
+      margin-top: 16px;
+      font-size: 24px;
       font-weight: 400;
       letter-spacing: -0.025em;
     }
 
     .bcopy p {
-      margin-top: 12px;
-      font-size: 17px;
+      margin-top: 8px;
+      font-size: 16px;
       font-weight: 300;
       line-height: 1.5;
       color: var(--fg-muted);
@@ -84,8 +84,8 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      margin-top: 22px;
-      font-size: 17px;
+      margin-top: 16px;
+      font-size: 16px;
       color: var(--fg);
       transition: gap 150ms ease-out;
     }
@@ -148,7 +148,7 @@
 
     .is-watch .bglow.is-violet {
       right: -60px;
-      top: 330px;
+      bottom: 40px;
       width: 300px;
       height: 200px;
       opacity: 0.45;
@@ -156,7 +156,7 @@
 
     .is-watch .bglow.is-blue {
       left: 40px;
-      top: 420px;
+      bottom: 0;
       width: 260px;
       height: 160px;
       opacity: 0.18;
@@ -186,10 +186,10 @@
     }
 
     .bdiff {
-      left: 400px;
+      left: 380px;
       top: -1px;
       right: -1px;
-      height: 300px;
+      height: 232px;
       padding: 12px 0;
       overflow: hidden;
       border-radius: 0 0 0 14px;
@@ -255,9 +255,9 @@
 
     .bwatch-field {
       position: absolute;
-      left: 36px;
-      right: 36px;
-      top: 430px;
+      left: 32px;
+      right: 32px;
+      bottom: 84px;
       z-index: 3;
       display: flex;
       align-items: center;
@@ -295,9 +295,9 @@
 
     .bwatch-meta {
       position: absolute;
-      left: 60px;
-      right: 36px;
-      top: 510px;
+      left: 56px;
+      right: 32px;
+      bottom: 54px;
       z-index: 3;
       font-size: 12px;
       color: var(--fg-subtle);
@@ -307,7 +307,7 @@
       position: absolute;
       left: 0;
       right: 0;
-      bottom: 52px;
+      bottom: 28px;
       height: 156px;
     }
 
@@ -422,48 +422,31 @@
     }
 
     .bmap {
-      left: 400px;
-      top: 90px;
+      left: 380px;
+      top: 64px;
       right: -1px;
       bottom: -1px;
-      display: grid;
-      grid-template-columns: 140px 1fr;
       border-radius: 14px 0 0;
       font-size: 12px;
     }
 
-    .bmap-side {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding: 12px 10px;
-      border-right: 1px solid rgb(255 255 255 / 7%);
-      color: var(--fg-muted);
-    }
-
-    .bmap-side > span {
-      padding: 6px 8px;
-      white-space: nowrap;
-    }
-
-    .bmap-side .is-active {
-      border-radius: 99px;
-      background: #e9edf4;
-      font-weight: 500;
-      color: #07090d;
-    }
-
-    .bmap-org {
+    .bmap-bar {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 4px 6px 10px;
-      color: var(--fg);
+      height: 40px;
+      padding: 0 16px;
+      border-bottom: 1px solid rgb(255 255 255 / 7%);
+      white-space: nowrap;
     }
 
-    .bmap-org .ring-mark {
+    .bmap-bar .ring-mark {
       width: 14px;
       height: 14px;
+    }
+
+    .bmap-crumb {
+      color: var(--fg-subtle);
     }
 
     .bmap-grid {
@@ -473,10 +456,25 @@
 
     .bmap-row {
       display: grid;
-      grid-template-columns: 122px 84px 64px auto;
+      grid-template-columns: minmax(0, 1fr) 80px 56px 76px;
       align-items: center;
       margin-top: 12px;
       white-space: nowrap;
+    }
+
+    .bmap-row > span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (min-width: 1101px) and (max-width: 1320px) {
+      .bmap-row {
+        grid-template-columns: minmax(0, 1fr) 80px 56px;
+      }
+
+      .bmap-row > :nth-child(4) {
+        display: none;
+      }
     }
 
     .bmap-row.is-head {
@@ -550,16 +548,6 @@
         width: 580px;
         transform: translateX(-50%);
       }
-
-      .bwatch-field {
-        top: auto;
-        bottom: 90px;
-      }
-
-      .bwatch-meta {
-        top: auto;
-        bottom: 60px;
-      }
     }
 
     @media (max-width: 720px) {
@@ -619,12 +607,15 @@
       }
 
       .bmap {
-        height: 210px;
+        height: 200px;
         border-bottom: 0;
-        grid-template-columns: 1fr;
       }
 
-      .bmap-side {
+      .bmap-row {
+        grid-template-columns: minmax(0, 1fr) 80px 56px;
+      }
+
+      .bmap-row > :nth-child(4) {
         display: none;
       }
 
