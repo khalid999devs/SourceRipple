@@ -155,13 +155,23 @@ Each delivery is a JSON `POST` with `X-SR-Event-Id`, `X-SR-Event-Type`, `X-SR-Ti
 
 Some built features are hidden from the interface by the flags in `frontend/src/app/features.ts`. Their code, endpoints and tests stay in place, and setting a flag to `true` shows the feature again:
 
-- project API keys and MCP (the endpoints below still work);
+- project API keys and MCP (the API key endpoints below still work);
 - the webhook **Send test** button;
-- the admin Failing sources and Stats tabs;
+- the admin Monitor runs, Failing sources and Stats tabs;
 - the privacy and terms pages;
 - creating and switching organizations. A new maintainer gets one workspace automatically, and members are still added in Settings;
 - the ⌘K command palette and every keyboard shortcut;
 - the Graph view of the dependency map. The table stays.
+
+Three backend features are also switched off by default with properties in `application.yml`. Their classes and tests stay, and the test profile turns them on so CI keeps covering them; `FeatureSwitchesIT` checks they are off by default:
+
+| Property (environment variable) | Switches off |
+|---|---|
+| `sourceripple.features.mcp-tools` (`SOURCERIPPLE_FEATURES_MCP_TOOLS`) | The MCP server at `/mcp` and its tools. API keys still work for the REST API |
+| `sourceripple.features.admin-monitoring` (`SOURCERIPPLE_FEATURES_ADMIN_MONITORING`) | `GET /api/v1/admin/monitor-runs`, `/sources` and `/stats`, and admin watch pause and resume |
+| `sourceripple.features.webhook-test` (`SOURCERIPPLE_FEATURES_WEBHOOK_TEST`) | `POST /api/v1/webhooks/{id}/test` |
+
+Set a variable to `true` to turn its feature back on.
 
 ### API keys and MCP
 
@@ -170,7 +180,7 @@ is shown once, and only its SHA-256 hash is stored. Send it as `Authorization: B
 own project's watches, dependencies, changes and impacts. Other projects look missing (404), and a revoked
 key gets 401. People, organizations, webhooks, keys and `/admin` are never reachable with a key.
 
-Agents connect to the Streamable HTTP MCP endpoint at `/mcp` with the same header. The read tools are
+With `SOURCERIPPLE_FEATURES_MCP_TOOLS=true`, agents connect to the Streamable HTTP MCP endpoint at `/mcp` with the same header. The read tools are
 `sourceripple_list_projects`, `sourceripple_list_impacts(projectId, since?, status?)` and
 `sourceripple_get_change(changeId)`. Text copied from monitored pages is returned under
 `untrusted_web_content`.

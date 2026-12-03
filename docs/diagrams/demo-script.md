@@ -45,8 +45,8 @@ If **Check now** takes more than 10 seconds, say so out loud and carry on. Cold 
 2. The top bar has no **New watch** button for the reviewer.
 3. Open the payments watch as the reviewer. In the DevTools console, try to delete it:
    `fetch('/api/v1/watches/' + location.pathname.split('/').pop(), {method: 'DELETE', headers: {'X-XSRF-TOKEN': decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)[1])}}).then(r => r.status)` → **403**, and the watch is still there.
-4. Window 3 (admin): the Users tab shows roles, and the Monitor runs tab lists the run from step 4 of the golden flow.
-5. Window 2: open `/app/admin` as the reviewer and get the forbidden page. Then in the console, `fetch('/api/v1/admin/monitor-runs').then(r => r.status)` → **403**.
+4. Window 3 (admin): the Users tab shows each account's roles.
+5. Window 2: open `/app/admin` as the reviewer and get the forbidden page. Then in the console, `fetch('/api/v1/admin/users').then(r => r.status)` → **403**.
 
 ## 8:00–9:00 · Patterns and errors · Ajoy
 1. Open [docs/diagrams](README.md) and show one class diagram (Proxy is the clearest), then the table of all six with their tests.

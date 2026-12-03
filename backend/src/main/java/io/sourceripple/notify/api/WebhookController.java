@@ -61,11 +61,6 @@ class WebhookController {
         webhooks.delete(id);
     }
 
-    @PostMapping("/webhooks/{id}/test")
-    WebhookDeliveryResponse test(@PathVariable UUID id) {
-        return webhooks.ping(id);
-    }
-
     @GetMapping("/webhooks/{id}/deliveries")
     PageResponse<WebhookDeliveryResponse> deliveries(@PathVariable UUID id,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
