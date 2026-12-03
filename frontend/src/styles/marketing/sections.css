@@ -106,7 +106,7 @@
     }
 
     .sections li.is-changed span {
-      color: var(--primary);
+      color: var(--violet);
     }
 
     .sections li.is-ignored {
