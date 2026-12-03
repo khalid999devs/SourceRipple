@@ -27,4 +27,9 @@ public class ProjectOrganizationResolver implements OrganizationResolver {
     public Optional<UUID> organizationOf(UUID projectId) {
         return projects.findOrganizationIdById(projectId);
     }
+
+    @Override
+    public boolean belongsToProject(UUID resourceId, UUID projectId) {
+        return resourceId.equals(projectId);
+    }
 }

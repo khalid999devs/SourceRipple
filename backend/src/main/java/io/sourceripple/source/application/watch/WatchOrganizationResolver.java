@@ -25,4 +25,9 @@ public class WatchOrganizationResolver implements OrganizationResolver {
     public Optional<UUID> organizationOf(UUID watchId) {
         return watches.findOrganizationIdById(watchId);
     }
+
+    @Override
+    public boolean belongsToProject(UUID resourceId, UUID projectId) {
+        return watches.existsByIdAndProjectId(resourceId, projectId);
+    }
 }

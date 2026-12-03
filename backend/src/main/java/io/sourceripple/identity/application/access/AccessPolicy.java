@@ -6,6 +6,7 @@ import io.sourceripple.shared.api.error.status.NotFoundException;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.Authentication;
@@ -24,11 +25,11 @@ public class AccessPolicy {
     }
 
     public void requireMember(UUID organizationId) {
-        requireMembership(organizationId, currentUser());
+        requireMembership(organizationId, peopleOnly(currentUser()));
     }
 
     public void requireOwner(UUID organizationId) {
-        AuthenticatedUser user = currentUser();
+        AuthenticatedUser user = peopleOnly(currentUser());
         requireMembership(organizationId, user);
         if (!memberships.isOwner(organizationId, user.getId())) {
             throw new ForbiddenException("Only the organization owner can do this.");
@@ -36,33 +37,32 @@ public class AccessPolicy {
     }
 
     public void requireProjectMember(UUID projectId) {
-        requireMembership(resolve(ResourceType.PROJECT, projectId), currentUser());
+        require(ResourceType.PROJECT, projectId);
     }
 
     public void requireWatchMember(UUID watchId) {
-        requireMembership(resolve(ResourceType.WATCH, watchId), currentUser());
+        require(ResourceType.WATCH, watchId);
     }
 
     public void requireDependencyMember(UUID dependencyId) {
-        requireMembership(resolve(ResourceType.DEPENDENCY, dependencyId), currentUser());
+        require(ResourceType.DEPENDENCY, dependencyId);
     }
 
     public void requireChangeMember(UUID changeId) {
-        requireMembership(resolve(ResourceType.CHANGE, changeId), currentUser());
+        require(ResourceType.CHANGE, changeId);
     }
 
     public void requireImpactMember(UUID impactId) {
-        requireMembership(resolve(ResourceType.IMPACT, impactId), currentUser());
+        require(ResourceType.IMPACT, impactId);
     }
 
     public void requireWebhookMember(UUID webhookId) {
-        requireMembership(resolve(ResourceType.WEBHOOK, webhookId), currentUser());
+        require(ResourceType.WEBHOOK, webhookId);
     }
 
     public void requireProjectWriter(UUID projectId) {
-        AuthenticatedUser user = currentUser();
-        requireMembership(resolve(ResourceType.PROJECT, projectId), user);
-        requireRole(user, RoleName.MAINTAINER);
+        require(ResourceType.PROJECT, projectId);
+        requireRole(currentUser(), RoleName.MAINTAINER);
     }
 
     public boolean canWriteProject(UUID projectId) {
@@ -76,6 +76,33 @@ public class AccessPolicy {
             throw notFound();
         }
         return resolver.organizationOf(resourceId).orElseThrow(AccessPolicy::notFound);
+    }
+
+    /** The project an API key is limited to; empty for people signed in with a session. */
+    public Optional<UUID> keyProject() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && authentication.getPrincipal() instanceof ApiKeyPrincipal key
+                ? Optional.of(key.projectId()) : Optional.empty();
+    }
+
+    private void require(ResourceType type, UUID resourceId) {
+        AuthenticatedUser user = currentUser();
+        if (user instanceof ApiKeyPrincipal key) {
+            OrganizationResolver resolver = resolvers.get(type);
+            if (resolver == null || resourceId == null || !resolver.belongsToProject(resourceId, key.projectId())) {
+                throw notFound();
+            }
+            return;
+        }
+        requireMembership(resolve(type, resourceId), user);
+    }
+
+    /** Organizations and members are never reachable with a project key. */
+    private static AuthenticatedUser peopleOnly(AuthenticatedUser user) {
+        if (user instanceof ApiKeyPrincipal) {
+            throw notFound();
+        }
+        return user;
     }
 
     private void requireMembership(UUID organizationId, AuthenticatedUser user) {

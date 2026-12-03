@@ -25,4 +25,9 @@ class DependencyOrganizationResolver implements OrganizationResolver {
     public Optional<UUID> organizationOf(UUID dependencyId) {
         return dependencies.findOrganizationIdById(dependencyId);
     }
+
+    @Override
+    public boolean belongsToProject(UUID resourceId, UUID projectId) {
+        return dependencies.existsByIdAndWatchProjectId(resourceId, projectId);
+    }
 }
