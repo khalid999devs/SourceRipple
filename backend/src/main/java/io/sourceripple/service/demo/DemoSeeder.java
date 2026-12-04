@@ -13,7 +13,7 @@ import io.sourceripple.service.dependency.DependencyService;
 import io.sourceripple.service.fetch.UrlCanonicalizer;
 import io.sourceripple.service.notification.ImpactNotification;
 import io.sourceripple.service.watch.WatchService;
-import io.sourceripple.service.webhook.WebhookEndpointService;
+import io.sourceripple.service.webhook.WebhookService;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
@@ -37,11 +37,11 @@ public class DemoSeeder {
     private final SourceRippleProperties properties;
     private final DependencyService dependencies;
     private final UrlCanonicalizer urls;
-    private final WebhookEndpointService webhooks;
+    private final WebhookService webhooks;
 
     public DemoSeeder(DemoAccounts accounts, DemoWorkspace workspace, WatchService watches,
             SourceRippleProperties properties, DependencyService dependencies, UrlCanonicalizer urls,
-            WebhookEndpointService webhooks) {
+            WebhookService webhooks) {
         this.accounts = accounts;
         this.workspace = workspace;
         this.watches = watches;

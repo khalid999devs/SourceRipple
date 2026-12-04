@@ -5,7 +5,7 @@ import io.sourceripple.dto.webhook.CreateWebhookRequest;
 import io.sourceripple.dto.webhook.UpdateWebhookRequest;
 import io.sourceripple.dto.webhook.WebhookDeliveryResponse;
 import io.sourceripple.dto.webhook.WebhookResponse;
-import io.sourceripple.service.webhook.WebhookEndpointService;
+import io.sourceripple.service.webhook.WebhookService;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -27,9 +27,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1")
 class WebhookController {
 
-    private final WebhookEndpointService webhooks;
+    private final WebhookService webhooks;
 
-    WebhookController(WebhookEndpointService webhooks) {
+    WebhookController(WebhookService webhooks) {
         this.webhooks = webhooks;
     }
 

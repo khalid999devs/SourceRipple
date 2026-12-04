@@ -32,7 +32,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-public class WebhookEndpointService {
+public class WebhookService {
 
     private static final Set<String> EVENT_TYPES = Set.of(ImpactNotification.EVENT_TYPE, SourceChangeNotification.EVENT_TYPE);
 
@@ -46,7 +46,7 @@ public class WebhookEndpointService {
     private final boolean allowPlainHttp;
     private final SecureRandom random = new SecureRandom();
 
-    public WebhookEndpointService(WebhookEndpointRepository endpoints, WebhookDeliveryRepository deliveries,
+    public WebhookService(WebhookEndpointRepository endpoints, WebhookDeliveryRepository deliveries,
             SecretCipher cipher, UrlCanonicalizer urls, AccessPolicy access, EntityManager entities, Clock clock,
             SourceRippleProperties properties) {
         this.endpoints = endpoints;
@@ -78,14 +78,14 @@ public class WebhookEndpointService {
     @Transactional(readOnly = true)
     public WebhookResponse get(UUID id) {
         access.requireWebhookMember(id);
-        return WebhookResponse.from(endpoints.findById(id).orElseThrow(WebhookEndpointService::notFound));
+        return WebhookResponse.from(endpoints.findById(id).orElseThrow(WebhookService::notFound));
     }
 
     @PreAuthorize("hasRole('MAINTAINER')")
     @Transactional
     public WebhookResponse update(UUID id, UpdateWebhookRequest request) {
         access.requireWebhookMember(id);
-        WebhookEndpoint endpoint = endpoints.findByIdForUpdate(id).orElseThrow(WebhookEndpointService::notFound);
+        WebhookEndpoint endpoint = endpoints.findByIdForUpdate(id).orElseThrow(WebhookService::notFound);
         endpoint.update(request.url() == null ? null : url(request.url()),
                 request.eventTypes() == null ? null : eventTypes(request.eventTypes()), request.enabled());
         return WebhookResponse.from(endpoint);
@@ -95,7 +95,7 @@ public class WebhookEndpointService {
     @Transactional
     public void delete(UUID id) {
         access.requireWebhookMember(id);
-        endpoints.delete(endpoints.findByIdForUpdate(id).orElseThrow(WebhookEndpointService::notFound));
+        endpoints.delete(endpoints.findByIdForUpdate(id).orElseThrow(WebhookService::notFound));
     }
 
     @Transactional(readOnly = true)

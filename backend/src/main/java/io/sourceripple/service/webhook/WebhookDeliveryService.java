@@ -44,14 +44,14 @@ import tools.jackson.databind.json.JsonMapper;
  */
 @Service
 @Transactional(propagation = Propagation.NEVER)
-public class DeliveryService {
+public class WebhookDeliveryService {
 
     static final List<Duration> BACKOFF = List.of(Duration.ofMinutes(1), Duration.ofMinutes(5),
             Duration.ofMinutes(30), Duration.ofHours(2), Duration.ofHours(6));
     private static final Duration LEASE = Duration.ofMinutes(1);
     private static final Set<DeliveryState> DUE = EnumSet.of(QUEUED, RETRYING, DELIVERING);
     private static final int BATCH = 50;
-    private static final Logger log = LoggerFactory.getLogger(DeliveryService.class);
+    private static final Logger log = LoggerFactory.getLogger(WebhookDeliveryService.class);
 
     private final WebhookDeliveryRepository deliveries;
     private final WebhookEndpointRepository endpoints;
@@ -66,7 +66,7 @@ public class DeliveryService {
     private final int maxAttempts;
     private final SourceRippleMetrics metrics;
 
-    public DeliveryService(WebhookDeliveryRepository deliveries, WebhookEndpointRepository endpoints,
+    public WebhookDeliveryService(WebhookDeliveryRepository deliveries, WebhookEndpointRepository endpoints,
             WebhookTransport transport, WebhookSigner signer, SecretCipher cipher, NotificationService notifications,
             JsonMapper json, PlatformTransactionManager transactions, Clock clock, SourceRippleProperties properties) {
         this(deliveries, endpoints, transport, signer, cipher, notifications, json, transactions, clock, properties,
@@ -74,7 +74,7 @@ public class DeliveryService {
     }
 
     @Autowired
-    public DeliveryService(WebhookDeliveryRepository deliveries, WebhookEndpointRepository endpoints,
+    public WebhookDeliveryService(WebhookDeliveryRepository deliveries, WebhookEndpointRepository endpoints,
             WebhookTransport transport, WebhookSigner signer, SecretCipher cipher, NotificationService notifications,
             JsonMapper json, PlatformTransactionManager transactions, Clock clock, SourceRippleProperties properties,
             SourceRippleMetrics metrics) {

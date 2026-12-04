@@ -6,14 +6,11 @@ import org.springframework.http.CacheControl;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/**
- * Vite puts a content hash in every file name under {@code /assets}, so those files never change and can be
- * cached for a year. {@code index.html} is served by the default handler and stays uncached, so a new deploy
- * is picked up on the next page load.
- */
 @Configuration(proxyBeanMethods = false)
-public class StaticAssetCaching implements WebMvcConfigurer {
+public class WebConfig implements WebMvcConfigurer {
 
+    // Vite adds a content hash to every file name in /assets, so those files can be cached for a year.
+    // index.html is not cached, so a new deploy shows up on the next page load.
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/assets/**")

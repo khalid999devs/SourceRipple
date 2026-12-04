@@ -21,7 +21,7 @@ import io.sourceripple.service.monitor.CheckOutcomeService.Failure;
 import io.sourceripple.service.monitor.MonitorScheduler.BaselineProgress;
 import io.sourceripple.service.monitor.MonitorScheduler.Claim;
 import io.sourceripple.service.monitor.MonitorScheduler.Work;
-import io.sourceripple.service.webhook.DeliveryService;
+import io.sourceripple.service.webhook.WebhookDeliveryService;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -48,12 +48,12 @@ public class MonitorService {
     private final SourceAdapterFactory adapters;
     private final ContentInspector inspector;
     private final HostPacer hostPacer;
-    private final DeliveryService deliveries;
+    private final WebhookDeliveryService deliveries;
     private final SourceRippleMetrics metrics;
 
     public MonitorService(MonitorScheduler scheduler, CheckOutcomeService outcomes, WebFetcher fetcher,
             SourceAdapterFactory adapters, ContentInspector inspector, HostPacer hostPacer,
-            DeliveryService deliveries, SourceRippleMetrics metrics) {
+            WebhookDeliveryService deliveries, SourceRippleMetrics metrics) {
         this.scheduler = scheduler;
         this.outcomes = outcomes;
         this.fetcher = fetcher;
