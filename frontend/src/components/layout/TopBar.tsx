@@ -39,6 +39,7 @@ export function TopBar() {
           <button
             type="button"
             onClick={toggleSidebar}
+            aria-expanded={!collapsed}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             className="-ml-1.5 grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-surface-2 hover:text-foreground"
           >
