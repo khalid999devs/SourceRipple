@@ -189,7 +189,7 @@ Each delivery is a JSON `POST` with `X-SR-Event-Id`, `X-SR-Event-Type`, `X-SR-Ti
 
 ### Features hidden in the web app
 
-Some built features are hidden from the interface by the flags in `frontend/src/app/features.ts`. Their code, endpoints and tests stay in place, and setting a flag to `true` shows the feature again:
+Some built features are hidden from the interface by the flags in `frontend/src/app/features.ts`. Their code and endpoints stay in place, and setting a flag to `true` shows the feature again:
 
 - project API keys and MCP (the API key endpoints below still work);
 - the webhook **Send test** button;
