@@ -16,7 +16,7 @@ export function RecentChanges({ changes }: { changes: Change[] }) {
           <li key={item.changeId}>
             <Link
               to={changeUrl(item)}
-              className="flex h-11 items-center gap-3 border-b border-hairline px-1 transition-colors duration-150 hover:bg-surface-2"
+              className="flex h-11 items-center gap-3 border-b border-hairline transition-colors duration-150 hover:bg-surface-2"
             >
               <StatusRing tone="new" />
               <span className="shrink-0 font-medium">{path}</span>

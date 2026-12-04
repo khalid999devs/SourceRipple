@@ -165,14 +165,18 @@ export const router = createBrowserRouter([
                     Component: m.IntegrationsPage,
                   })),
               },
-              {
-                path: 'notifications',
-                handle: crumb('Notifications'),
-                lazy: () =>
-                  import('@/features/notifications/pages/NotificationsPage').then((m) => ({
-                    Component: m.NotificationsPage,
-                  })),
-              },
+              ...(features.inAppNotifications
+                ? [
+                    {
+                      path: 'notifications',
+                      handle: crumb('Notifications'),
+                      lazy: () =>
+                        import('@/features/notifications/pages/NotificationsPage').then((m) => ({
+                          Component: m.NotificationsPage,
+                        })),
+                    },
+                  ]
+                : []),
               {
                 path: 'settings',
                 handle: crumb('Settings'),

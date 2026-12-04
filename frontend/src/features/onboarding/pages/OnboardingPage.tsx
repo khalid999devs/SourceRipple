@@ -90,7 +90,6 @@ export function OnboardingPage() {
         await navigate(`/app/watches/${data.watchId}`);
       }
     },
-    onError: notifyError,
   });
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -160,7 +159,7 @@ export function OnboardingPage() {
                   <span
                     className={cn(
                       'grid size-5 shrink-0 place-items-center rounded-full border font-mono text-[11px]',
-                      index === step && 'border-primary bg-primary text-primary-foreground',
+                      index === step && 'border-primary bg-primary-solid text-primary-foreground',
                       index < step && 'border-primary/40 bg-primary/10 text-primary',
                     )}
                   >
@@ -237,7 +236,7 @@ export function OnboardingPage() {
                         value={description}
                         maxLength={1000}
                         onChange={(event) => setDescription(event.target.value)}
-                        className="min-h-16 rounded-md border bg-card p-3"
+                        className="min-h-16 rounded-md border border-input bg-card p-3"
                       />
                     </label>
                   </>

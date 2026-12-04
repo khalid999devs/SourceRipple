@@ -14,7 +14,6 @@ import {
 import { projectsKeys } from '@/features/projects/api';
 import { api } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
-import { notifyError } from '@/lib/notify';
 
 type Project = components['schemas']['ProjectResponse'];
 type EditorMode = 'create' | 'edit' | 'archive';
@@ -53,7 +52,6 @@ export function ProjectEditor({
       await client.invalidateQueries({ queryKey: projectsKeys.all });
       onClose();
     },
-    onError: notifyError,
   });
 
   return (
@@ -93,7 +91,7 @@ export function ProjectEditor({
               <label className="grid gap-2 text-sm">
                 Description (optional)
                 <textarea
-                  className="min-h-20 rounded-md border bg-background p-2"
+                  className="min-h-20 rounded-md border border-input bg-background p-2"
                   maxLength={1000}
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}

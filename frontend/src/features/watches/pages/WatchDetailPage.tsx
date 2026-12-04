@@ -26,7 +26,6 @@ import { projectsKeys } from '@/features/projects/api';
 import { ApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
-import { notifyError } from '@/lib/notify';
 import { hasRole } from '@/lib/roles';
 
 import { watchVersions } from '../api';
@@ -76,6 +75,7 @@ export function WatchDetailPage() {
   const check = useMutation({
     mutationFn: async () =>
       (await api.POST('/api/v1/watches/{watchId}/check', { params: { path } })).data ?? null,
+    meta: { errorShownInline: true },
     onSuccess: async () => {
       await Promise.all([
         invalidate(),
@@ -91,7 +91,6 @@ export function WatchDetailPage() {
       setDialog(undefined);
       await invalidate();
     },
-    onError: notifyError,
   });
   const remove = useMutation({
     mutationFn: () => api.DELETE('/api/v1/watches/{watchId}', { params: { path } }),
@@ -106,7 +105,6 @@ export function WatchDetailPage() {
         { replace: true },
       );
     },
-    onError: notifyError,
   });
   if (watch.isPending) return <DataState kind="loading" />;
   if (watch.isError)
@@ -126,7 +124,7 @@ export function WatchDetailPage() {
   const canEdit = hasRole(me?.roles, 'MAINTAINER');
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 py-5 lg:px-8 lg:py-7">
+    <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 py-5 lg:px-8 lg:py-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -520,7 +518,7 @@ function WatchEditor({
           <label className="grid gap-2 text-sm">
             Mode
             <select
-              className="h-9 rounded-md border bg-background px-2"
+              className="h-9 rounded-md border border-input bg-background px-2"
               value={mode}
               onChange={(event) =>
                 setMode(event.target.value === 'SECTIONS' ? 'SECTIONS' : 'WHOLE_PAGE')

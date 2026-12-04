@@ -29,7 +29,7 @@ export function OrganizationSwitcher({ collapsed }: OrganizationSwitcherProps) {
     organizations[0];
   const name = active?.name ?? 'No organization';
   const badge = (
-    <span className="grid size-5 shrink-0 place-items-center rounded-[5px] bg-primary text-[11px] font-semibold text-primary-foreground">
+    <span className="grid size-5 shrink-0 place-items-center rounded-[5px] bg-primary-solid text-[11px] font-semibold text-primary-foreground">
       {name.charAt(0).toUpperCase()}
     </span>
   );

@@ -286,7 +286,7 @@ function ImpactReview({
               ref={noteField}
               maxLength={2000}
               rows={3}
-              className="block w-full rounded-md border bg-card p-2 text-sm"
+              className="block w-full rounded-md border border-input bg-card p-2 text-sm"
               aria-invalid={noteError}
               aria-describedby="impact-note-help"
               value={note}

@@ -19,6 +19,7 @@ export function TopBar() {
   const { pathname } = useLocation();
   const setMobileNavOpen = useUiStore((state) => state.setMobileNavOpen);
   const canCreateWatch = hasRole(me?.roles, 'MAINTAINER');
+  const inOrganization = Boolean(me?.organizations?.length);
   const toggleSidebar = usePreferencesStore((state) => state.toggleSidebar);
   const { collapsed, wide } = useSidebarCollapsed();
   const isDetail = /^\/app\/(projects|watches|changes)\/[^/]+/.test(pathname);
@@ -38,13 +39,14 @@ export function TopBar() {
           <button
             type="button"
             onClick={toggleSidebar}
+            aria-expanded={!collapsed}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             className="-ml-1.5 grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-surface-2 hover:text-foreground"
           >
             <PanelLeft aria-hidden className="size-4" />
           </button>
         )}
-        {isDetail ? <Breadcrumbs /> : <ProjectSwitcher />}
+        {isDetail ? <Breadcrumbs /> : inOrganization && <ProjectSwitcher />}
       </div>
 
       <div className="flex min-w-0 justify-center">

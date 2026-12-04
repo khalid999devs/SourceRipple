@@ -11,7 +11,7 @@ export function NotificationsPage() {
   const unreadCount = data?.unreadCount ?? 0;
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 py-5 lg:px-8 lg:py-7">
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-5 lg:px-8 lg:py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-[22px] font-semibold">Notifications</h1>

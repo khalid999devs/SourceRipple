@@ -13,6 +13,7 @@ public final class Fixtures {
             if (in == null) {
                 throw new IllegalArgumentException("No fixture named " + name);
             }
+
             return in.readAllBytes();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
