@@ -114,11 +114,27 @@ or on the internal scheduler thread:
 
 | Path | Contents |
 |---|---|
-| `backend/` | Spring Boot (Java 21, Maven), modules under `io.sourceripple.*` |
+| `backend/` | Spring Boot (Java 21, Maven), layered packages under `io.sourceripple` (see below) |
 | `frontend/` | React 19 + TypeScript + Vite SPA (pnpm) |
 | `infra/` | Prometheus, Grafana provisioning, Cloud Run notes |
 | `docs/` | Product requirements, development plan, diagrams |
 | `scripts/` | Git hooks |
+
+**Backend packages**
+
+```
+backend/src/main/java/io/sourceripple/
+├─ config/              Spring configuration, security chains, properties
+├─ controller/          REST controllers
+├─ dto/<feature>/       request and response records
+├─ entity/              JPA entities and their enums
+├─ exception/           error codes, exceptions and the global handler
+├─ repository/          Spring Data repositories
+├─ security/            access checks, login and session helpers
+└─ service/<feature>/   business logic, one folder per feature
+```
+
+Tests follow the same features and are grouped by type first, in `unit/`, `integration/` and `repository/`.
 
 ## Data model
 
@@ -144,7 +160,6 @@ erDiagram
   PROJECTS ||--o{ WEBHOOK_ENDPOINTS : has
   WEBHOOK_ENDPOINTS ||--o{ WEBHOOK_DELIVERIES : attempts
   CHANGE_EVENTS ||--o{ WEBHOOK_DELIVERIES : "delivered as"
-  PROJECTS ||--o{ API_KEYS : has
   SOURCES ||--o{ MONITOR_RUNS : runs
   USERS ||--o{ NOTIFICATIONS : receives
 ```
@@ -159,17 +174,15 @@ REST under `/api/v1` (JSON, camelCase, UUID IDs, ISO-8601 UTC). Interactive docs
 | `AuthController` | `/api/v1/auth/register`, `/login`, `/me` | Register, sign in, current user |
 | `OrganizationController`, `MemberController` | `/api/v1/organizations/{id}`, `/members` | Organization and its members |
 | `ProjectController` | `/api/v1/organizations/{id}/projects`, `/api/v1/projects/{id}` | Project CRUD and summary |
-| `WatchController` | `/api/v1/projects/{id}/watches`, `/api/v1/watches/{id}` | Source CRUD, preview, sections, **Check now** |
-| `ChangeController` | `/api/v1/projects/{id}/changes`, `/api/v1/changes/{id}`, `/api/v1/watches/{id}/versions`, `/runs` | Change evidence and history |
+| `WatchController` | `/api/v1/projects/{id}/watches`, `/api/v1/watches/{id}`, `/versions`, `/runs` | Source CRUD, preview, sections, history, **Check now** |
+| `ChangeController` | `/api/v1/projects/{id}/changes`, `/api/v1/changes/{id}` | Change evidence |
 | `DependencyController` | `/api/v1/projects/{id}/dependencies`, `/api/v1/dependencies/{id}` | Dependency CRUD |
 | `ImpactController` | `/api/v1/projects/{id}/impacts`, `/api/v1/impacts/{id}` | List impacts and change their review status |
 | `NotificationController` | `/api/v1/notifications` | In-app notifications (hidden in the web app) |
 | `WebhookController` | `/api/v1/projects/{id}/webhooks`, `/api/v1/webhooks/{id}` | Webhook CRUD and delivery log |
-| `AdminController` | `/api/v1/admin/users`, `/demo/fixture` | Users, roles and demo controls |
+| `AdminController` | `/api/v1/admin/users` | Users and roles |
 | `SchedulerController` | `/internal/scheduler/tick` | External scheduler tick (tick token) |
-| `DemoController`, `DemoReceiverController` | `/demo/vendor/*`, `/demo/receiver` | Demo kit, only when enabled |
-
-`ApiKeyController`, `AdminMonitoringController` and `WebhookTestController` exist too, but are off by default (see below).
+| `DemoController` | `/demo/vendor/*`, `/demo/receiver`, `/api/v1/admin/demo/fixture`, `/api/v1/admin/demo/receiver/events` | Demo kit, only when enabled |
 
 **CRUD at a glance:** `POST` creates (201 with a `Location` header), `GET` reads, `PATCH` or `PUT` updates, and `DELETE` removes (204).
 
@@ -190,42 +203,13 @@ Each delivery is a JSON `POST` with `X-SR-Event-Id`, `X-SR-Event-Type`, `X-SR-Ti
 
 Some built features are hidden from the interface by the flags in `frontend/src/app/features.ts`. Their code and endpoints stay in place, and setting a flag to `true` shows the feature again:
 
-- project API keys and MCP;
 - the notifications page, the sidebar bell and the **Notify on change** option on a new watch. In-app notifications are still recorded;
-- the webhook **Send test** button;
-- the admin Monitor runs, Failing sources and Stats tabs;
 - the privacy and terms pages;
 - creating and switching organizations. A new maintainer gets one workspace automatically, and members are still added in Settings;
 - the ⌘K command palette and every keyboard shortcut;
 - the Graph view of the dependency map. The table stays.
 
-Four backend features are also switched off by default with properties in `application.yml`. Their classes stay so they can be switched back on later:
-
-| Property (environment variable) | Switches off |
-|---|---|
-| `sourceripple.features.mcp-tools` (`SOURCERIPPLE_FEATURES_MCP_TOOLS`) | The MCP server at `/mcp` and its tools. It also needs `api-keys` |
-| `sourceripple.features.admin-monitoring` (`SOURCERIPPLE_FEATURES_ADMIN_MONITORING`) | `GET /api/v1/admin/monitor-runs`, `/sources` and `/stats`, and admin watch pause and resume |
-| `sourceripple.features.webhook-test` (`SOURCERIPPLE_FEATURES_WEBHOOK_TEST`) | `POST /api/v1/webhooks/{id}/test` |
-| `sourceripple.features.api-keys` (`SOURCERIPPLE_FEATURES_API_KEYS`) | `/api/v1/projects/{id}/api-keys`, `/api/v1/api-keys/{id}` and sign-in with `Authorization: Bearer sr_…` |
-
-Set a variable to `true` to turn its feature back on.
-
-### API keys and MCP (both switched off)
-
-With `SOURCERIPPLE_FEATURES_API_KEYS=true`, a maintainer creates a project key (`POST /api/v1/projects/{id}/api-keys`). The key `sr_<prefix>_<secret>`
-is shown once, and only its SHA-256 hash is stored. Send it as `Authorization: Bearer sr_…`. A key reads its
-own project's watches, dependencies, changes and impacts. Other projects look missing (404), and a revoked
-key gets 401. People, organizations, webhooks, keys and `/admin` are never reachable with a key.
-
-With `SOURCERIPPLE_FEATURES_MCP_TOOLS=true` as well, agents connect to the Streamable HTTP MCP endpoint at `/mcp` with the same header. The read tools are
-`sourceripple_list_projects`, `sourceripple_list_impacts(projectId, since?, status?)` and
-`sourceripple_get_change(changeId)`. Text copied from monitored pages is returned under
-`untrusted_web_content`.
-
-```json
-{ "mcpServers": { "sourceripple": { "type": "http", "url": "https://<host>/mcp",
-  "headers": { "Authorization": "Bearer sr_…" } } } }
-```
+API keys, the MCP server, the webhook test ping and the admin monitoring endpoints were removed from the backend. Migration `V9` drops the `api_keys` table.
 
 ## Design patterns
 
@@ -270,21 +254,21 @@ Demo accounts: the seeder creates `maintainer@demo.local` and `reviewer@demo.loc
 
 | Suite | Naming | Runner | Command |
 |---|---|---|---|
-| Unit (service layer, JUnit 5 + Mockito) | `*Test` | Surefire | `cd backend && ./mvnw test` |
-| Integration (MockMvc + Testcontainers PostgreSQL) | `*IT` | Failsafe | `cd backend && ./mvnw verify` |
+| Unit (`unit/`, JUnit 5 + Mockito) | `*Test` | Surefire | `cd backend && ./mvnw test` |
+| Integration and repository (`integration/`, `repository/`, MockMvc + Testcontainers PostgreSQL) | `*IT` | Failsafe | `cd backend && ./mvnw verify` |
 | Frontend gate | — | — | `cd frontend && pnpm lint && pnpm typecheck && pnpm build` |
 
 Integration tests need a running Docker daemon. Reports: `backend/target/surefire-reports`,
 `backend/target/failsafe-reports`, coverage in `backend/target/site/jacoco` and `jacoco-it`.
 CI uploads all of them as the `backend-reports` artifact.
 
-The backend keeps a small showcase suite, above the course minimum of 20 unit and 10 integration tests: 25 unit tests in 12 classes and 13 integration tests in 11 classes. The SSRF unit test runs once for each of six blocked addresses, so CI reports 30 unit runs. Each class shows one course topic:
+The backend keeps a small showcase suite, above the course minimum of 20 unit and 10 integration tests: 36 unit tests in 14 classes and 18 integration tests in 13 classes. The SSRF unit test runs once for each of six blocked addresses, so CI reports 41 unit runs. Each class shows one course topic:
 
 | Topic | Unit tests (service layer) | Integration tests (controller layer) |
 |---|---|---|
 | Security and roles | `AuthServiceTest` (BCrypt, allowed roles), `AccessPolicyTest` (404 for outsiders, 403 for the wrong role) | `AuthFlowIT`, `CsrfProtectionIT`, `RoleAccessIT`, `AdminAccessIT`, `TenantIsolationIT` |
-| REST and errors | `ProjectServiceTest`, `GlobalExceptionHandlerTest` | `ProjectCrudIT`, `DependencyCrudIT`, `ErrorEnvelopeIT` |
-| Database | | `IdentitySchemaIT` (users and roles through the join table) |
+| REST and errors | `ProjectServiceTest`, `WatchServiceTest`, `DependencyServiceTest`, `GlobalExceptionHandlerTest` | `ProjectCrudIT`, `WatchCrudIT`, `DependencyCrudIT`, `ErrorEnvelopeIT`, `SourceRippleApplicationIT` |
+| Database | | `UserRepositoryIT` (users and roles through the join table) |
 | Design patterns | `SafeFetchProxyTest` (Proxy), `GlobalFetchLimitsTest` (Singleton), `SourceAdapterFactoryTest` (Factory), `HtmlPageAdapterTest` and `RssFeedAdapterTest` (Adapter), `NotificationDispatcherTest` (Bridge), `ExtractionRuleSetPoolTest` (Flyweight) | `SsrfBlockIT` |
 | Core flow | `ImpactServiceTest` | `GoldenFlowIT` |
 

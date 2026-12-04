@@ -23,7 +23,7 @@ Present on the live landing page (window 1), scrolling slowly.
 4. Open-source section and the GitHub star count.
 
 ## 1:00–2:00 · Architecture · Khalid
-1. README architecture diagram: the modular monolith (identity, workspace, source, content, diff, monitor, impact, notify, integration, admin).
+1. README architecture diagram: one Spring Boot app in plain layers (controller, service, repository, entity, dto), with one service folder per feature.
 2. Execution model: Render runs an internal loop and also receives a GitHub cron tick every three hours. Cloud Run only gets CPU during a request, so Cloud Scheduler sends the tick.
 3. Stack in one line: Spring Boot 4, PostgreSQL, React 19 with Vite and Tailwind, Docker, GitHub Actions.
 
@@ -69,7 +69,7 @@ Window 5.
 2. Khalid: `/actuator/health` and `/actuator/info` on the Render URL, the Actuator part of the monitoring bonus. Cloud Run is not deployed, so it is not shown.
 
 ## 13:30–15:00 · Q&A buffer · Imrul
-Questions only. MCP is hidden in the web app, so it is not shown; the README explains how to turn it back on.
+Questions only.
 
 ## Reset after the demo
 Window 3: fixture back to **v1**, so the next run starts from the baseline.
