@@ -19,41 +19,41 @@ Preparation (T-24 h and T-15 min) is in the [demo-day runbook](../development/gu
 Present on the live landing page (window 1), scrolling slowly.
 1. Hero: one sentence on the problem. A vendor quietly edits a docs page, and nobody knows which of their projects it breaks.
 2. "How it works": watch, compare, flag.
-3. Developer section: REST API, signed webhooks, the MCP endpoint for agents.
+3. Developer section: signed webhooks and the delivery log.
 4. Open-source section and the GitHub star count.
 
 ## 1:00–2:00 · Architecture · Khalid
-1. README architecture diagram: the modular monolith (identity, workspace, source, content, diff, monitor, impact, notify, integration, admin).
+1. README architecture diagram: one Spring Boot app in plain layers (controller, service, repository, entity, dto), with one service folder per feature.
 2. Execution model: Render runs an internal loop and also receives a GitHub cron tick every three hours. Cloud Run only gets CPU during a request, so Cloud Scheduler sends the tick.
 3. Stack in one line: Spring Boot 4, PostgreSQL, React 19 with Vite and Tailwind, Docker, GitHub Actions.
 
 ## 2:00–6:30 · Golden flow live on Render · Ajoy
 Window 1, signed in as the maintainer.
-1. Click **Open dashboard**. Demo Org has three projects: E-commerce, Mobile Checkout and Fitness App. Press **⌘K** once to show the command palette, then Esc.
+1. Click **Open dashboard**. Demo Org has three projects: E-commerce, Mobile Checkout and Fitness App.
 2. Open the payments watch: the baseline version is present and the last run is UNCHANGED.
 3. Window 3 (admin): Demo tab → fixture **v2**.
 4. Window 1: **Check now**. The run row shows **CHANGED**.
 5. Open the change. Diff `customer_id → customer_reference`; the footer counts as ignored noise. Toggle split and unified once.
 6. **Impacts**: **2 NEW** (payment-service, checkout-module). Filter by Fitness App and show **0**.
-7. **Dependencies** → **Graph**: the payments section fans out to both dependencies, and the live edges are amber.
+7. **Dependencies**: the payments section maps to both dependencies, each with its open impact.
 8. **Integrations** → E-commerce webhook → delivery log shows **DELIVERED**. Window 3: Demo tab → receiver events show **signature valid**.
 
 If **Check now** takes more than 10 seconds, say so out loud and carry on. Cold starts are covered in the runbook.
 
 ## 6:30–8:00 · Roles · Ajoy
-1. Window 2 (reviewer): open one of the two NEW impacts. Press **r** to resolve, type a note, then save. The keyboard triage keys are on the `?` sheet.
+1. Window 2 (reviewer): open one of the two NEW impacts. Type a note, then click **Resolve**.
 2. The top bar has no **New watch** button for the reviewer.
 3. Open the payments watch as the reviewer. In the DevTools console, try to delete it:
    `fetch('/api/v1/watches/' + location.pathname.split('/').pop(), {method: 'DELETE', headers: {'X-XSRF-TOKEN': decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)[1])}}).then(r => r.status)` → **403**, and the watch is still there.
-4. Window 3 (admin): the Users tab shows roles, and the Monitor runs tab lists the run from step 4 of the golden flow.
-5. Window 2: open `/app/admin` as the reviewer and get the forbidden page. Then in the console, `fetch('/api/v1/admin/monitor-runs').then(r => r.status)` → **403**.
+4. Window 3 (admin): the Users tab shows each account's roles.
+5. Window 2: open `/app/admin` as the reviewer and get the forbidden page. Then in the console, `fetch('/api/v1/admin/users').then(r => r.status)` → **403**.
 
 ## 8:00–9:00 · Patterns and errors · Ajoy
 1. Open [docs/diagrams](README.md) and show one class diagram (Proxy is the clearest), then the table of all six with their tests.
 2. Window 1: **New watch** with `http://127.0.0.1/` → the error envelope with code `SOURCE_FETCH_BLOCKED` and a request ID.
 
 ## 9:00–11:00 · Git and CI/CD · Khalid
-1. Settings → Branches: `main` and `develop` are protected (PR required, checks required, no force push).
+1. Settings → Branches: `main` is protected (PR with one approval, the three checks required, no force push).
 2. A reviewed PR with an approval and the squash merge.
 3. An Actions run on `develop`: the job summary shows the unit and integration test counts.
 4. The failing-then-fixed PR: the red run fails on `GoldenFlowIT`, and the next run is green. Both links are in the README testing section.
@@ -66,10 +66,10 @@ Window 5.
 
 ## 12:00–13:30 · Bonus · Imrul, then Khalid
 1. Window 6 (Imrul): the Grafana dashboard moves with the traffic from the T-15 min local golden flow (checks, changes, impacts, webhook deliveries).
-2. Khalid: the Cloud Run URL, then `/actuator/info` showing the same release SHA as Render.
+2. Khalid: `/actuator/health` and `/actuator/info` on the Render URL, the Actuator part of the monitoring bonus. Cloud Run is not deployed, so it is not shown.
 
 ## 13:30–15:00 · Q&A buffer · Imrul
-Optional: an MCP client calls `sourceripple_get_change` with the change ID from step 5 of the golden flow and returns the same sections and impacts the UI showed.
+Questions only.
 
 ## Reset after the demo
 Window 3: fixture back to **v1**, so the next run starts from the baseline.

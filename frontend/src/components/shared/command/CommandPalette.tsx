@@ -18,6 +18,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
+import { THEME_OPTIONS } from '@/components/shared/theme-options';
 import { useMe } from '@/features/auth/api';
 import { projectChanges } from '@/features/changes/api';
 import { projectWatches } from '@/features/projects/api';
@@ -75,6 +76,8 @@ function Palette({ close }: { close: () => void }) {
   const { activeProjects } = useProjectScope();
   const activeOrganizationId = usePreferencesStore((state) => state.activeOrganizationId);
   const setActiveOrganization = usePreferencesStore((state) => state.setActiveOrganization);
+  const theme = usePreferencesStore((state) => state.theme);
+  const setTheme = usePreferencesStore((state) => state.setTheme);
   const canWrite = hasRole(me?.roles, 'MAINTAINER');
 
   const watches = useQueries({
@@ -99,7 +102,6 @@ function Palette({ close }: { close: () => void }) {
       await client.invalidateQueries();
       navigate(`/app/watches/${watchId}`);
     },
-    onError: (error) => toast.error(error.message),
   });
 
   function go(to: string) {
@@ -226,6 +228,23 @@ function Palette({ close }: { close: () => void }) {
             ))}
           </Group>
         )}
+
+        <Group heading="Theme">
+          {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
+            <Item
+              key={value}
+              value={`theme ${label}`}
+              onSelect={() => {
+                setTheme(value);
+                close();
+              }}
+              icon={<Icon />}
+            >
+              {label} theme
+              {value === theme && <span className="ml-auto text-xs text-subtle">Current</span>}
+            </Item>
+          ))}
+        </Group>
       </Command.List>
     </Command>
   );

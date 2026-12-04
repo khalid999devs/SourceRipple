@@ -29,7 +29,7 @@ classDiagram
 
 ## Evidence
 
-[GlobalFetchLimitsTest](../../backend/src/test/java/io/sourceripple/shared/domain/GlobalFetchLimitsTest.java)
-covers the singleton's initialization and identity.
-[U12/U13 · SafeFetchProxyTest](../../backend/src/test/java/io/sourceripple/source/infrastructure/fetch/SafeFetchProxyTest.java)
-exercises policy enforcement during fetches.
+[GlobalFetchLimitsTest](../../backend/src/test/java/io/sourceripple/unit/fetch/GlobalFetchLimitsTest.java)
+checks that the same limits return the same instance and that different limits are refused once it is built.
+[U12/U13 · SafeFetchProxyTest](../../backend/src/test/java/io/sourceripple/unit/fetch/SafeFetchProxyTest.java)
+uses those limits while it blocks unsafe fetches.

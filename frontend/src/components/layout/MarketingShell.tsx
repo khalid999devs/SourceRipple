@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 
+import { features } from '@/app/features';
 import { BrandIcon } from '@/components/shared/BrandIcon';
 import { Button } from '@/components/ui/form/button';
 import { useMe } from '@/features/auth/api';
@@ -29,7 +30,9 @@ const FOOTER_COLUMNS = [
       { label: 'Docs', href: `${REPO_URL}#readme` },
       { label: 'REST API', to: { pathname: '/', hash: '#developers' } },
       { label: 'Webhooks', to: { pathname: '/', hash: '#developers' } },
-      { label: 'MCP', to: { pathname: '/', hash: '#developers' } },
+      ...(features.apiKeysAndMcp
+        ? [{ label: 'MCP', to: { pathname: '/', hash: '#developers' } }]
+        : []),
     ],
   },
   {
@@ -40,13 +43,17 @@ const FOOTER_COLUMNS = [
       { label: 'Security', href: `${REPO_URL}/blob/develop/SECURITY.md` },
     ],
   },
-  {
-    title: 'Legal',
-    links: [
-      { label: 'Privacy', to: { pathname: '/privacy' } },
-      { label: 'Terms', to: { pathname: '/terms' } },
-    ],
-  },
+  ...(features.legalPages
+    ? [
+        {
+          title: 'Legal',
+          links: [
+            { label: 'Privacy', to: { pathname: '/privacy' } },
+            { label: 'Terms', to: { pathname: '/terms' } },
+          ],
+        },
+      ]
+    : []),
 ];
 
 function useHashScroll() {

@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, Check, CircleCheck, Copy, LogOut, RefreshCw } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
+import { features } from '@/app/features';
 import { UserMenu } from '@/components/layout/sidebar/UserMenu';
 import { BrandIcon } from '@/components/shared/BrandIcon';
 import { Button } from '@/components/ui/form/button';
@@ -14,6 +15,8 @@ import { notifyError } from '@/lib/notify';
 import { hasRole } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import { usePreferencesStore } from '@/stores/preferences-store';
+
+import { AutoWorkspace } from '../components/AutoWorkspace';
 
 const steps = ['Organization', 'Project', 'First watch'];
 const titles = ['Create an organization', 'Create a project', 'Add your first watch'];
@@ -87,7 +90,6 @@ export function OnboardingPage() {
         await navigate(`/app/watches/${data.watchId}`);
       }
     },
-    onError: notifyError,
   });
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -109,6 +111,11 @@ export function OnboardingPage() {
     } catch (error) {
       notifyError(error);
     }
+  }
+
+  if (!features.multipleOrganizations && maintainer) {
+    if (me.data?.organizations?.length) return <Navigate to="/app" replace />;
+    return <AutoWorkspace displayName={user?.displayName} />;
   }
 
   return (
@@ -152,7 +159,7 @@ export function OnboardingPage() {
                   <span
                     className={cn(
                       'grid size-5 shrink-0 place-items-center rounded-full border font-mono text-[11px]',
-                      index === step && 'border-primary bg-primary text-primary-foreground',
+                      index === step && 'border-primary bg-primary-solid text-primary-foreground',
                       index < step && 'border-primary/40 bg-primary/10 text-primary',
                     )}
                   >
@@ -229,7 +236,7 @@ export function OnboardingPage() {
                         value={description}
                         maxLength={1000}
                         onChange={(event) => setDescription(event.target.value)}
-                        className="min-h-16 rounded-md border bg-card p-3"
+                        className="min-h-16 rounded-md border border-input bg-card p-3"
                       />
                     </label>
                   </>

@@ -59,7 +59,7 @@ export function ProjectsPage() {
     : null;
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-6 p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 py-5 lg:px-8 lg:py-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-[22px] font-semibold">Projects</h1>

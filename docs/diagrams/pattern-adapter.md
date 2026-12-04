@@ -24,7 +24,7 @@ classDiagram
 
 ## Evidence
 
-[U15 · HtmlPageAdapterTest](../../backend/src/test/java/io/sourceripple/content/infrastructure/HtmlPageAdapterTest.java)
+[U15 · HtmlPageAdapterTest](../../backend/src/test/java/io/sourceripple/unit/content/HtmlPageAdapterTest.java)
 checks stable section keys and ignores page chrome.
-[U16 · RssFeedAdapterTest](../../backend/src/test/java/io/sourceripple/content/infrastructure/RssFeedAdapterTest.java)
-checks stable item keys and verifies that adding a feed item preserves existing sections.
+[U16 · RssFeedAdapterTest](../../backend/src/test/java/io/sourceripple/unit/content/RssFeedAdapterTest.java)
+checks that feed items become sections keyed by their guid, then their link.

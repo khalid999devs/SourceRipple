@@ -3,6 +3,7 @@ import { Ellipsis, Plus, Table2, Waypoints } from 'lucide-react';
 import { lazy, Suspense, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 
+import { features } from '@/app/features';
 import { DataState } from '@/components/shared/data/DataState';
 import { Button } from '@/components/ui/form/button';
 import { Input } from '@/components/ui/form/input';
@@ -35,7 +36,7 @@ import {
 } from '../api';
 import { DependencyEditor } from '../components/DependencyEditor';
 
-const selectClass = 'rounded-md border bg-card px-2 py-1.5 text-sm';
+const selectClass = 'rounded-md border border-input bg-card px-2 py-1.5 text-sm';
 
 // The graph library only downloads when someone opens the graph view.
 const DependencyGraph = lazy(() => import('../components/DependencyGraph'));
@@ -46,7 +47,7 @@ export function DependencyMapPage() {
   const { data: me } = useMe();
   const canEdit = hasRole(me?.roles, 'MAINTAINER');
   const formProject = projectId || activeProjects[0]?.id || '';
-  const view = params.get('view') === 'graph' ? 'graph' : 'table';
+  const view = features.dependencyGraph && params.get('view') === 'graph' ? 'graph' : 'table';
 
   function setProject(id: string) {
     setParams({ project: id, ...(view === 'graph' ? { view } : {}) });
@@ -69,26 +70,28 @@ export function DependencyMapPage() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[22px] font-semibold">Dependency Map</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-md border p-0.5">
-            <Button
-              variant={view === 'table' ? 'secondary' : 'ghost'}
-              size="sm"
-              aria-pressed={view === 'table'}
-              onClick={() => setView('table')}
-            >
-              <Table2 />
-              Table
-            </Button>
-            <Button
-              variant={view === 'graph' ? 'secondary' : 'ghost'}
-              size="sm"
-              aria-pressed={view === 'graph'}
-              onClick={() => setView('graph')}
-            >
-              <Waypoints />
-              Graph
-            </Button>
-          </div>
+          {features.dependencyGraph && (
+            <div className="inline-flex rounded-md border p-0.5">
+              <Button
+                variant={view === 'table' ? 'secondary' : 'ghost'}
+                size="sm"
+                aria-pressed={view === 'table'}
+                onClick={() => setView('table')}
+              >
+                <Table2 />
+                Table
+              </Button>
+              <Button
+                variant={view === 'graph' ? 'secondary' : 'ghost'}
+                size="sm"
+                aria-pressed={view === 'graph'}
+                onClick={() => setView('graph')}
+              >
+                <Waypoints />
+                Graph
+              </Button>
+            </div>
+          )}
           {canEdit && (
             <Button
               disabled={!formProject}

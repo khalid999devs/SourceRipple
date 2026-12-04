@@ -3,65 +3,46 @@
 Implementation view of PRD §11 (shape, packages, execution model, patterns). The PRD decides *what*; this guide fixes *where* code goes.
 
 ## Shape (DEC-03, DEC-04)
-One Spring Boot modular monolith in one container. It serves the REST API, the built SPA (marketing + app), `/mcp`, the demo kit and the monitoring engine. PostgreSQL is the only stateful dependency: no broker, no Redis, no second service. See the diagram in PRD §11.1.
+One Spring Boot application in one container. It serves the REST API, the built SPA (marketing + app), the demo kit and the monitoring engine. PostgreSQL is the only stateful dependency, with no broker, no Redis and no second service. See the diagram in PRD §11.1.
 
-## Module map (PRD §11.2)
-Root package `io.sourceripple`. Modules are listed bottom-up: a module may depend only on modules **above it in this table** (lower rows depend on upper rows).
-
-| Order | Module | Owns (PRD) | Built in |
-|---|---|---|---|
-| 0 | `shared` | Error envelope, `GlobalExceptionHandler`, `RequestIdFilter`, `SourceRippleProperties`, `GlobalFetchLimits` (Singleton), `RateLimiter`, time/ID utils, SPA forwarding | 1–4 |
-| 1 | `identity` | Users, roles, auth, sessions, bootstrap admin, `AccessPolicy`, session security chain | 2 |
-| 2 | `workspace` | Organizations, members, projects | 2 (entities), 3 |
-| 3 | `content` | `SourceAdapter`s, `SourceAdapterFactory`, `ExtractionRuleSet`/`ExtractionRuleSetPool` (Flyweight), normalization | 4 |
-| 4 | `source` | `UrlCanonicalizer`, sources, watches, `WebFetcher`, `SafeFetchProxy`, `OkHttpWebFetcher`, DNS guard, robots, preview | 4, 5 |
-| 5 | `diff` | Versions, section matching, word diff, change events and evidence, `ChangeController` | 5, 6 |
-| 6 | `impact` | Dependencies, impact engine, review workflow | 6 |
-| 7 | `notify` | `ChangeNotification` × `NotificationChannel` (Bridge), notifications, webhook endpoints, outbox, `DeliveryService`, `WebhookSigner` | 8 |
-| 8 | `monitor` | Claims, `MonitorService`, scheduler loop, tick, monitor runs, backoff, pacing, retention, `CheckOutcomeService` | 5, 6 |
-| 9 | `integration` | API keys, API-key chain, MCP tools | 8 |
-| 9 | `admin` | `AdminService`, `AdminController` | 2 (FR-ADM-1 users and roles), 5 (demo fixture endpoints), 8 (FR-ADM-2..4) |
-| 9 | `demo` | Fixture pages, receiver and seeder (`@ConditionalOnProperty`) | 5, 6, 8, 9 |
-
-Note: `source_versions`/`source_sections` entities live in `diff` because `ChangeDetectionService` owns version creation (FR-EXT-5); `source` reads latest sections through `diff/application/VersionQueryService` via the API layer rule below.
-
-## Per-module internal layout
-Create only the sub-packages a module needs.
+## Package layout (PRD §11.2)
+Root package `io.sourceripple`, organized in plain layers like the lab reference project. Feature sub-folders keep the bigger layers easy to scan, and the feature names are the same in every layer.
 
 ```
-io/sourceripple/<module>/
-├─ api/              @RestController classes; api/dto/ request and response records
-├─ application/      @Service classes (transactions, authorization), ports (interfaces) for upward calls
-├─ domain/           @Entity classes, enums, value objects, Spring Data repositories
-└─ infrastructure/   adapters to the outside: OkHttp, Jsoup, crypto, security filter chains, @Configuration
+io/sourceripple/
+├─ SourceRippleApplication.java
+├─ config/              @Configuration classes, SecurityConfig, SourceRippleProperties, RequestIdFilter
+├─ controller/          @RestController classes, one per resource
+├─ dto/<feature>/       request and response records
+├─ entity/              JPA entities, entity/enums/ for their enums
+├─ exception/           ApiException family, ErrorCode, ApiError, GlobalExceptionHandler
+├─ repository/          Spring Data repositories
+├─ security/            AccessPolicy, login, session, CSRF cookie, 401 and 403 handlers, rate limiter
+└─ service/<feature>/   business logic and transactions
 ```
 
-Any layer package that would hold more than 6 files is split into concept sub-packages (e.g. `source/application/fetch/`, `source/application/watch/`), and no source file exceeds 800 lines ([backend-conventions.md](backend-conventions.md#code-structure)).
+The feature folders are `admin`, `auth`, `change`, `content`, `demo`, `dependency`, `fetch`, `impact`, `monitor`, `notification`, `organization`, `project`, `watch`, `webhook`.
 
-Tests mirror this under `backend/src/test/java/io/sourceripple/<module>/...`; shared test support lives in `io/sourceripple/support/`.
+Tests live under `backend/src/test/java/io/sourceripple/`, grouped by type first and feature second.
+
+```
+unit/<feature>/          *Test, JUnit and Mockito, no Spring context
+integration/<feature>/   *IT, full Spring Boot with MockMvc and a Testcontainers PostgreSQL
+repository/<feature>/    *IT, repository and schema checks
+support/                 AbstractIntegrationTest, TestcontainersConfiguration, Fixtures
+```
 
 ## Layering rules (PRD §11.2)
-1. **Controllers** validate, call **one** application service and map to a DTO. No business logic, no repositories. A controller may call an application service of another module (it is a composition point), e.g. `diff/api/ChangeController` calls `monitor/application/MonitorRunQueryService` for `/watches/{id}/runs`.
-2. **Services** own transactions (`@Transactional`) and authorization (`@PreAuthorize`, `AccessPolicy`).
-3. **Repositories** are used only inside their own module. Other modules call that module's services.
-4. **Entities never leave the service layer.** Services return DTOs or domain records; controllers never serialize entities.
-5. **Application-layer dependencies point down the module order.** No cycles.
+1. **Controllers** validate input, call a service and return a DTO. No business logic and no repositories.
+2. **Services** own transactions (`@Transactional`) and authorization (`@PreAuthorize`, `AccessPolicy`). A service may call repositories and other services.
+3. **Repositories** are plain Spring Data interfaces. Projections used by one query are nested in their repository.
+4. **Entities never leave the service layer.** Services return DTOs, built with a static `from(...)` method on the response record.
+5. **Access checks** go through `AccessPolicy`, which reads the owning organization of a project, watch, dependency, change, impact or webhook straight from its repository. A client never sends an `organizationId` to be trusted.
 
-## Cross-module calls
-When a lower module must trigger something in a higher module, the lower module owns an interface (a *port*) in its `application/` package and the higher module implements it. Spring wires the implementation.
-
-| Port (owner) | Implemented by | Why |
-|---|---|---|
-| `identity/application/MembershipLookup` | `workspace/application/WorkspaceMembershipLookup` | `AccessPolicy` checks membership (§6.3) |
-| `identity/application/OrganizationResolver` | one per resource: `ProjectOrganizationResolver` (workspace), `WatchOrganizationResolver` (source), `ChangeOrganizationResolver` (diff), `DependencyOrganizationResolver`, `ImpactOrganizationResolver` (impact), `WebhookOrganizationResolver` (notify), `ApiKeyOrganizationResolver` (integration) | Resolve resource ID → organization server-side; never trust a client `organizationId` |
-| `workspace/application/ProjectArchiveListener` | `source/application/WatchArchiveHandler` | Archiving pauses the project's watches (FR-PRJ-1, U7) |
-| `workspace/application/ProjectSummaryContributor` | source (watch counts, failing, last check), impact (impacts by status) | `GET /projects/{id}/summary` (FR-PRJ-2) |
-| `source/application/BaselineRunner` | `monitor/application/MonitorService` | Synchronous baseline on watch create (FR-WCH-2) |
-
-All port calls are synchronous and run in the caller's thread (DEC-08). Do not replace them with `@Async` or after-commit async listeners.
+Some services stay separate on purpose because Spring transactions only apply when a call crosses a bean boundary. `MonitorService` runs without a transaction and calls `MonitorScheduler` and `CheckOutcomeService` for the short transactions, `WatchService` uses `WatchCreationStore` the same way, and `WebhookDeliveryService` posts with no transaction open.
 
 ## Execution model (DEC-08, PRD §11.3)
-- **No business work after the HTTP response is sent.** Work runs inside a request (preview, watch create, manual check, test ping, tick) or on the internal scheduler thread.
+- **No business work after the HTTP response is sent.** Work runs inside a request (preview, watch create, manual check, tick) or on the internal scheduler thread.
 - **One entry point:** `MonitorService.runDueWork(Duration budget)` is called by `InternalSchedulerLoop` (every 60 s, mode `internal`/`both`) and by `SchedulerController` (tick, mode `external`/`both`).
 - **Check pipeline** (per claimed source):
 
@@ -72,11 +53,11 @@ sequenceDiagram
   participant F as SafeFetchProxy
   participant A as SourceAdapterFactory
   participant T as CheckOutcomeService (@Transactional)
-  participant D as DeliveryService
+  participant D as WebhookDeliveryService
   M->>S: claimDue(batch) (short tx, FOR UPDATE SKIP LOCKED, lease 5 min)
   M->>F: fetch (no DB transaction open)
   M->>A: adapt → NormalizedDocument
-  M->>T: record(run, doc)
+  M->>T: success(work, response, doc)
   T->>T: version + sections → ChangeEvent + evidence → ImpactService → NotificationDispatcher (in-app rows + outbox rows) → monitor_runs
   T-->>M: committed result
   M->>D: dispatchQueued(changeEventId) (after commit, same thread)
@@ -87,26 +68,26 @@ sequenceDiagram
 - **Per environment:** local `internal`; Render `both` + GitHub cron tick every 3 h; Cloud Run `external` + Cloud Scheduler hourly.
 
 ## Security chains (PRD §6.3, §18 OBS-1, §19.2)
-Four authentication mechanisms in ordered `SecurityFilterChain` beans, most specific first:
+Four ordered `SecurityFilterChain` beans in `config/SecurityConfig`, most specific first.
 
 | Order | Chain | Matcher | Auth | Built in |
 |---|---|---|---|---|
 | 1 | Metrics | `/actuator/prometheus` | HTTP Basic (metrics credential), stateless | 9 |
 | 2 | Tick | `/internal/scheduler/tick` | `X-SR-Tick-Token`, stateless | 5 |
-| 3 | API key | `/mcp/**` and requests with `Authorization: Bearer sr_…` | API key, stateless, no CSRF | 8 |
+| 3 | Demo receiver | `/demo/receiver` | none, the receiver checks the webhook signature itself | 8 |
 | 4 | Session | everything else | Session cookie + CSRF, URL rules of §6.3 | 2 |
 
 ## Design patterns (PRD §11.5)
-| Pattern | Classes (module/layer) | Phase | Owner | Test |
+| Pattern | Classes | Phase | Owner | Test |
 |---|---|---|---|---|
-| Adapter | `content/domain/SourceAdapter` ← `content/infrastructure/HtmlPageAdapter`, `RssFeedAdapter`; target `NormalizedDocument` | 4 | Ajoy | U15, U16 |
-| Factory | `content/application/SourceAdapterFactory` | 4 | Ajoy | U14 |
-| Proxy | `source/application/WebFetcher` ← `source/infrastructure/fetch/SafeFetchProxy` wrapping `OkHttpWebFetcher` | 4 | Ajoy | U12, U13 |
-| Flyweight | `content/application/ExtractionRuleSetPool` sharing immutable `content/domain/ExtractionRuleSet` | 4 | Ajoy | U28 |
-| Singleton | `shared/domain/GlobalFetchLimits` (GoF: private constructor, built once, `getInstance()`; also exposed as a bean) | 4 | Ajoy | U12/U13 |
-| Bridge | Abstraction `notify/domain/ChangeNotification` (`ImpactNotification`, `SourceChangeNotification`) × implementor `notify/domain/NotificationChannel` (`notify/application/InAppChannel`, `WebhookChannel`); driven by `NotificationDispatcher` | 8 | Imrul | U27 |
+| Adapter | `service/content/SourceAdapter` ← `HtmlPageAdapter`, `RssFeedAdapter`, target `NormalizedDocument` | 4 | Ajoy | U15, U16 |
+| Factory | `service/content/SourceAdapterFactory` | 4 | Ajoy | U14 |
+| Proxy | `service/fetch/WebFetcher` ← `SafeFetchProxy` wrapping `OkHttpWebFetcher`, wired in `config/FetchConfig` | 4 | Ajoy | U12, U13 |
+| Flyweight | `service/content/ExtractionRuleSetPool` sharing immutable `ExtractionRuleSet` | 4 | Ajoy | U28 |
+| Singleton | `service/fetch/GlobalFetchLimits` (private constructor, built once, `getInstance()`, also exposed as a bean by `config/FetchLimitsConfig`) | 4 | Ajoy | U12/U13 |
+| Bridge | Abstraction `service/notification/ChangeNotification` (`ImpactNotification`, `SourceChangeNotification`) × implementor `NotificationChannel` (`InAppChannel`, `WebhookChannel`), driven by `NotificationDispatcher` | 8 | Imrul | U27 |
 
-Supporting patterns (documented, not counted): Repository, DTO, Transactional Outbox (`webhook_deliveries`), Strategy-like `BackoffPolicy`, layered modular monolith. Diagrams are drawn in Phase 10 under `docs/diagrams/`.
+Supporting patterns (documented, not counted): Repository, DTO, Transactional Outbox (`webhook_deliveries`), Strategy-like `BackoffPolicy`, layered architecture. Diagrams are drawn in Phase 10 under `docs/diagrams/`.
 
 ## Frontend shape
 One SPA with two code-split shells (marketing, app). See [frontend-conventions.md](frontend-conventions.md). In production the SPA is copied into `src/main/resources/static` by the Dockerfile and served same-origin, so no CORS (NFR-SEC-8).

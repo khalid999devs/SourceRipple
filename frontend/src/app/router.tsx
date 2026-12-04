@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 
+import { features } from '@/app/features';
 import { RequireAuth } from '@/app/guards/RequireAuth';
 import { RequireRole } from '@/app/guards/RequireRole';
 import { NotFoundPage } from '@/app/pages/NotFoundPage';
@@ -26,14 +27,12 @@ export const router = createBrowserRouter([
             index: true,
             Component: LandingPage,
           },
-          {
-            path: 'privacy',
-            Component: PrivacyPage,
-          },
-          {
-            path: 'terms',
-            Component: TermsPage,
-          },
+          ...(features.legalPages
+            ? [
+                { path: 'privacy', Component: PrivacyPage },
+                { path: 'terms', Component: TermsPage },
+              ]
+            : []),
         ],
       },
       {
@@ -166,14 +165,18 @@ export const router = createBrowserRouter([
                     Component: m.IntegrationsPage,
                   })),
               },
-              {
-                path: 'notifications',
-                handle: crumb('Notifications'),
-                lazy: () =>
-                  import('@/features/notifications/pages/NotificationsPage').then((m) => ({
-                    Component: m.NotificationsPage,
-                  })),
-              },
+              ...(features.inAppNotifications
+                ? [
+                    {
+                      path: 'notifications',
+                      handle: crumb('Notifications'),
+                      lazy: () =>
+                        import('@/features/notifications/pages/NotificationsPage').then((m) => ({
+                          Component: m.NotificationsPage,
+                        })),
+                    },
+                  ]
+                : []),
               {
                 path: 'settings',
                 handle: crumb('Settings'),

@@ -2,7 +2,6 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import { toast } from 'sonner';
 
 import { apiRequest } from '@/lib/api/http';
-import { notifyError } from '@/lib/notify';
 
 export const WEBHOOK_EVENTS = ['impact.detected', 'source.changed'] as const;
 export type WebhookEventType = (typeof WEBHOOK_EVENTS)[number];
@@ -112,7 +111,6 @@ export function useCreateWebhook() {
       await client.invalidateQueries({ queryKey: integrationsKeys.webhooks(variables.projectId) });
       toast.success('Webhook created');
     },
-    onError: notifyError,
   });
 }
 
@@ -136,7 +134,6 @@ export function useUpdateWebhook() {
       await client.invalidateQueries({ queryKey: integrationsKeys.webhooks(variables.projectId) });
       toast.success(updated.enabled ? 'Webhook updated' : 'Webhook disabled');
     },
-    onError: notifyError,
   });
 }
 
@@ -150,7 +147,6 @@ export function useDeleteWebhook() {
       await client.invalidateQueries({ queryKey: integrationsKeys.webhooks(variables.projectId) });
       toast.success('Webhook deleted');
     },
-    onError: notifyError,
   });
 }
 
@@ -172,7 +168,6 @@ export function useTestWebhook() {
           : `Test delivery ${delivery.state.toLowerCase()}`,
       );
     },
-    onError: notifyError,
   });
 }
 
@@ -189,7 +184,6 @@ export function useCreateApiKey() {
       await client.invalidateQueries({ queryKey: integrationsKeys.apiKeys(variables.projectId) });
       toast.success('API key created');
     },
-    onError: notifyError,
   });
 }
 
@@ -203,6 +197,5 @@ export function useRevokeApiKey() {
       await client.invalidateQueries({ queryKey: integrationsKeys.apiKeys(variables.projectId) });
       toast.success('API key revoked');
     },
-    onError: notifyError,
   });
 }

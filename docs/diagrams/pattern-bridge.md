@@ -37,13 +37,11 @@ classDiagram
 1. `CheckOutcomeService` records a CHANGED result.
 2. In the same transaction it calls `NotificationDispatcher.dispatchChange`.
 3. For each affected project and each channel, the dispatcher builds an `ImpactNotification` or `SourceChangeNotification` and calls `send()`. `send()` hands the notification to `channel.deliver(this)`.
-4. `WebhookChannel` only writes outbox rows. `DeliveryService` signs and sends them after commit.
+4. `WebhookChannel` only writes outbox rows. `WebhookDeliveryService` signs and sends them after commit.
 
 ## Evidence
 
-[U27 · NotificationDispatcherTest](../../backend/src/test/java/io/sourceripple/notify/application/NotificationDispatcherTest.java)
+[U27 · NotificationDispatcherTest](../../backend/src/test/java/io/sourceripple/unit/notification/NotificationDispatcherTest.java)
 - `bothNotificationKindsReachBothChannels` sends both notification kinds through two recording channels and checks all four combinations.
 - `sectionsWatchIsNotifiedOnlyWhenOneOfItsSectionsChanged` covers the section filter.
 
-[I12 · WebhookDeliveryIT](../../backend/src/test/java/io/sourceripple/notify/api/WebhookDeliveryIT.java)
-follows the webhook side from an outbox row to a signed delivery.

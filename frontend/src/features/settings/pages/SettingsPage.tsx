@@ -3,8 +3,10 @@ import { Mail, UserMinus, UserPlus } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router';
 
+import { features } from '@/app/features';
 import { DataState } from '@/components/shared/data/DataState';
 import { RelativeTime } from '@/components/shared/data/RelativeTime';
+import { ThemePicker } from '@/components/shared/ThemePicker';
 import { Badge } from '@/components/ui/display/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/display/tabs';
 import { Button } from '@/components/ui/form/button';
@@ -20,7 +22,6 @@ import {
 import { authKeys, useMe } from '@/features/auth/api';
 import { organizationProjects, projectWatches } from '@/features/projects/api';
 import { api } from '@/lib/api/client';
-import { notifyError } from '@/lib/notify';
 import { usePreferencesStore } from '@/stores/preferences-store';
 
 const tabClass =
@@ -98,7 +99,6 @@ function OrganizationSettings({
       setEmail('');
       await client.invalidateQueries({ queryKey: key });
     },
-    onError: notifyError,
   });
   const rename = useMutation({
     mutationFn: () =>
@@ -107,7 +107,6 @@ function OrganizationSettings({
         body: { name: organizationName.trim() },
       }),
     onSuccess: () => client.invalidateQueries({ queryKey: authKeys.me() }),
-    onError: notifyError,
   });
   const remove = useMutation({
     mutationFn: async (target: { userId?: string }) => {
@@ -125,7 +124,6 @@ function OrganizationSettings({
       if (target.userId && page > 0 && members.data?.items?.length === 1) setPage(page - 1);
       await client.invalidateQueries({ queryKey: target.userId ? key : authKeys.me() });
     },
-    onError: notifyError,
   });
 
   function addMember(event: FormEvent<HTMLFormElement>) {
@@ -134,7 +132,7 @@ function OrganizationSettings({
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 py-5 lg:px-8 lg:py-7">
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-5 lg:px-8 lg:py-6">
       <h1 className="text-[22px] font-semibold">Settings</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {name}
@@ -168,6 +166,15 @@ function OrganizationSettings({
               ))}
             </div>
           </section>
+          <section className="mt-4 grid max-w-lg gap-3 rounded-xl border bg-card p-4">
+            <div>
+              <h2 className="font-semibold">Appearance</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Light, dark, or the same as your system. Saved in this browser.
+              </p>
+            </div>
+            <ThemePicker />
+          </section>
         </TabsContent>
         <TabsContent value="organization">
           <form
@@ -198,14 +205,16 @@ function OrganizationSettings({
                 >
                   Save changes
                 </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="text-rose"
-                  onClick={() => confirm({ name })}
-                >
-                  Delete organization
-                </Button>
+                {features.multipleOrganizations && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="text-rose"
+                    onClick={() => confirm({ name })}
+                  >
+                    Delete organization
+                  </Button>
+                )}
               </div>
             )}
           </form>
@@ -295,10 +304,12 @@ function OrganizationSettings({
                               {member.email}
                             </td>
                             <td className="px-4">
-                              {self ? (
-                                <Badge variant="tag">{me?.roles?.map(roleLabel).join(' · ')}</Badge>
+                              {member.roles?.length ? (
+                                <Badge variant="tag">
+                                  {member.roles.map(roleLabel).join(' · ')}
+                                </Badge>
                               ) : (
-                                <span aria-label="Role unavailable">—</span>
+                                <span aria-label="No role">—</span>
                               )}
                             </td>
                             <td className="px-4 whitespace-nowrap">

@@ -125,7 +125,7 @@ export function ProjectDetailPage() {
   const list = tab === 'dependencies' ? dependencies : tab === 'changes' ? changes : impacts;
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-6 p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 py-5 lg:px-8 lg:py-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-baseline gap-2">
@@ -194,7 +194,7 @@ export function ProjectDetailPage() {
               value={status}
               aria-label="Status"
               onChange={(event) => setStatus(event.target.value)}
-              className="rounded-full border bg-surface-2 px-3 text-xs"
+              className="rounded-full border border-input bg-surface-2 px-3 text-xs"
             >
               <option value="">Status</option>
               {['ACTIVE', 'PAUSED', 'PAUSED_BY_ADMIN', 'ERROR', 'UNSUPPORTED'].map((value) => (
@@ -205,7 +205,7 @@ export function ProjectDetailPage() {
               value={mode}
               aria-label="Mode"
               onChange={(event) => setMode(event.target.value)}
-              className="rounded-full border bg-surface-2 px-3 text-xs"
+              className="rounded-full border border-input bg-surface-2 px-3 text-xs"
             >
               <option value="">Mode</option>
               <option value="WHOLE_PAGE">Whole page</option>

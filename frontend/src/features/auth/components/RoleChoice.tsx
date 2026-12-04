@@ -1,6 +1,7 @@
 import { ClipboardCheck, Wrench, type LucideIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 
+import { features } from '@/app/features';
 import type { RegisterValues } from '@/features/auth/schemas';
 
 interface RoleOption {
@@ -14,13 +15,17 @@ const OPTIONS: readonly RoleOption[] = [
   {
     value: 'MAINTAINER',
     title: 'I maintain projects',
-    description: 'Create organizations and projects, add watches and connect webhooks.',
+    description: features.multipleOrganizations
+      ? 'Create organizations and projects, add watches and connect webhooks.'
+      : 'Create projects, add watches and connect webhooks.',
     icon: Wrench,
   },
   {
     value: 'REVIEWER',
     title: 'I review impacts',
-    description: 'Triage flagged changes in the organizations you are added to.',
+    description: features.multipleOrganizations
+      ? 'Triage flagged changes in the organizations you are added to.'
+      : 'Triage flagged changes in the workspace you are added to.',
     icon: ClipboardCheck,
   },
 ];

@@ -1,6 +1,7 @@
 import { Minus, Plus } from 'lucide-react';
 import { useState } from 'react';
 
+import { features } from '@/app/features';
 import { REPO_URL } from '@/marketing/hooks/useGitHubRepo';
 
 interface FaqItem {
@@ -31,7 +32,8 @@ const FAQ_ITEMS: FaqItem[] = [
     id: 'ai',
     question: 'Do you use AI to find changes?',
     answer:
-      'No paid AI required. Changes are detected with structural HTML extraction, section hashing and standard text diffing. AI comes in only if you connect your own agents over MCP.',
+      'No paid AI required. Changes are detected with structural HTML extraction, section hashing and standard text diffing.' +
+      (features.apiKeysAndMcp ? ' AI comes in only if you connect your own agents over MCP.' : ''),
   },
   {
     id: 'data',

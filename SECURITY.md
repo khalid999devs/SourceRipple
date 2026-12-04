@@ -29,7 +29,7 @@ suggested fix. Never include real credentials or personal data.
 In scope: this repository's code, the Docker image and Compose stack, and the public preview
 deployments. Areas of particular interest include server-side request forgery in URL fetching
 and webhook delivery, authorization between organizations and projects, session and CSRF
-handling, API key and webhook secret handling, and the scheduler tick endpoint.
+handling, webhook secret handling, and the scheduler tick endpoint.
 
 Out of scope: denial of service through volume, findings that require a compromised host,
 reports from automated scanners without a demonstrated impact, and the free-tier hosting

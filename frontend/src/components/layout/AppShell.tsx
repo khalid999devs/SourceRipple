@@ -1,12 +1,14 @@
 import { useEffect } from 'react';
 import { Outlet, useMatch } from 'react-router';
 
+import { features } from '@/app/features';
 import { CommandPalette } from '@/components/shared/command/CommandPalette';
 import { ShortcutSheet } from '@/components/shared/command/ShortcutSheet';
 import { OfflineBanner } from '@/components/shared/OfflineBanner';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useRouteCrumbs } from '@/hooks/useRouteCrumbs';
 import { useShortcuts } from '@/hooks/useShortcuts';
+import { useApplyTheme } from '@/hooks/useTheme';
 
 import { Sidebar } from './Sidebar';
 import { MobileSidebar } from './sidebar/MobileSidebar';
@@ -18,6 +20,7 @@ export function AppShell() {
 
   useDocumentTitle(crumbs.at(-1)?.label ?? '');
   useShortcuts();
+  useApplyTheme();
 
   useEffect(() => {
     const root = document.documentElement;
@@ -53,8 +56,12 @@ export function AppShell() {
           </main>
         </div>
       </div>
-      <CommandPalette />
-      <ShortcutSheet />
+      {features.commandPaletteAndShortcuts && (
+        <>
+          <CommandPalette />
+          <ShortcutSheet />
+        </>
+      )}
     </div>
   );
 }

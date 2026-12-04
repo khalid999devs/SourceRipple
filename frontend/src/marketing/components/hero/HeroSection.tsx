@@ -1,6 +1,8 @@
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
 
+import { features } from '@/app/features';
+
 import { InboxWindow } from './InboxWindow';
 
 export function HeroSection() {
@@ -16,7 +18,9 @@ export function HeroSection() {
           </p>
           <Link to={{ pathname: '/', hash: '#developers' }} className="hero-new">
             <b>New</b>
-            MCP tools for your agents
+            {features.apiKeysAndMcp
+              ? 'MCP tools for your agents'
+              : 'Signed webhooks for your systems'}
             <ArrowRight className="lucide" aria-hidden="true" />
           </Link>
         </div>

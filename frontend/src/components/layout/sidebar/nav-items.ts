@@ -19,6 +19,8 @@ export interface NavItem {
   icon: LucideIcon;
   end?: boolean;
   role?: Role;
+  // Shown even when the user is not in any organization yet.
+  withoutOrganization?: boolean;
 }
 
 export interface NavGroup {
@@ -46,7 +48,13 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: 'Instance',
     items: [
-      { to: '/app/admin', label: 'Admin', icon: ShieldCheck, role: 'ADMIN' },
+      {
+        to: '/app/admin',
+        label: 'Admin',
+        icon: ShieldCheck,
+        role: 'ADMIN',
+        withoutOrganization: true,
+      },
       { to: '/app/settings', label: 'Settings', icon: Settings },
     ],
   },

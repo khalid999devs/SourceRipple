@@ -3,6 +3,7 @@ import { CircleDot, CirclePlus, Keyboard } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
+import { features } from '@/app/features';
 import { DataState } from '@/components/shared/data/DataState';
 import { RelativeTime } from '@/components/shared/data/RelativeTime';
 import { StatusBadge } from '@/components/shared/data/StatusBadge';
@@ -134,6 +135,7 @@ export function ImpactInboxPage() {
   const first = filtered[0]?.impactId;
 
   useEffect(() => {
+    if (!features.commandPaletteAndShortcuts) return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || isTypingTarget(event.target)) return;
       if (isDialogOpen()) return;
@@ -269,7 +271,7 @@ export function ImpactInboxPage() {
               Show more
             </Button>
           )}
-          <Shortcuts />
+          {features.commandPaletteAndShortcuts && <Shortcuts />}
         </footer>
       )}
       {selected && (

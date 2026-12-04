@@ -1,11 +1,11 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
+import { features } from '@/app/features';
 import { ApiError, networkError, toApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
 import { CSRF_HEADER, csrfToken, needsCsrfToken } from '@/lib/api/csrf';
 import type { components } from '@/lib/api/schema';
-import { notifyError } from '@/lib/notify';
 import type { Role } from '@/lib/roles';
 
 export type AdminUser = components['schemas']['AdminUserResponse'];
@@ -130,6 +130,7 @@ export function useAdminStats() {
     queryKey: adminKeys.stats(),
     queryFn: () => adminRequest<AdminStats>('/api/v1/admin/stats'),
     retry: false,
+    enabled: features.adminMonitoring,
   });
 }
 
@@ -150,6 +151,7 @@ export function useAdminMonitorRuns(
     queryFn: () =>
       adminRequest<AdminPageResponse<AdminMonitorRun>>(`/api/v1/admin/monitor-runs?${search}`),
     retry: false,
+    enabled: features.adminMonitoring,
   });
 }
 
@@ -162,6 +164,7 @@ export function useAdminSources(status: string, page: number, size = 20) {
     queryFn: () =>
       adminRequest<AdminPageResponse<AdminSourceRow>>(`/api/v1/admin/sources?${search}`),
     retry: false,
+    enabled: features.adminMonitoring,
   });
 }
 
@@ -198,7 +201,6 @@ export function useUpdateUserEnabled() {
       await client.invalidateQueries({ queryKey: adminKeys.all });
       toast.success(updated?.enabled ? 'User enabled' : 'User disabled');
     },
-    onError: notifyError,
   });
 }
 
@@ -217,7 +219,6 @@ export function useReplaceUserRoles() {
       await client.invalidateQueries({ queryKey: adminKeys.all });
       toast.success('Roles updated');
     },
-    onError: notifyError,
   });
 }
 
@@ -234,7 +235,6 @@ export function useSwitchDemoFixture() {
       await client.invalidateQueries({ queryKey: adminKeys.demoFixture() });
       toast.success(`Demo fixtures switched to ${data.version}`);
     },
-    onError: notifyError,
   });
 }
 
@@ -251,6 +251,5 @@ export function useAdminWatchPause() {
       await client.invalidateQueries({ queryKey: adminKeys.all });
       toast.success(variables.pause ? 'Watch paused' : 'Watch resumed');
     },
-    onError: notifyError,
   });
 }
