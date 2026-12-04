@@ -70,6 +70,4 @@ public interface WatchRepository extends JpaRepository<Watch, UUID> {
         long getFailingSources();
         Instant getLastCheckAt();
     }
-
-    boolean existsByIdAndProjectId(UUID id, UUID projectId);
 }

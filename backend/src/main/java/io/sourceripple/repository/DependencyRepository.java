@@ -37,6 +37,4 @@ public interface DependencyRepository extends JpaRepository<Dependency, UUID> {
             order by d.id
             """)
     List<Dependency> findActiveTargets(UUID sourceId);
-
-    boolean existsByIdAndWatchProjectId(UUID id, UUID projectId);
 }

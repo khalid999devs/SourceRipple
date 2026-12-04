@@ -3,24 +3,50 @@ package io.sourceripple.security;
 import io.sourceripple.entity.enums.RoleName;
 import io.sourceripple.exception.ForbiddenException;
 import io.sourceripple.exception.NotFoundException;
-import java.util.EnumMap;
-import java.util.List;
-import java.util.Map;
+import io.sourceripple.repository.ChangeEventRepository;
+import io.sourceripple.repository.DependencyRepository;
+import io.sourceripple.repository.ImpactRepository;
+import io.sourceripple.repository.OrganizationRepository;
+import io.sourceripple.repository.ProjectRepository;
+import io.sourceripple.repository.WatchRepository;
+import io.sourceripple.repository.WebhookEndpointRepository;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
+/**
+ * Checks that the signed in user belongs to the organization that owns a resource.
+ * A user outside the organization gets 404 instead of 403, so ids from other workspaces stay hidden.
+ */
 @Component("access")
 public class AccessPolicy {
 
-    private final MembershipLookup memberships;
-    private final Map<ResourceType, OrganizationResolver> resolvers = new EnumMap<>(ResourceType.class);
+    private final OrganizationRepository organizations;
+    private final ProjectRepository projects;
+    private final WatchRepository watches;
+    private final DependencyRepository dependencies;
+    private final ChangeEventRepository changes;
+    private final ImpactRepository impacts;
+    private final WebhookEndpointRepository webhooks;
 
-    public AccessPolicy(MembershipLookup memberships, List<OrganizationResolver> organizationResolvers) {
-        this.memberships = memberships;
-        organizationResolvers.forEach(resolver -> resolvers.put(resolver.resourceType(), resolver));
+    public AccessPolicy(
+            OrganizationRepository organizations,
+            ProjectRepository projects,
+            WatchRepository watches,
+            DependencyRepository dependencies,
+            ChangeEventRepository changes,
+            ImpactRepository impacts,
+            WebhookEndpointRepository webhooks) {
+        this.organizations = organizations;
+        this.projects = projects;
+        this.watches = watches;
+        this.dependencies = dependencies;
+        this.changes = changes;
+        this.impacts = impacts;
+        this.webhooks = webhooks;
     }
 
     public void requireMember(UUID organizationId) {
@@ -30,59 +56,53 @@ public class AccessPolicy {
     public void requireOwner(UUID organizationId) {
         AuthenticatedUser user = currentUser();
         requireMembership(organizationId, user);
-        if (!memberships.isOwner(organizationId, user.getId())) {
+
+        if (!organizations.existsByIdAndOwnerId(organizationId, user.getId())) {
             throw new ForbiddenException("Only the organization owner can do this.");
         }
     }
 
     public void requireProjectMember(UUID projectId) {
-        require(ResourceType.PROJECT, projectId);
+        requireMemberOf(projectId == null ? Optional.empty() : projects.findOrganizationIdById(projectId));
     }
 
     public void requireWatchMember(UUID watchId) {
-        require(ResourceType.WATCH, watchId);
+        requireMemberOf(watchId == null ? Optional.empty() : watches.findOrganizationIdById(watchId));
     }
 
     public void requireDependencyMember(UUID dependencyId) {
-        require(ResourceType.DEPENDENCY, dependencyId);
+        requireMemberOf(dependencyId == null ? Optional.empty() : dependencies.findOrganizationIdById(dependencyId));
     }
 
     public void requireChangeMember(UUID changeId) {
-        require(ResourceType.CHANGE, changeId);
+        requireMemberOf(changeId == null ? Optional.empty() : changes.findOrganizationIdById(changeId));
     }
 
     public void requireImpactMember(UUID impactId) {
-        require(ResourceType.IMPACT, impactId);
+        requireMemberOf(impactId == null ? Optional.empty() : impacts.findOrganizationIdById(impactId));
     }
 
     public void requireWebhookMember(UUID webhookId) {
-        require(ResourceType.WEBHOOK, webhookId);
+        requireMemberOf(webhookId == null ? Optional.empty() : webhooks.findOrganizationIdById(webhookId));
     }
 
     public void requireProjectWriter(UUID projectId) {
-        require(ResourceType.PROJECT, projectId);
+        requireProjectMember(projectId);
         requireRole(currentUser(), RoleName.MAINTAINER);
     }
 
+    // Called from @PreAuthorize, which needs a boolean result.
     public boolean canWriteProject(UUID projectId) {
         requireProjectWriter(projectId);
         return true;
     }
 
-    public UUID resolve(ResourceType type, UUID resourceId) {
-        OrganizationResolver resolver = resolvers.get(type);
-        if (resolver == null || resourceId == null) {
-            throw notFound();
-        }
-        return resolver.organizationOf(resourceId).orElseThrow(AccessPolicy::notFound);
-    }
-
-    private void require(ResourceType type, UUID resourceId) {
-        requireMembership(resolve(type, resourceId), currentUser());
+    private void requireMemberOf(Optional<UUID> organizationId) {
+        requireMembership(organizationId.orElseThrow(AccessPolicy::notFound), currentUser());
     }
 
     private void requireMembership(UUID organizationId, AuthenticatedUser user) {
-        if (organizationId == null || !memberships.isMember(organizationId, user.getId())) {
+        if (organizationId == null || !organizations.existsByIdAndMembersId(organizationId, user.getId())) {
             throw notFound();
         }
     }
@@ -95,6 +115,7 @@ public class AccessPolicy {
 
     private static AuthenticatedUser currentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
         if (authentication == null || !(authentication.getPrincipal() instanceof AuthenticatedUser user)) {
             throw new InsufficientAuthenticationException("Authentication is required.");
         }

@@ -7,11 +7,15 @@ import static org.mockito.Mockito.when;
 
 import io.sourceripple.exception.ForbiddenException;
 import io.sourceripple.exception.NotFoundException;
+import io.sourceripple.repository.ChangeEventRepository;
+import io.sourceripple.repository.DependencyRepository;
+import io.sourceripple.repository.ImpactRepository;
+import io.sourceripple.repository.OrganizationRepository;
+import io.sourceripple.repository.ProjectRepository;
+import io.sourceripple.repository.WatchRepository;
+import io.sourceripple.repository.WebhookEndpointRepository;
 import io.sourceripple.security.AccessPolicy;
 import io.sourceripple.security.AuthenticatedUser;
-import io.sourceripple.security.MembershipLookup;
-import io.sourceripple.security.OrganizationResolver;
-import io.sourceripple.security.ResourceType;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -34,17 +38,31 @@ class AccessPolicyTest {
     private static final UUID USER = UUID.randomUUID();
 
     @Mock
-    private MembershipLookup memberships;
+    private OrganizationRepository organizations;
 
     @Mock
-    private OrganizationResolver projectResolver;
+    private ProjectRepository projects;
+
+    @Mock
+    private WatchRepository watches;
+
+    @Mock
+    private DependencyRepository dependencies;
+
+    @Mock
+    private ChangeEventRepository changes;
+
+    @Mock
+    private ImpactRepository impacts;
+
+    @Mock
+    private WebhookEndpointRepository webhooks;
 
     private AccessPolicy access;
 
     @BeforeEach
     void setUp() {
-        when(projectResolver.resourceType()).thenReturn(ResourceType.PROJECT);
-        access = new AccessPolicy(memberships, List.of(projectResolver));
+        access = new AccessPolicy(organizations, projects, watches, dependencies, changes, impacts, webhooks);
     }
 
     @AfterEach
@@ -55,8 +73,8 @@ class AccessPolicyTest {
     @Test
     void nonMemberGetsNotFound() {
         signInAs("ROLE_MAINTAINER");
-        when(projectResolver.organizationOf(PROJECT)).thenReturn(Optional.of(ORGANIZATION));
-        when(memberships.isMember(ORGANIZATION, USER)).thenReturn(false);
+        when(projects.findOrganizationIdById(PROJECT)).thenReturn(Optional.of(ORGANIZATION));
+        when(organizations.existsByIdAndMembersId(ORGANIZATION, USER)).thenReturn(false);
 
         assertThatThrownBy(() -> access.requireProjectMember(PROJECT)).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> access.requireProjectWriter(PROJECT)).isInstanceOf(NotFoundException.class);
@@ -66,8 +84,8 @@ class AccessPolicyTest {
     @Test
     void memberWithoutTheRoleGetsForbidden() {
         signInAs("ROLE_REVIEWER");
-        when(projectResolver.organizationOf(PROJECT)).thenReturn(Optional.of(ORGANIZATION));
-        when(memberships.isMember(ORGANIZATION, USER)).thenReturn(true);
+        when(projects.findOrganizationIdById(PROJECT)).thenReturn(Optional.of(ORGANIZATION));
+        when(organizations.existsByIdAndMembersId(ORGANIZATION, USER)).thenReturn(true);
 
         assertThatCode(() -> access.requireProjectMember(PROJECT)).doesNotThrowAnyException();
         assertThatThrownBy(() -> access.requireProjectWriter(PROJECT)).isInstanceOf(ForbiddenException.class);
@@ -76,8 +94,8 @@ class AccessPolicyTest {
     @Test
     void memberWithTheRolePasses() {
         signInAs("ROLE_MAINTAINER");
-        when(projectResolver.organizationOf(PROJECT)).thenReturn(Optional.of(ORGANIZATION));
-        when(memberships.isMember(ORGANIZATION, USER)).thenReturn(true);
+        when(projects.findOrganizationIdById(PROJECT)).thenReturn(Optional.of(ORGANIZATION));
+        when(organizations.existsByIdAndMembersId(ORGANIZATION, USER)).thenReturn(true);
 
         assertThatCode(() -> access.requireProjectWriter(PROJECT)).doesNotThrowAnyException();
         assertThat(access.canWriteProject(PROJECT)).isTrue();

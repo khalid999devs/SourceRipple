@@ -6,7 +6,7 @@ import io.sourceripple.entity.Notification;
 import io.sourceripple.entity.enums.NotificationKind;
 import io.sourceripple.exception.NotFoundException;
 import io.sourceripple.repository.NotificationRepository;
-import io.sourceripple.service.organization.WorkspaceMembershipLookup;
+import io.sourceripple.repository.OrganizationRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
@@ -20,13 +20,13 @@ public class NotificationService {
     private static final int LIST_LIMIT = 50;
 
     private final NotificationRepository notifications;
-    private final WorkspaceMembershipLookup memberships;
+    private final OrganizationRepository organizations;
     private final Clock clock;
 
-    public NotificationService(NotificationRepository notifications, WorkspaceMembershipLookup memberships,
+    public NotificationService(NotificationRepository notifications, OrganizationRepository organizations,
             Clock clock) {
         this.notifications = notifications;
-        this.memberships = memberships;
+        this.organizations = organizations;
         this.clock = clock;
     }
 
@@ -54,7 +54,7 @@ public class NotificationService {
     @Transactional
     public void notifyMembers(UUID organizationId, UUID projectId, NotificationKind kind, String message) {
         Instant now = clock.instant();
-        notifications.saveAll(memberships.memberIds(organizationId).stream()
+        notifications.saveAll(organizations.findMemberIds(organizationId).stream()
                 .map(userId -> new Notification(userId, projectId, kind, null, null, message, now))
                 .toList());
     }

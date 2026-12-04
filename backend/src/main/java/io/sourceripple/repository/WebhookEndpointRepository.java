@@ -21,7 +21,4 @@ public interface WebhookEndpointRepository extends JpaRepository<WebhookEndpoint
 
     @Query("select e.project.organization.id from WebhookEndpoint e where e.id = :id")
     Optional<UUID> findOrganizationIdById(UUID id);
-
-    @Query("select e.project.id from WebhookEndpoint e where e.id = :id")
-    Optional<UUID> findProjectIdById(UUID id);
 }
