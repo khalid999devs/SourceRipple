@@ -126,7 +126,7 @@ export function WatchDetailPage() {
   const canEdit = hasRole(me?.roles, 'MAINTAINER');
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 py-5 lg:px-8 lg:py-7">
+    <div className="mx-auto w-full max-w-[1440px] space-y-6 px-4 py-5 lg:px-8 lg:py-6">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

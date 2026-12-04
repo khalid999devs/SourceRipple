@@ -31,7 +31,7 @@ export function ProjectTile({ name, index }: { name: string; index: number }) {
 export function ProjectRows({ rows }: { rows: ProjectRow[] }) {
   return (
     <div role="table" aria-label="Projects" className="text-[13px]">
-      <div role="row" className={`${GRID} h-8 border-b border-hairline px-1 text-xs text-subtle`}>
+      <div role="row" className={`${GRID} h-8 border-b border-hairline text-xs text-subtle`}>
         <span role="columnheader">Name</span>
         <span role="columnheader">New</span>
         <span role="columnheader">Investigating</span>
@@ -52,7 +52,7 @@ export function ProjectRows({ rows }: { rows: ProjectRow[] }) {
             to={
               fresh || investigating ? `/app/impacts?project=${row.id}` : `/app/projects/${row.id}`
             }
-            className={`${GRID} h-12 border-b border-hairline px-1 transition-colors duration-150 hover:bg-surface-2`}
+            className={`${GRID} h-12 border-b border-hairline transition-colors duration-150 hover:bg-surface-2`}
           >
             <span role="cell" className="flex min-w-0 items-center gap-2.5 font-medium">
               <ProjectTile name={row.name} index={index} />

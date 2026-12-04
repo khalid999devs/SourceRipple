@@ -97,7 +97,7 @@ export function OverviewPage() {
 
   return (
     <div className="flex flex-1 flex-col lg:flex-row">
-      <div className="min-w-0 flex-1 space-y-8 px-4 py-6 sm:px-8 sm:py-7">
+      <div className="min-w-0 flex-1 space-y-8 px-4 py-5 lg:px-8 lg:py-6">
         <header>
           <h1 className="text-[22px] font-semibold tracking-[-0.02em]">
             {greeting(new Date().getHours())}
@@ -136,7 +136,7 @@ export function OverviewPage() {
         </dl>
 
         <section>
-          <header className="mb-2 flex items-baseline gap-2 px-1 text-[13px]">
+          <header className="mb-2 flex items-baseline gap-2 text-[13px]">
             <h2 className="font-medium">Projects</h2>
             <span className="text-subtle">{visible.length}</span>
             <Link
@@ -169,7 +169,7 @@ export function OverviewPage() {
         </section>
 
         <section>
-          <header className="mb-2 flex items-baseline gap-2 px-1 text-[13px]">
+          <header className="mb-2 flex items-baseline gap-2 text-[13px]">
             <h2 className="font-medium">Recent changes</h2>
             <span className="text-subtle">{recent.length}</span>
             <Link
@@ -189,7 +189,7 @@ export function OverviewPage() {
           ) : changes.isPending ? (
             <DataState kind="loading" />
           ) : recent.length === 0 ? (
-            <p className="border-t border-hairline px-1 py-5 text-[13px] text-muted-foreground">
+            <p className="border-t border-hairline py-5 text-[13px] text-muted-foreground">
               Changes will appear here after a watched page updates.
             </p>
           ) : (
