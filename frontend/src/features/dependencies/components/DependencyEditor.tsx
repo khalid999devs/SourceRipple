@@ -115,7 +115,7 @@ export function DependencyEditor({
             <label className="block space-y-1 text-sm">
               Project
               <select
-                className="block w-full rounded-md border bg-card p-2"
+                className="block w-full rounded-md border border-input bg-card p-2"
                 value={projectId}
                 onChange={(event) => {
                   onProjectChange(event.target.value);
@@ -136,7 +136,7 @@ export function DependencyEditor({
             <select
               required
               disabled={Boolean(entry)}
-              className="block w-full rounded-md border bg-card p-2"
+              className="block w-full rounded-md border border-input bg-card p-2"
               value={watchId}
               onChange={(event) => {
                 setWatchId(event.target.value);
@@ -173,7 +173,7 @@ export function DependencyEditor({
             <select
               name="objectType"
               defaultValue={entry?.objectType ?? 'SERVICE'}
-              className="block w-full rounded-md border bg-card p-2"
+              className="block w-full rounded-md border border-input bg-card p-2"
             >
               {Object.entries(dependencyTypes).map(([key, label]) => (
                 <option key={key} value={key}>
@@ -199,7 +199,7 @@ export function DependencyEditor({
             <textarea
               name="metadata"
               rows={3}
-              className="block w-full rounded-md border bg-card p-2 font-mono"
+              className="block w-full rounded-md border border-input bg-card p-2 font-mono"
               defaultValue={entry?.metadata ? JSON.stringify(entry.metadata, null, 2) : ''}
               placeholder="{}"
             />

@@ -3,6 +3,34 @@
 @custom-variant dark (&:where(.dark, .dark *));
 @custom-variant workspace (&:where([data-surface='workspace'] *));
 
+/* Shared by both themes: shape, layout sizes and the component aliases. */
+.dark,
+.light {
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  --highlight: none;
+
+  --sidebar: 244px;
+  --sidebar-rail: 64px;
+  --topbar: 48px;
+
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --muted-foreground: var(--fg-muted);
+  --card: var(--surface-1);
+  --card-foreground: var(--fg);
+  --popover-foreground: var(--fg);
+  --muted: var(--surface-2);
+  --primary-foreground: var(--primary-fg);
+  --accent: var(--violet);
+  --accent-foreground: var(--fg);
+  --ring: var(--primary);
+  --destructive: var(--rose);
+}
+
 .dark {
   color-scheme: dark;
 
@@ -23,6 +51,9 @@
   --primary-fg: #ffffff;
   --primary-soft: rgb(107 111 242 / 14%);
   --primary-line: rgb(107 111 242 / 45%);
+  /* Fills behind white text: a step deeper than --primary so the label reaches 4.5:1. */
+  --primary-solid: #575cf0;
+  --primary-solid-hover: #5f63f1;
   --violet: #8f8cf6;
   --blue: #6b6ff2;
   --grad-from: #6b6ff2;
@@ -35,33 +66,76 @@
   --rose: #eb5757;
   --orange: #f2994a;
 
-  --radius-sm: 6px;
-  --radius: 8px;
-  --radius-lg: 12px;
-  --radius-pill: 999px;
+  /* Solid status pills in the workspace, with dark text on top. */
+  --pill-amber: var(--amber);
+  --on-pill-amber: #2a1a02;
+  --pill-sky: var(--sky);
+  --on-pill-sky: #04182a;
+  --pill-emerald: var(--emerald);
+  --on-pill-emerald: #03200f;
+  --pill-rose: var(--rose);
+  --on-pill-rose: #2a0509;
 
   --shadow-pop: 0 16px 40px rgb(0 0 0 / 55%), 0 0 0 1px var(--border-strong);
-  --highlight: none;
 
-  --sidebar: 244px;
-  --sidebar-rail: 64px;
-  --topbar: 48px;
-
-  --background: var(--bg);
-  --foreground: var(--fg);
-  --muted-foreground: var(--fg-muted);
-  --card: var(--surface-1);
-  --card-foreground: var(--fg);
   --popover: var(--surface-2);
-  --popover-foreground: var(--fg);
   --input: var(--border-strong);
-  --muted: var(--surface-2);
-  --primary-foreground: var(--primary-fg);
-  --accent: var(--violet);
-  --accent-foreground: var(--fg);
-  --ring: var(--primary);
-  --destructive: var(--rose);
   --destructive-foreground: var(--fg);
+}
+
+/*
+ * Every text colour here passes WCAG AA (4.5:1) on white, on the page and panel greys,
+ * and on its own 15% tint. Form field borders reach 3:1.
+ */
+.light {
+  color-scheme: light;
+
+  --bg: #f7f7f8;
+  --surface-1: #ffffff;
+  --surface-2: #f2f2f4;
+  --surface-3: #e9e9ec;
+  --border: rgb(0 0 0 / 8%);
+  --border-strong: rgb(0 0 0 / 13%);
+  --hairline: rgb(0 0 0 / 5%);
+
+  --fg: #17181b;
+  --fg-muted: #555960;
+  --fg-subtle: #63676e;
+
+  --primary: #5055de;
+  --primary-hover: #4448d0;
+  --primary-fg: #ffffff;
+  --primary-soft: rgb(80 85 222 / 10%);
+  --primary-line: rgb(80 85 222 / 40%);
+  --primary-solid: var(--primary);
+  --primary-solid-hover: var(--primary-hover);
+  --violet: #5551e4;
+  --blue: #5055de;
+  --grad-from: #5055de;
+  --grad-to: #5055de;
+
+  --amber: #895d00;
+  --sky: #1c64bd;
+  --emerald: #177547;
+  --zinc: #64676e;
+  --rose: #be2c2c;
+  --orange: #a14e10;
+
+  /* Soft tints with dark text: solid fills read too heavy on white. */
+  --pill-amber: #fbf0d4;
+  --on-pill-amber: #7a5200;
+  --pill-sky: #e2edfb;
+  --on-pill-sky: #1559b0;
+  --pill-emerald: #dcf1e5;
+  --on-pill-emerald: #13643d;
+  --pill-rose: #fbe2e2;
+  --on-pill-rose: #a92a2a;
+
+  --shadow-pop: 0 12px 32px rgb(16 17 20 / 12%), 0 0 0 1px var(--border-strong);
+
+  --popover: var(--surface-1);
+  --input: #878b93;
+  --destructive-foreground: #ffffff;
 }
 
 /* The workspace sits on the page colour; its content panel is one step lighter. */
@@ -88,6 +162,8 @@
   --color-subtle: var(--fg-subtle);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
+  --color-primary-solid: var(--primary-solid);
+  --color-primary-solid-hover: var(--primary-solid-hover);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
   --color-primary-line: var(--primary-line);
@@ -104,6 +180,14 @@
   --color-zinc: var(--zinc);
   --color-rose: var(--rose);
   --color-orange: var(--orange);
+  --color-pill-amber: var(--pill-amber);
+  --color-on-pill-amber: var(--on-pill-amber);
+  --color-pill-sky: var(--pill-sky);
+  --color-on-pill-sky: var(--on-pill-sky);
+  --color-pill-emerald: var(--pill-emerald);
+  --color-on-pill-emerald: var(--on-pill-emerald);
+  --color-pill-rose: var(--pill-rose);
+  --color-on-pill-rose: var(--on-pill-rose);
 
   --radius-md: var(--radius);
 

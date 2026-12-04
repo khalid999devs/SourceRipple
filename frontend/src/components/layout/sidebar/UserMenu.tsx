@@ -1,16 +1,20 @@
 import { BookOpen, ChevronsUpDown, GitFork, LogOut, UserRound } from 'lucide-react';
 import { Link } from 'react-router';
 
+import { isThemePreference, THEME_OPTIONS } from '@/components/shared/theme-options';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/overlay/dropdown-menu';
 import { useLogout, useMe } from '@/features/auth/api';
 import { cn } from '@/lib/utils';
+import { usePreferencesStore } from '@/stores/preferences-store';
 
 import { GITHUB_URL } from './nav-items';
 
@@ -30,6 +34,8 @@ function initialsOf(name: string): string {
 export function UserMenu({ collapsed }: UserMenuProps) {
   const { data: me } = useMe();
   const logout = useLogout();
+  const theme = usePreferencesStore((state) => state.theme);
+  const setTheme = usePreferencesStore((state) => state.setTheme);
   const displayName = me?.user?.displayName ?? '';
   const email = me?.user?.email ?? '';
   const roles =
@@ -80,6 +86,25 @@ export function UserMenu({ collapsed }: UserMenuProps) {
             GitHub
           </a>
         </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+          Theme
+        </DropdownMenuLabel>
+        <DropdownMenuRadioGroup
+          value={theme}
+          onValueChange={(value) => isThemePreference(value) && setTheme(value)}
+        >
+          {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
+            <DropdownMenuRadioItem
+              key={value}
+              value={value}
+              onSelect={(event) => event.preventDefault()}
+            >
+              <Icon aria-hidden />
+              {label}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled={logout.isPending} onSelect={() => logout.mutate()}>
           <LogOut aria-hidden />

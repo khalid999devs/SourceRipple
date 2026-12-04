@@ -196,7 +196,7 @@ export function UsersTab() {
             aria-label="Filter by role"
             value={roleFilter}
             onChange={(event) => setRoleFilter(event.target.value)}
-            className="h-9 rounded-md border bg-card px-2.5 text-xs outline-none focus-visible:border-primary"
+            className="h-9 rounded-md border border-input bg-card px-2.5 text-xs outline-none focus-visible:border-primary"
           >
             <option value="">All roles</option>
             {ROLES.map((role) => (
@@ -210,7 +210,7 @@ export function UsersTab() {
             aria-label="Filter by status"
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
-            className="h-9 rounded-md border bg-card px-2.5 text-xs outline-none focus-visible:border-primary"
+            className="h-9 rounded-md border border-input bg-card px-2.5 text-xs outline-none focus-visible:border-primary"
           >
             <option value="">All statuses</option>
             <option value="ENABLED">Enabled</option>

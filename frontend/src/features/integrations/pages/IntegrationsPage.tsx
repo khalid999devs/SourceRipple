@@ -83,7 +83,7 @@ export function IntegrationsPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1440px] px-4 py-5 lg:px-8 lg:py-7">
+    <div className="mx-auto w-full max-w-[1440px] px-4 py-5 lg:px-8 lg:py-6">
       <h1 className="text-[22px] font-semibold">Integrations</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {features.apiKeysAndMcp

@@ -114,7 +114,7 @@ export function WebhookCreateDialog({
                 id="webhook-project"
                 value={effectiveProjectId}
                 onChange={(event) => setProjectId(event.target.value)}
-                className="h-9 rounded-md border bg-input px-3 text-sm outline-none focus-visible:border-primary"
+                className="h-9 rounded-md border border-input bg-surface-1 px-3 text-sm outline-none focus-visible:border-primary"
               >
                 {projects.map((project) => (
                   <option key={project.id} value={project.id}>

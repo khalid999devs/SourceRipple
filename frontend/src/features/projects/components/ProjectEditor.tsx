@@ -93,7 +93,7 @@ export function ProjectEditor({
               <label className="grid gap-2 text-sm">
                 Description (optional)
                 <textarea
-                  className="min-h-20 rounded-md border bg-background p-2"
+                  className="min-h-20 rounded-md border border-input bg-background p-2"
                   maxLength={1000}
                   value={description}
                   onChange={(event) => setDescription(event.target.value)}
