@@ -9,23 +9,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.jayway.jsonpath.JsonPath;
 import io.sourceripple.service.demo.DemoSeeder;
 import io.sourceripple.support.AbstractIntegrationTest;
-import io.sourceripple.support.Fixtures;
-import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingClass;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT, properties = {
     "server.port=18089",
@@ -34,7 +24,6 @@ import org.springframework.web.bind.annotation.RestController;
     "sourceripple.demo.user-password=local-golden-test-password",
     "sourceripple.demo.webhook-secret=golden-flow-demo-receiver-secret"
 })
-@Import(GoldenFlowIT.FixtureBeforeV5.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class GoldenFlowIT extends AbstractIntegrationTest {
 
@@ -111,28 +100,5 @@ class GoldenFlowIT extends AbstractIntegrationTest {
 
     private Long versions(UUID source) {
         return jdbc.queryForObject("select count(*) from source_versions where source_id = ?", Long.class, source);
-    }
-
-    @RestController
-    @ConditionalOnMissingClass("io.sourceripple.controller.DemoController")
-    static class FixtureBeforeV5 {
-
-        private final AtomicReference<String> fixture = new AtomicReference<>("v1");
-
-        @PutMapping("/api/v1/admin/demo/fixture")
-        void switchFixture(@RequestBody Map<String, String> request) {
-            fixture.set(request.get("version"));
-        }
-
-        @GetMapping("/demo/vendor/payments")
-        ResponseEntity<byte[]> payments() {
-            return ResponseEntity.ok().contentType(MediaType.TEXT_HTML)
-                    .body(Fixtures.read("payments-" + fixture.get() + ".html"));
-        }
-
-        @GetMapping(value = "/demo/vendor/nutrition", produces = MediaType.TEXT_HTML_VALUE)
-        String nutrition() {
-            return "<main><h1>Nutrition</h1><p>Key nutrients</p></main>";
-        }
     }
 }
