@@ -96,6 +96,7 @@ sourceripple:
     mcp-tools: ${SOURCERIPPLE_FEATURES_MCP_TOOLS:false}
     admin-monitoring: ${SOURCERIPPLE_FEATURES_ADMIN_MONITORING:false}
     webhook-test: ${SOURCERIPPLE_FEATURES_WEBHOOK_TEST:false}
+    api-keys: ${SOURCERIPPLE_FEATURES_API_KEYS:false}
   public-base-url: ${SOURCERIPPLE_PUBLIC_BASE_URL:http://localhost:8080}
   encryption-key: ${SOURCERIPPLE_ENCRYPTION_KEY:}
   tick-token: ${SOURCERIPPLE_TICK_TOKEN:}

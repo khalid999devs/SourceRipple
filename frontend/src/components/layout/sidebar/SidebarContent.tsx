@@ -1,4 +1,5 @@
 import { useMe } from '@/features/auth/api';
+import { features } from '@/app/features';
 import { NotificationBell } from '@/features/notifications/components/NotificationBell';
 import { hasRole } from '@/lib/roles';
 
@@ -45,7 +46,9 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
                   onNavigate={onNavigate}
                 />
               ))}
-              {index === 0 && <NotificationBell collapsed={collapsed} onNavigate={onNavigate} />}
+              {index === 0 && features.inAppNotifications && (
+                <NotificationBell collapsed={collapsed} onNavigate={onNavigate} />
+              )}
             </div>
           );
         })}

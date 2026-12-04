@@ -12,12 +12,14 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
+import { features } from '@/app/features';
+
 type Tone = 'new' | 'investigating' | 'resolved';
 
 const NAV: [string, LucideIcon, string?][] = [
   ['Overview', LayoutGrid],
   ['Inbox', Inbox, '2'],
-  ['Notifications', Bell],
+  ...(features.inAppNotifications ? [['Notifications', Bell] as [string, LucideIcon]] : []),
 ];
 
 const WORKSPACE: [string, LucideIcon][] = [

@@ -35,10 +35,10 @@ API docs on the live site: [Swagger UI](https://sourceripple.onrender.com/swagge
 | Topic | Where it lives | Read more |
 |---|---|---|
 | Design patterns | Adapter, Factory, Proxy, Flyweight and Singleton in `source` and `content`; Bridge in `notify` | [Design patterns](#design-patterns) |
-| REST API | 12 controllers under `/api/v1`, JSON, Swagger UI | [API](#api) |
+| REST API | 11 controllers under `/api/v1`, JSON, Swagger UI | [API](#api) |
 | CRUD | Projects, sources (watches), dependencies, webhooks, members; impact review | [API](#api) |
 | Database and relationships | PostgreSQL 17, 8 Flyway migrations, Spring Data JPA, many-to-many users↔organizations and users↔roles | [Data model](#data-model) |
-| Spring Security and roles | Session login with CSRF, API keys, tick token, metrics password; BCrypt; ADMIN, MAINTAINER and REVIEWER | [Features and roles](#features-and-roles) |
+| Spring Security and roles | Session login with CSRF, tick token, metrics password; BCrypt; ADMIN, MAINTAINER and REVIEWER | [Features and roles](#features-and-roles) |
 | Exception handling | One error envelope with a code and request ID from a global handler | [API](#api) |
 | Testing | JUnit 5 and Mockito unit tests, MockMvc and Testcontainers integration tests | [Testing](#testing) |
 | Docker and Compose | Multi-stage `Dockerfile`, non-root, health check; Compose with Postgres, Prometheus and Grafana | [Run locally](#run-locally) |
@@ -54,7 +54,7 @@ review in the dashboard, by signed webhook, or over the REST API.**
 - **Changes:** each check saves a version; a change shows the before and after of every changed section.
 - **Dependencies:** declare which part of your project (a service, a code component, a workflow) relies on which section.
 - **Impacts:** when a watched section changes, every dependency on it gets an impact in the inbox, to investigate, resolve or dismiss.
-- **Notifications:** the in-app bell, and signed webhooks with retries and a delivery log.
+- **Notifications:** signed webhooks with retries and a delivery log.
 - **Workspace:** one organization per maintainer, projects inside it, and members added by email.
 - **Admin:** users and roles, plus the demo controls.
 - **Demo kit:** vendor pages whose version an admin can switch, and a receiver that checks webhook signatures.
@@ -62,7 +62,7 @@ review in the dashboard, by signed webhook, or over the REST API.**
 | Role | Guideline role | Summary |
 |---|---|---|
 | ADMIN | ADMIN | Manages users and roles; runs demo controls |
-| MAINTAINER | SELLER | Creates organizations and projects; configures watches, dependencies, webhooks and API keys; reviews impacts |
+| MAINTAINER | SELLER | Creates organizations and projects; configures watches, dependencies and webhooks; reviews impacts |
 | REVIEWER | BUYER | Reads projects, changes and evidence in their organizations and triages impacts |
 
 ## Architecture
@@ -79,7 +79,7 @@ flowchart LR
     T[Tick: GitHub Actions cron / Cloud Scheduler]
   end
   subgraph App[SourceRipple container - Spring Boot]
-    SEC[Spring Security: session + CSRF / API key / tick token]
+    SEC[Spring Security: session + CSRF / tick token]
     API[REST controllers + DTOs]
     SVC[Application services]
     MON[Monitor engine: claim → fetch → extract → diff → impact]
@@ -163,14 +163,13 @@ REST under `/api/v1` (JSON, camelCase, UUID IDs, ISO-8601 UTC). Interactive docs
 | `ChangeController` | `/api/v1/projects/{id}/changes`, `/api/v1/changes/{id}`, `/api/v1/watches/{id}/versions`, `/runs` | Change evidence and history |
 | `DependencyController` | `/api/v1/projects/{id}/dependencies`, `/api/v1/dependencies/{id}` | Dependency CRUD |
 | `ImpactController` | `/api/v1/projects/{id}/impacts`, `/api/v1/impacts/{id}` | List impacts and change their review status |
-| `NotificationController` | `/api/v1/notifications` | In-app notifications |
+| `NotificationController` | `/api/v1/notifications` | In-app notifications (hidden in the web app) |
 | `WebhookController` | `/api/v1/projects/{id}/webhooks`, `/api/v1/webhooks/{id}` | Webhook CRUD and delivery log |
-| `ApiKeyController` | `/api/v1/projects/{id}/api-keys`, `/api/v1/api-keys/{id}` | Read-only project keys |
 | `AdminController` | `/api/v1/admin/users`, `/demo/fixture` | Users, roles and demo controls |
 | `SchedulerController` | `/internal/scheduler/tick` | External scheduler tick (tick token) |
 | `DemoController`, `DemoReceiverController` | `/demo/vendor/*`, `/demo/receiver` | Demo kit, only when enabled |
 
-`AdminMonitoringController` and `WebhookTestController` exist too, but are off by default (see below).
+`ApiKeyController`, `AdminMonitoringController` and `WebhookTestController` exist too, but are off by default (see below).
 
 **CRUD at a glance:** `POST` creates (201 with a `Location` header), `GET` reads, `PATCH` or `PUT` updates, and `DELETE` removes (204).
 
@@ -191,7 +190,8 @@ Each delivery is a JSON `POST` with `X-SR-Event-Id`, `X-SR-Event-Type`, `X-SR-Ti
 
 Some built features are hidden from the interface by the flags in `frontend/src/app/features.ts`. Their code and endpoints stay in place, and setting a flag to `true` shows the feature again:
 
-- project API keys and MCP (the API key endpoints below still work);
+- project API keys and MCP;
+- the notifications page, the sidebar bell and the **Notify on change** option on a new watch. In-app notifications are still recorded;
 - the webhook **Send test** button;
 - the admin Monitor runs, Failing sources and Stats tabs;
 - the privacy and terms pages;
@@ -199,24 +199,25 @@ Some built features are hidden from the interface by the flags in `frontend/src/
 - the ⌘K command palette and every keyboard shortcut;
 - the Graph view of the dependency map. The table stays.
 
-Three backend features are also switched off by default with properties in `application.yml`. Their classes stay so they can be switched back on later:
+Four backend features are also switched off by default with properties in `application.yml`. Their classes stay so they can be switched back on later:
 
 | Property (environment variable) | Switches off |
 |---|---|
-| `sourceripple.features.mcp-tools` (`SOURCERIPPLE_FEATURES_MCP_TOOLS`) | The MCP server at `/mcp` and its tools. API keys still work for the REST API |
+| `sourceripple.features.mcp-tools` (`SOURCERIPPLE_FEATURES_MCP_TOOLS`) | The MCP server at `/mcp` and its tools. It also needs `api-keys` |
 | `sourceripple.features.admin-monitoring` (`SOURCERIPPLE_FEATURES_ADMIN_MONITORING`) | `GET /api/v1/admin/monitor-runs`, `/sources` and `/stats`, and admin watch pause and resume |
 | `sourceripple.features.webhook-test` (`SOURCERIPPLE_FEATURES_WEBHOOK_TEST`) | `POST /api/v1/webhooks/{id}/test` |
+| `sourceripple.features.api-keys` (`SOURCERIPPLE_FEATURES_API_KEYS`) | `/api/v1/projects/{id}/api-keys`, `/api/v1/api-keys/{id}` and sign-in with `Authorization: Bearer sr_…` |
 
 Set a variable to `true` to turn its feature back on.
 
-### API keys (and MCP, switched off)
+### API keys and MCP (both switched off)
 
-A maintainer creates a project key (`POST /api/v1/projects/{id}/api-keys`). The key `sr_<prefix>_<secret>`
+With `SOURCERIPPLE_FEATURES_API_KEYS=true`, a maintainer creates a project key (`POST /api/v1/projects/{id}/api-keys`). The key `sr_<prefix>_<secret>`
 is shown once, and only its SHA-256 hash is stored. Send it as `Authorization: Bearer sr_…`. A key reads its
 own project's watches, dependencies, changes and impacts. Other projects look missing (404), and a revoked
 key gets 401. People, organizations, webhooks, keys and `/admin` are never reachable with a key.
 
-With `SOURCERIPPLE_FEATURES_MCP_TOOLS=true`, agents connect to the Streamable HTTP MCP endpoint at `/mcp` with the same header. The read tools are
+With `SOURCERIPPLE_FEATURES_MCP_TOOLS=true` as well, agents connect to the Streamable HTTP MCP endpoint at `/mcp` with the same header. The read tools are
 `sourceripple_list_projects`, `sourceripple_list_impacts(projectId, since?, status?)` and
 `sourceripple_get_change(changeId)`. Text copied from monitored pages is returned under
 `untrusted_web_content`.
