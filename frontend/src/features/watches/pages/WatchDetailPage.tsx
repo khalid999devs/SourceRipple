@@ -26,7 +26,6 @@ import { projectsKeys } from '@/features/projects/api';
 import { ApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
-import { notifyError } from '@/lib/notify';
 import { hasRole } from '@/lib/roles';
 
 import { watchVersions } from '../api';
@@ -76,6 +75,7 @@ export function WatchDetailPage() {
   const check = useMutation({
     mutationFn: async () =>
       (await api.POST('/api/v1/watches/{watchId}/check', { params: { path } })).data ?? null,
+    meta: { errorShownInline: true },
     onSuccess: async () => {
       await Promise.all([
         invalidate(),
@@ -91,7 +91,6 @@ export function WatchDetailPage() {
       setDialog(undefined);
       await invalidate();
     },
-    onError: notifyError,
   });
   const remove = useMutation({
     mutationFn: () => api.DELETE('/api/v1/watches/{watchId}', { params: { path } }),
@@ -106,7 +105,6 @@ export function WatchDetailPage() {
         { replace: true },
       );
     },
-    onError: notifyError,
   });
   if (watch.isPending) return <DataState kind="loading" />;
   if (watch.isError)

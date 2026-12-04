@@ -21,11 +21,15 @@ export function createQueryClient(): QueryClient {
         }
       },
     }),
+    // Every failed mutation is reported here once. A page that already shows the error sets
+    // meta.errorShownInline, and a form that shows field errors next to its inputs sets
+    // meta.fieldErrorsInline, so the same message is not repeated in a toast.
     mutationCache: new MutationCache({
-      onError: (error) => {
-        if (!(error instanceof ApiError) || error.fieldErrors.length === 0) {
-          notifyError(error);
-        }
+      onError: (error, _variables, _context, mutation) => {
+        if (mutation.meta?.errorShownInline === true) return;
+        const inlineFields = mutation.meta?.fieldErrorsInline === true;
+        if (inlineFields && error instanceof ApiError && error.fieldErrors.length > 0) return;
+        notifyError(error);
       },
     }),
     defaultOptions: {

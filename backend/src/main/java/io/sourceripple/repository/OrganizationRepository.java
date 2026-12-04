@@ -33,7 +33,10 @@ public interface OrganizationRepository extends JpaRepository<Organization, UUID
 
     @Query(
             value = """
-                    select u.id as userId, u.email as email, u.display_name as displayName, m.added_at as addedAt
+                    select u.id as userId, u.email as email, u.display_name as displayName, m.added_at as addedAt,
+                        (select string_agg(r.name, ',' order by r.name)
+                         from user_roles ur join roles r on r.id = ur.role_id
+                         where ur.user_id = u.id) as roles
                     from organization_members m join users u on u.id = m.user_id
                     where m.organization_id = :organizationId
                     order by m.added_at, u.email
@@ -44,7 +47,10 @@ public interface OrganizationRepository extends JpaRepository<Organization, UUID
 
     @Query(
             value = """
-                    select u.id as userId, u.email as email, u.display_name as displayName, m.added_at as addedAt
+                    select u.id as userId, u.email as email, u.display_name as displayName, m.added_at as addedAt,
+                        (select string_agg(r.name, ',' order by r.name)
+                         from user_roles ur join roles r on r.id = ur.role_id
+                         where ur.user_id = u.id) as roles
                     from organization_members m join users u on u.id = m.user_id
                     where m.organization_id = :organizationId and m.user_id = :userId
                     """,
@@ -56,5 +62,8 @@ public interface OrganizationRepository extends JpaRepository<Organization, UUID
         String getEmail();
         String getDisplayName();
         Instant getAddedAt();
+
+        // Role names joined with commas, or null when the user has no role.
+        String getRoles();
     }
 }

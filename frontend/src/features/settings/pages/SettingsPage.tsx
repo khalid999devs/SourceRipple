@@ -22,7 +22,6 @@ import {
 import { authKeys, useMe } from '@/features/auth/api';
 import { organizationProjects, projectWatches } from '@/features/projects/api';
 import { api } from '@/lib/api/client';
-import { notifyError } from '@/lib/notify';
 import { usePreferencesStore } from '@/stores/preferences-store';
 
 const tabClass =
@@ -100,7 +99,6 @@ function OrganizationSettings({
       setEmail('');
       await client.invalidateQueries({ queryKey: key });
     },
-    onError: notifyError,
   });
   const rename = useMutation({
     mutationFn: () =>
@@ -109,7 +107,6 @@ function OrganizationSettings({
         body: { name: organizationName.trim() },
       }),
     onSuccess: () => client.invalidateQueries({ queryKey: authKeys.me() }),
-    onError: notifyError,
   });
   const remove = useMutation({
     mutationFn: async (target: { userId?: string }) => {
@@ -127,7 +124,6 @@ function OrganizationSettings({
       if (target.userId && page > 0 && members.data?.items?.length === 1) setPage(page - 1);
       await client.invalidateQueries({ queryKey: target.userId ? key : authKeys.me() });
     },
-    onError: notifyError,
   });
 
   function addMember(event: FormEvent<HTMLFormElement>) {
@@ -308,10 +304,12 @@ function OrganizationSettings({
                               {member.email}
                             </td>
                             <td className="px-4">
-                              {self ? (
-                                <Badge variant="tag">{me?.roles?.map(roleLabel).join(' · ')}</Badge>
+                              {member.roles?.length ? (
+                                <Badge variant="tag">
+                                  {member.roles.map(roleLabel).join(' · ')}
+                                </Badge>
                               ) : (
-                                <span aria-label="Role unavailable">—</span>
+                                <span aria-label="No role">—</span>
                               )}
                             </td>
                             <td className="px-4 whitespace-nowrap">
