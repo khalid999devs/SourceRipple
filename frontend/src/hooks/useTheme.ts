@@ -20,15 +20,11 @@ export function useResolvedTheme(): Theme {
   return resolveTheme(preference, prefersLight);
 }
 
-/**
- * Shows the user's theme while the calling layout is on screen. The marketing pages stay dark,
- * so leaving the app puts the dark theme back.
- */
+/** Keeps every page, from the landing page to the app, in the theme the user picked. */
 export function useApplyTheme(): void {
   const theme = useResolvedTheme();
 
   useLayoutEffect(() => {
     applyTheme(theme);
-    return () => applyTheme('dark');
   }, [theme]);
 }

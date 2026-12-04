@@ -3,9 +3,9 @@ import { Link, Navigate, useSearchParams } from 'react-router';
 
 import { features } from '@/app/features';
 import { BrandIcon } from '@/components/shared/BrandIcon';
+import { ThemeMenu } from '@/components/shared/ThemeMenu';
 import { useMe } from '@/features/auth/api';
 import { safeNextPath } from '@/features/auth/next-path';
-import { useApplyTheme } from '@/hooks/useTheme';
 
 interface AuthLayoutProps {
   title: string;
@@ -18,7 +18,6 @@ interface AuthLayoutProps {
 export function AuthLayout({ title, description, footer, children, wide }: AuthLayoutProps) {
   const [searchParams] = useSearchParams();
   const { data: me } = useMe();
-  useApplyTheme();
 
   if (me) {
     return <Navigate to={safeNextPath(searchParams.get('next'))} replace />;
@@ -36,12 +35,15 @@ export function AuthLayout({ title, description, footer, children, wide }: AuthL
           <BrandIcon size={20} />
           SourceRipple
         </Link>
-        <Link
-          to="/"
-          className="text-[13px] text-muted-foreground transition-colors duration-150 hover:text-foreground"
-        >
-          Back to site
-        </Link>
+        <div className="flex items-center gap-3">
+          <ThemeMenu />
+          <Link
+            to="/"
+            className="text-[13px] text-muted-foreground transition-colors duration-150 hover:text-foreground"
+          >
+            Back to site
+          </Link>
+        </div>
       </header>
 
       <main className="relative flex flex-1 flex-col items-center justify-center px-6 pt-6 pb-16">

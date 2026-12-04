@@ -8,7 +8,6 @@ import { OfflineBanner } from '@/components/shared/OfflineBanner';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useRouteCrumbs } from '@/hooks/useRouteCrumbs';
 import { useShortcuts } from '@/hooks/useShortcuts';
-import { useApplyTheme } from '@/hooks/useTheme';
 
 import { Sidebar } from './Sidebar';
 import { MobileSidebar } from './sidebar/MobileSidebar';
@@ -20,7 +19,6 @@ export function AppShell() {
 
   useDocumentTitle(crumbs.at(-1)?.label ?? '');
   useShortcuts();
-  useApplyTheme();
 
   useEffect(() => {
     const root = document.documentElement;

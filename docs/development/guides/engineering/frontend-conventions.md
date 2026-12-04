@@ -41,7 +41,7 @@ Each shell is a `lazy` route in `src/app/router.tsx` (React Router v7, `createBr
 ## App shell (PRD §8.4)
 - **Sidebar:** organization switcher top-left with the ripple mark; main nav; at the bottom Notifications, Settings and the user row. The user row shows roles like "MAINTAINER · ADMIN" and opens the user menu: Profile · Docs · GitHub · Log out. No GitHub link in the sidebar itself.
 - **Top bar:** project switcher on the left, ⌘K search in the centre, **New watch** on the right as a secondary button (MAINTAINER only). No breadcrumbs on top-level pages; short breadcrumbs only on deep pages (project, watch/source, change), in place of the project switcher.
-- **Theme:** dark only.
+- **Theme:** light by default, with dark and System. One saved choice covers the marketing pages, the auth pages and the app. The user menu and Settings › Profile change it inside the app, and a theme button does it on the landing and auth pages. `theme-init.v2.js` applies a saved dark theme before the first paint.
 - **Phones (below 720 px):** the sidebar becomes a left drawer (300 px, dimmed backdrop, close button, 44 px rows), opened from the menu button in the top bar.
 
 ## Routing and role guards
@@ -74,7 +74,7 @@ Mutations invalidate the narrowest keys that changed. Optimistic updates only fo
 - Forms: React Hook Form + Zod schemas mirroring backend validation (password ≥ 10, URL, metadata ≤ 4 KB).
 
 ## Midnight tokens (PRD §8.3)
-- Defined once in `src/styles/globals.css`, one to one with [`tokens.css`](../../../product/mockups/assets/tokens.css) (the final §8.3 values: `--bg`, `--surface-1..3`, `--border`, `--border-strong`, `--fg`, `--fg-muted`, `--fg-subtle`, `--primary` Ripple Cyan and its `-hover`/`-fg`/`-soft`/`-line` variants, `--violet`, the status colors, radii, `--shadow-pop`, `--highlight`, fonts and shell sizes), and exposed to Tailwind v4 through `@theme`. Dark is the only theme.
+- Defined once in `src/styles/globals.css`, one to one with [`tokens.css`](../../../product/mockups/assets/tokens.css) (the final §8.3 values: `--bg`, `--surface-1..3`, `--border`, `--border-strong`, `--fg`, `--fg-muted`, `--fg-subtle`, `--primary` Ripple Cyan and its `-hover`/`-fg`/`-soft`/`-line` variants, `--violet`, the status colors, radii, `--shadow-pop`, `--highlight`, fonts and shell sizes), and exposed to Tailwind v4 through `@theme`. The `.dark` and `.light` classes on `<html>` hold the two palettes.
 - Status colors come from one map used by `StatusBadge` (tinted 12% background, colored text, dot, plus text label). UNCERTAIN uses a dashed outline.
 - Typography: Geist Sans 14 px (13 px in dense tables, `tabular-nums`), Geist Mono for URLs, IDs, section keys, diffs, JSON. Fonts self-hosted.
 - Elevation by borders and surface steps; glassy top bar; glow and dot grid only on landing, auth and empty states.
