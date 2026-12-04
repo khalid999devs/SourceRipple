@@ -10,8 +10,9 @@ import io.sourceripple.exception.ErrorCode;
 import io.sourceripple.exception.NotFoundException;
 import io.sourceripple.exception.OrganizationNotFoundException;
 import io.sourceripple.repository.OrganizationRepository;
+import io.sourceripple.repository.UserRepository;
 import io.sourceripple.security.AccessPolicy;
-import io.sourceripple.service.admin.UserAccountService;
+import io.sourceripple.service.auth.EmailAddresses;
 import jakarta.persistence.EntityManager;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
@@ -23,17 +24,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class MembershipService {
 
     private final OrganizationRepository organizations;
-    private final UserAccountService accounts;
+    private final UserRepository users;
     private final AccessPolicy access;
     private final EntityManager entityManager;
 
     public MembershipService(
             OrganizationRepository organizations,
-            UserAccountService accounts,
+            UserRepository users,
             AccessPolicy access,
             EntityManager entityManager) {
         this.organizations = organizations;
-        this.accounts = accounts;
+        this.users = users;
         this.access = access;
         this.entityManager = entityManager;
     }
@@ -50,7 +51,8 @@ public class MembershipService {
     @Transactional
     public MemberResponse add(UUID organizationId, AddMemberRequest request) {
         access.requireOwner(organizationId);
-        UUID userId = accounts.findIdByEmail(request.email())
+        UUID userId = users.findByEmailIgnoreCase(EmailAddresses.normalize(request.email()))
+                .map(User::getId)
                 .orElseThrow(() -> new NotFoundException("No account exists for this email."));
         if (organizations.existsByIdAndMembersId(organizationId, userId)) {
             throw new ConflictException(ErrorCode.INVALID_TRANSITION, "This user is already a member.");

@@ -1,7 +1,7 @@
 package io.sourceripple.dto.admin;
 
+import io.sourceripple.entity.User;
 import io.sourceripple.entity.enums.RoleName;
-import io.sourceripple.service.admin.UserAccount;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -15,14 +15,14 @@ public record AdminUserResponse(
         Instant createdAt,
         Instant lastLoginAt) {
 
-    public static AdminUserResponse from(UserAccount account) {
+    public static AdminUserResponse from(User user) {
         return new AdminUserResponse(
-                account.id(),
-                account.email(),
-                account.displayName(),
-                account.enabled(),
-                account.roles(),
-                account.createdAt(),
-                account.lastLoginAt());
+                user.getId(),
+                user.getEmail(),
+                user.getDisplayName(),
+                user.isEnabled(),
+                user.roleNames(),
+                user.getCreatedAt(),
+                user.getLastLoginAt());
     }
 }

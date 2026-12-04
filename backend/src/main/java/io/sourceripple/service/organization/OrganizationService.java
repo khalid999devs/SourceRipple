@@ -9,11 +9,12 @@ import io.sourceripple.entity.Organization;
 import io.sourceripple.entity.User;
 import io.sourceripple.exception.ConflictException;
 import io.sourceripple.exception.ErrorCode;
+import io.sourceripple.exception.NotFoundException;
 import io.sourceripple.exception.OrganizationNotFoundException;
 import io.sourceripple.repository.OrganizationRepository;
 import io.sourceripple.repository.ProjectRepository;
+import io.sourceripple.repository.UserRepository;
 import io.sourceripple.security.AccessPolicy;
-import io.sourceripple.service.admin.UserAccountService;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
@@ -28,7 +29,7 @@ public class OrganizationService {
     private final OrganizationRepository organizations;
     private final ProjectRepository projects;
     private final AccessPolicy access;
-    private final UserAccountService accounts;
+    private final UserRepository users;
     private final Clock clock;
     private final int maxOwnedPerUser;
 
@@ -36,13 +37,13 @@ public class OrganizationService {
             OrganizationRepository organizations,
             ProjectRepository projects,
             AccessPolicy access,
-            UserAccountService accounts,
+            UserRepository users,
             Clock clock,
             SourceRippleProperties properties) {
         this.organizations = organizations;
         this.projects = projects;
         this.access = access;
-        this.accounts = accounts;
+        this.users = users;
         this.clock = clock;
         this.maxOwnedPerUser = properties.workspace().maxOrganizationsPerUser();
     }
@@ -51,7 +52,8 @@ public class OrganizationService {
     @Transactional
     public OrganizationResponse create(CreateOrganizationRequest request, UUID creatorId) {
         // Locking the creator's row serializes concurrent creates, so the quota count cannot be raced.
-        User creator = accounts.lockForUpdate(creatorId);
+        User creator = users.findByIdForUpdate(creatorId)
+                .orElseThrow(() -> new NotFoundException("The user was not found."));
         if (organizations.countByOwnerId(creatorId) >= maxOwnedPerUser) {
             throw new ConflictException(
                     ErrorCode.QUOTA_EXCEEDED, "You can own at most " + maxOwnedPerUser + " organizations.");
