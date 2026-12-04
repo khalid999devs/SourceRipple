@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/v1/dependencies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put: operations["update"];
+        post?: never;
+        delete: operations["delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users/{userId}/roles": {
         parameters: {
             query?: never;
@@ -14,6 +30,54 @@ export interface paths {
         get?: never;
         put: operations["replaceRoles"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/scheduler/tick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["tick"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/watches/{watchId}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/watches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post: operations["create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -36,6 +100,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/dependencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_1"];
+        put?: never;
+        post: operations["create_1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/organizations": {
         parameters: {
             query?: never;
@@ -45,7 +125,7 @@ export interface paths {
         };
         get: operations["listMine"];
         put?: never;
-        post: operations["create"];
+        post: operations["create_2"];
         delete?: never;
         options?: never;
         head?: never;
@@ -59,9 +139,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list"];
+        get: operations["list_2"];
         put?: never;
-        post: operations["create_1"];
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -75,7 +155,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["list_1"];
+        get: operations["list_3"];
         put?: never;
         post: operations["add"];
         delete?: never;
@@ -116,23 +196,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/projects/{projectId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["get"];
-        put?: never;
-        post?: never;
-        delete: operations["archive"];
-        options?: never;
-        head?: never;
-        patch: operations["update"];
-        trace?: never;
-    };
-    "/api/v1/organizations/{organizationId}": {
+    "/api/v1/watches/{watchId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -142,10 +206,58 @@ export interface paths {
         get: operations["get_1"];
         put?: never;
         post?: never;
-        delete: operations["delete"];
+        delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        patch: operations["update_1"];
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_2"];
+        put?: never;
+        post?: never;
+        delete: operations["archive"];
+        options?: never;
+        head?: never;
+        patch: operations["update_2"];
+        trace?: never;
+    };
+    "/api/v1/organizations/{organizationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_3"];
+        put?: never;
+        post?: never;
+        delete: operations["delete_2"];
         options?: never;
         head?: never;
         patch: operations["rename"];
+        trace?: never;
+    };
+    "/api/v1/impacts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get_4"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["review"];
         trace?: never;
     };
     "/api/v1/admin/users/{userId}": {
@@ -164,6 +276,54 @@ export interface paths {
         patch: operations["updateUser"];
         trace?: never;
     };
+    "/api/v1/watches/{watchId}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["versions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/watches/{watchId}/sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["sections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/watches/{watchId}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["runs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{projectId}/summary": {
         parameters: {
             query?: never;
@@ -172,6 +332,54 @@ export interface paths {
             cookie?: never;
         };
         get: operations["summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/impacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list_4"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["changes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/changes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["change"];
         put?: never;
         post?: never;
         delete?: never;
@@ -232,6 +440,40 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        DependencyRequest: {
+            /** Format: uuid */
+            watchId?: string;
+            sectionKey?: string;
+            /** @enum {string} */
+            objectType: "SERVICE" | "CODE_COMPONENT" | "WORKFLOW" | "FAQ" | "KNOWLEDGE_RECORD" | "DATASET" | "OTHER";
+            externalId: string;
+            displayName: string;
+            description?: string;
+            metadata?: {
+                [key: string]: unknown;
+            };
+            active?: boolean;
+        };
+        DependencyResponse: {
+            /** Format: uuid */
+            dependencyId?: string;
+            /** Format: uuid */
+            watchId?: string;
+            /** Format: uuid */
+            projectId?: string;
+            sectionKey?: string;
+            /** @enum {string} */
+            objectType?: "SERVICE" | "CODE_COMPONENT" | "WORKFLOW" | "FAQ" | "KNOWLEDGE_RECORD" | "DATASET" | "OTHER";
+            externalId?: string;
+            displayName?: string;
+            description?: string;
+            metadata?: {
+                [key: string]: unknown;
+            };
+            active?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+        };
         ReplaceRolesRequest: {
             roles: ("ADMIN" | "MAINTAINER" | "REVIEWER")[];
         };
@@ -247,6 +489,46 @@ export interface components {
             /** Format: date-time */
             lastLoginAt?: string;
         };
+        TickResponse: {
+            /** Format: int32 */
+            sourcesProcessed?: number;
+            /** Format: int32 */
+            deliveriesAttempted?: number;
+            /** Format: int64 */
+            remainingDue?: number;
+        };
+        CheckResult: {
+            /** @enum {string} */
+            outcome?: "BASELINE" | "UNCHANGED" | "NOT_MODIFIED" | "CHANGED" | "FAILED_RETRYABLE" | "FAILED_PERMANENT" | "BLOCKED";
+            /** Format: int32 */
+            httpStatus?: number;
+            /** Format: int64 */
+            durationMs?: number;
+            /** Format: uuid */
+            changeEventId?: string;
+        };
+        CreateWatchRequest: {
+            url: string;
+            name?: string;
+            /** @enum {string} */
+            mode: "WHOLE_PAGE" | "SECTIONS";
+            sectionKeys?: string[];
+            /** Format: int32 */
+            intervalHours?: number;
+            notifyOnChange?: boolean;
+        };
+        CreateWatchResponse: {
+            /** Format: uuid */
+            watchId?: string;
+            /** Format: uuid */
+            sourceId?: string;
+            /** @enum {string} */
+            status?: "ACTIVE" | "PAUSED" | "PAUSED_BY_ADMIN" | "ERROR" | "UNSUPPORTED";
+            /** @enum {string} */
+            baselineStatus?: "READY" | "FAILED" | "ALREADY_AVAILABLE";
+            /** Format: date-time */
+            nextCheckAt?: string;
+        };
         WatchPreviewRequest: {
             url: string;
         };
@@ -261,7 +543,7 @@ export interface components {
             kind?: "HTML" | "RSS";
             title?: string;
             sections?: components["schemas"]["SectionPreview"][];
-            warnings?: string[];
+            warnings?: ("LIKELY_JS_RENDERED" | "ROBOTS_DISALLOWED" | "LARGE_PAGE")[];
         };
         CreateOrganizationRequest: {
             name: string;
@@ -340,6 +622,46 @@ export interface components {
             roles?: ("ADMIN" | "MAINTAINER" | "REVIEWER")[];
             organizations?: components["schemas"]["MeOrganization"][];
         };
+        UpdateWatchRequest: {
+            name?: string;
+            /** @enum {string} */
+            mode?: "WHOLE_PAGE" | "SECTIONS";
+            sectionKeys?: string[];
+            /** Format: int32 */
+            intervalHours?: number;
+            notifyOnChange?: boolean;
+            /** @enum {string} */
+            status?: "ACTIVE" | "PAUSED" | "PAUSED_BY_ADMIN" | "ERROR" | "UNSUPPORTED";
+        };
+        WatchResponse: {
+            /** Format: uuid */
+            watchId?: string;
+            /** Format: uuid */
+            projectId?: string;
+            /** Format: uuid */
+            sourceId?: string;
+            canonicalUrl?: string;
+            /** @enum {string} */
+            kind?: "HTML" | "RSS";
+            name?: string;
+            /** @enum {string} */
+            mode?: "WHOLE_PAGE" | "SECTIONS";
+            sectionKeys?: string[];
+            /** Format: int32 */
+            intervalHours?: number;
+            notifyOnChange?: boolean;
+            /** @enum {string} */
+            status?: "ACTIVE" | "PAUSED" | "PAUSED_BY_ADMIN" | "ERROR" | "UNSUPPORTED";
+            /** Format: date-time */
+            nextCheckAt?: string;
+            /** Format: date-time */
+            lastCheckedAt?: string;
+            /** Format: date-time */
+            lastSuccessAt?: string;
+            lastErrorCode?: string;
+            /** Format: date-time */
+            createdAt?: string;
+        };
         UpdateProjectRequest: {
             name: string;
             description?: string;
@@ -347,8 +669,122 @@ export interface components {
         RenameOrganizationRequest: {
             name: string;
         };
+        ReviewImpactRequest: {
+            /** @enum {string} */
+            status: "NEW" | "INVESTIGATING" | "RESOLVED" | "DISMISSED";
+            note?: string;
+        };
+        Excerpt: {
+            key?: string;
+            title?: string;
+            oldText?: string;
+            newText?: string;
+        };
+        ImpactResponse: {
+            /** Format: uuid */
+            impactId?: string;
+            /** Format: uuid */
+            changeId?: string;
+            /** Format: uuid */
+            projectId?: string;
+            projectName?: string;
+            /** Format: uuid */
+            dependencyId?: string;
+            /** Format: uuid */
+            watchId?: string;
+            /** Format: uuid */
+            sourceId?: string;
+            canonicalUrl?: string;
+            sectionKey?: string;
+            /** @enum {string} */
+            objectType?: "SERVICE" | "CODE_COMPONENT" | "WORKFLOW" | "FAQ" | "KNOWLEDGE_RECORD" | "DATASET" | "OTHER";
+            externalId?: string;
+            displayName?: string;
+            /** @enum {string} */
+            confidence?: "MATCHED" | "UNCERTAIN";
+            /** @enum {string} */
+            reviewStatus?: "NEW" | "INVESTIGATING" | "RESOLVED" | "DISMISSED";
+            reviewerNote?: string;
+            /** Format: uuid */
+            reviewedBy?: string;
+            reviewerName?: string;
+            /** Format: date-time */
+            reviewedAt?: string;
+            /** Format: date-time */
+            createdAt?: string;
+            evidence?: components["schemas"]["Excerpt"];
+        };
         UpdateUserRequest: {
             enabled: boolean;
+        };
+        PageResponseVersion: {
+            items?: components["schemas"]["Version"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        Version: {
+            /** Format: uuid */
+            versionId?: string;
+            /** Format: date-time */
+            fetchedAt?: string;
+            title?: string;
+            contentSha256?: string;
+            /** Format: int64 */
+            byteCount?: number;
+            /** Format: int32 */
+            httpStatus?: number;
+        };
+        Section: {
+            key?: string;
+            title?: string;
+            text?: string;
+        };
+        PageResponseRun: {
+            items?: components["schemas"]["Run"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        Run: {
+            /** Format: uuid */
+            runId?: string;
+            /** @enum {string} */
+            trigger?: "BASELINE" | "SCHEDULED" | "MANUAL" | "TICK";
+            /** @enum {string} */
+            outcome?: "BASELINE" | "UNCHANGED" | "NOT_MODIFIED" | "CHANGED" | "FAILED_RETRYABLE" | "FAILED_PERMANENT" | "BLOCKED";
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /** Format: int32 */
+            httpStatus?: number;
+            errorCode?: string;
+            /** Format: int64 */
+            durationMs?: number;
+            /** Format: int64 */
+            bytes?: number;
+        };
+        PageResponseWatchResponse: {
+            items?: components["schemas"]["WatchResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
+            /** Format: int32 */
+            totalPages?: number;
         };
         ProjectSummaryResponse: {
             /** Format: uuid */
@@ -362,6 +798,54 @@ export interface components {
             impactsByStatus?: {
                 [key: string]: number;
             };
+        };
+        PageResponseImpactResponse: {
+            items?: components["schemas"]["ImpactResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        PageResponseDependencyResponse: {
+            items?: components["schemas"]["DependencyResponse"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        PageResponseSummary: {
+            items?: components["schemas"]["Summary"][];
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            size?: number;
+            /** Format: int64 */
+            totalItems?: number;
+            /** Format: int32 */
+            totalPages?: number;
+        };
+        Summary: {
+            /** Format: uuid */
+            changeId?: string;
+            /** Format: uuid */
+            sourceId?: string;
+            canonicalUrl?: string;
+            /** Format: uuid */
+            fromVersionId?: string;
+            /** Format: uuid */
+            toVersionId?: string;
+            /** Format: int32 */
+            sectionsChanged?: number;
+            /** Format: date-time */
+            occurredAt?: string;
         };
         PageResponseOrganizationResponse: {
             items?: components["schemas"]["OrganizationResponse"][];
@@ -396,6 +880,27 @@ export interface components {
             /** Format: int32 */
             totalPages?: number;
         };
+        ChangeResponse: {
+            change?: components["schemas"]["Summary"];
+            sections?: components["schemas"]["Evidence"][];
+            affectedDependencies?: components["schemas"]["ImpactResponse"][];
+        };
+        DiffOp: {
+            /** @enum {string} */
+            op?: "EQUAL" | "INSERT" | "DELETE";
+            text?: string;
+        };
+        Evidence: {
+            key?: string;
+            title?: string;
+            /** @enum {string} */
+            type?: "ADDED" | "REMOVED" | "MODIFIED";
+            /** @enum {string} */
+            matchState?: "MATCHED" | "UNCERTAIN" | "MISSING";
+            oldText?: string;
+            newText?: string;
+            diffOps?: components["schemas"]["DiffOp"][];
+        };
         PageResponseAdminUserResponse: {
             items?: components["schemas"]["AdminUserResponse"][];
             /** Format: int32 */
@@ -416,6 +921,74 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DependencyResponse"];
+                };
+            };
+        };
+    };
+    update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DependencyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DependencyResponse"];
+                };
+            };
+        };
+    };
+    delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     replaceRoles: {
         parameters: {
             query?: never;
@@ -438,6 +1011,99 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["AdminUserResponse"];
+                };
+            };
+        };
+    };
+    tick: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TickResponse"];
+                };
+            };
+        };
+    };
+    check: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                watchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CheckResult"];
+                };
+            };
+        };
+    };
+    list: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseWatchResponse"];
+                };
+            };
+        };
+    };
+    create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateWatchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["CreateWatchResponse"];
                 };
             };
         };
@@ -468,6 +1134,57 @@ export interface operations {
             };
         };
     };
+    list_1: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseDependencyResponse"];
+                };
+            };
+        };
+    };
+    create_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DependencyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DependencyResponse"];
+                };
+            };
+        };
+    };
     listMine: {
         parameters: {
             query?: {
@@ -491,7 +1208,7 @@ export interface operations {
             };
         };
     };
-    create: {
+    create_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -515,7 +1232,7 @@ export interface operations {
             };
         };
     };
-    list: {
+    list_2: {
         parameters: {
             query?: {
                 page?: number;
@@ -540,7 +1257,7 @@ export interface operations {
             };
         };
     };
-    create_1: {
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -566,7 +1283,7 @@ export interface operations {
             };
         };
     };
-    list_1: {
+    list_3: {
         parameters: {
             query?: {
                 page?: number;
@@ -665,7 +1382,75 @@ export interface operations {
             };
         };
     };
-    get: {
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                watchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WatchResponse"];
+                };
+            };
+        };
+    };
+    delete_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                watchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                watchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWatchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["WatchResponse"];
+                };
+            };
+        };
+    };
+    get_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -707,7 +1492,7 @@ export interface operations {
             };
         };
     };
-    update: {
+    update_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -733,7 +1518,7 @@ export interface operations {
             };
         };
     };
-    get_1: {
+    get_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -755,7 +1540,7 @@ export interface operations {
             };
         };
     };
-    delete: {
+    delete_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -801,6 +1586,54 @@ export interface operations {
             };
         };
     };
+    get_4: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ImpactResponse"];
+                };
+            };
+        };
+    };
+    review: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewImpactRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ImpactResponse"];
+                };
+            };
+        };
+    };
     updateUser: {
         parameters: {
             query?: never;
@@ -827,6 +1660,78 @@ export interface operations {
             };
         };
     };
+    versions: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                watchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseVersion"];
+                };
+            };
+        };
+    };
+    sections: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                watchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Section"][];
+                };
+            };
+        };
+    };
+    runs: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                watchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseRun"];
+                };
+            };
+        };
+    };
     summary: {
         parameters: {
             query?: never;
@@ -845,6 +1750,83 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ProjectSummaryResponse"];
+                };
+            };
+        };
+    };
+    list_4: {
+        parameters: {
+            query?: {
+                status?: "NEW" | "INVESTIGATING" | "RESOLVED" | "DISMISSED";
+                confidence?: "MATCHED" | "UNCERTAIN";
+                sourceId?: string;
+                from?: string;
+                to?: string;
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseImpactResponse"];
+                };
+            };
+        };
+    };
+    changes: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseSummary"];
+                };
+            };
+        };
+    };
+    change: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ChangeResponse"];
                 };
             };
         };

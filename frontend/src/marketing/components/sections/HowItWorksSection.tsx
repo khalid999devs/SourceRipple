@@ -1,151 +1,118 @@
-import { Bot, Inbox, Webhook } from 'lucide-react';
+import type { ReactNode } from 'react';
+
+import { features } from '@/app/features';
+
+interface Step {
+  title: string;
+  text: string;
+  art: ReactNode;
+}
+
+const STEPS: Step[] = [
+  {
+    title: 'Watch a page',
+    text: 'Add a URL. We fetch it safely, on your schedule, and keep every version.',
+    art: (
+      <div className="snip">
+        <div className="field">
+          <span>pay.vendor.dev/docs/payments</span>
+          <span className="chip">every 6 h</span>
+        </div>
+        <p className="meta">
+          <i className="ok" />
+          checked 2m ago · 200 · 142 ms
+        </p>
+      </div>
+    ),
+  },
+  {
+    title: 'Compare by section',
+    text: 'Pages are split into sections, so a footer edit never reads as an API change.',
+    art: (
+      <ul className="snip sections">
+        <li>overview</li>
+        <li>authentication</li>
+        <li className="is-changed">
+          parameters <span>changed</span>
+        </li>
+        <li>errors</li>
+        <li className="is-ignored">
+          footer <span>ignored</span>
+        </li>
+      </ul>
+    ),
+  },
+  {
+    title: 'Map dependencies',
+    text: 'Say once which services depend on which sections of a page.',
+    art: (
+      <ul className="snip map">
+        <li>
+          payment-service <span>payments/parameters</span>
+        </li>
+        <li>
+          checkout-module <span>payments/parameters</span>
+        </li>
+        <li>
+          api-throttle <span>rate-limits</span>
+        </li>
+      </ul>
+    ),
+  },
+  {
+    title: 'Tell the right team',
+    text: features.apiKeysAndMcp
+      ? 'Impacts reach your inbox, your webhooks and your agents.'
+      : 'Impacts reach your inbox, your notifications and your webhooks.',
+    art: (
+      <ul className="snip deliver">
+        <li>
+          Inbox <span>2 new impacts</span>
+        </li>
+        <li>
+          Webhook <span>impact.detected · 200</span>
+        </li>
+        {features.apiKeysAndMcp ? (
+          <li>
+            MCP <span>3 read tools</span>
+          </li>
+        ) : (
+          <li>
+            Bell <span>1 notification</span>
+          </li>
+        )}
+      </ul>
+    ),
+  },
+];
 
 export function HowItWorksSection() {
   return (
-    <section className="m-section" id="how">
+    <section className="steps" id="how">
       <div className="m-wrap">
-        <div className="m-head">
-          <h2 className="m-h2">How it works</h2>
-          <p className="m-text">Four steps from a vendor edit to the team that needs to know.</p>
+        <div className="split-head">
+          <h2 className="m-h2">
+            How it works
+            <br />
+            <span className="muted">From a vendor edit to the team that needs to know.</span>
+          </h2>
+          <p className="m-lead">
+            SourceRipple keeps a copy of every page you depend on. When one changes, it finds the
+            exact section, looks up who relies on it and tells only them.
+          </p>
         </div>
-        <div className="m-panel steps">
-          <div className="step-cell">
-            <div className="step-art">
-              <div className="mini mini-url">
-                <span className="pulse" />
-                vendor/payments
-                <span className="t">200</span>
-              </div>
-              <span className="mini-caption">checked 2m ago · every 6 h</span>
-            </div>
-            <div className="step-copy">
-              <span className="num">01</span>
-              <h3 className="m-h3">Monitor</h3>
-              <p>Add a URL. We fetch it safely, on your schedule, and keep every version.</p>
-            </div>
-          </div>
-          <div className="step-cell">
-            <div className="step-art">
-              <div className="mini mini-sections">
-                <div>
-                  <span>overview</span>
-                  <span>same</span>
-                </div>
-                <div>
-                  <span>authentication</span>
-                  <span>same</span>
-                </div>
-                <div className="is-changed">
-                  <span>parameters</span>
-                  <span>changed</span>
-                </div>
-                <div>
-                  <span>errors</span>
-                  <span>same</span>
-                </div>
-              </div>
-            </div>
-            <div className="step-copy">
-              <span className="num">02</span>
-              <h3 className="m-h3">Compare</h3>
-              <p>Pages are split into sections, so a footer edit never reads as an API change.</p>
-            </div>
-          </div>
-          <div className="step-cell">
-            <div className="step-art">
-              <svg className="graph" viewBox="0 0 260 150" fill="none" aria-hidden="true">
-                <path
-                  d="M88 75 C 114 75, 114 25, 140 25"
-                  stroke="var(--primary)"
-                  strokeWidth="1.25"
-                />
-                <path d="M88 75 L 140 75" stroke="var(--primary)" strokeWidth="1.25" />
-                <rect
-                  x="0.5"
-                  y="62.5"
-                  width="87"
-                  height="25"
-                  rx="6"
-                  fill="var(--surface-2)"
-                  stroke="var(--amber)"
-                  strokeOpacity="0.6"
-                />
-                <text x="12" y="79" fill="var(--fg)">
-                  parameters
-                </text>
-                <rect
-                  x="140.5"
-                  y="12.5"
-                  width="119"
-                  height="25"
-                  rx="6"
-                  fill="var(--surface-2)"
-                  stroke="var(--primary)"
-                  strokeOpacity="0.5"
-                />
-                <text x="152" y="29" fill="var(--fg)">
-                  payment-service
-                </text>
-                <rect
-                  x="140.5"
-                  y="62.5"
-                  width="119"
-                  height="25"
-                  rx="6"
-                  fill="var(--surface-2)"
-                  stroke="var(--primary)"
-                  strokeOpacity="0.5"
-                />
-                <text x="152" y="79" fill="var(--fg)">
-                  checkout-module
-                </text>
-                <rect
-                  x="140.5"
-                  y="112.5"
-                  width="119"
-                  height="25"
-                  rx="6"
-                  fill="var(--surface-1)"
-                  stroke="var(--border-strong)"
-                />
-                <text x="152" y="129" fill="var(--fg-subtle)">
-                  api-throttle
-                </text>
-              </svg>
-            </div>
-            <div className="step-copy">
-              <span className="num">03</span>
-              <h3 className="m-h3">Map</h3>
-              <p>Say once which services depend on which sections of a page.</p>
-            </div>
-          </div>
-          <div className="step-cell">
-            <div className="step-art">
-              <div className="mini mini-out">
-                <div>
-                  <Inbox className="lucide" aria-hidden="true" />
-                  Impact Inbox
-                  <span className="t">2 new</span>
-                </div>
-                <div>
-                  <Webhook className="lucide" aria-hidden="true" />
-                  Webhook
-                  <span className="t">200 · 142 ms</span>
-                </div>
-                <div>
-                  <Bot className="lucide" aria-hidden="true" />
-                  MCP
-                  <span className="t">3 tools</span>
-                </div>
-              </div>
-            </div>
-            <div className="step-copy">
-              <span className="num">04</span>
-              <h3 className="m-h3">Deliver</h3>
-              <p>Impacts reach your inbox, your webhooks and your agents.</p>
-            </div>
-          </div>
-        </div>
+        <ol className="step-grid">
+          {STEPS.map((step, index) => (
+            <li key={step.title}>
+              <div aria-hidden="true">{step.art}</div>
+              <h3 className="m-h3">
+                <span className="subtle">{index + 1}</span>
+                {step.title}
+              </h3>
+              <p>{step.text}</p>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

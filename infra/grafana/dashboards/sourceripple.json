@@ -182,7 +182,7 @@
    "id": 5,
    "type": "timeseries",
    "title": "Impacts created by confidence",
-   "description": "Impacts created in the last hour by match confidence (sourceripple_impacts_created_total).",
+   "description": "Impacts created in the last hour by match confidence (sourceripple_impacts_total).",
    "datasource": {
     "type": "prometheus",
     "uid": "prometheus"
@@ -217,7 +217,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum by (confidence) (increase(sourceripple_impacts_created_total[1h]))",
+     "expr": "sum by (confidence) (increase(sourceripple_impacts_total[1h]))",
      "legendFormat": "{{confidence}}"
     }
    ]

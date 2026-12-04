@@ -1,46 +1,51 @@
 @import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant workspace (&:where([data-surface='workspace'] *));
 
 .dark {
   color-scheme: dark;
 
-  --bg: #080a0f;
-  --surface-1: #0e1117;
-  --surface-2: #141821;
-  --surface-3: #1b202b;
-  --border: #1e2330;
-  --border-strong: #2b3242;
+  --bg: #08090a;
+  --surface-1: #0f1011;
+  --surface-2: #161718;
+  --surface-3: #1c1d1f;
+  --border: rgb(255 255 255 / 8%);
+  --border-strong: rgb(255 255 255 / 13%);
+  --hairline: rgb(255 255 255 / 5%);
 
-  --fg: #e8ebf1;
-  --fg-muted: #8a92a4;
-  --fg-subtle: #78819a;
+  --fg: #f7f8f8;
+  --fg-muted: #8a8f98;
+  --fg-subtle: #7a7f88;
 
-  --primary: #2dcbe3;
-  --primary-hover: #5ad8ec;
-  --primary-fg: #031318;
-  --primary-soft: rgb(45 203 227 / 10%);
-  --primary-line: rgb(45 203 227 / 35%);
-  --violet: #8d7cf7;
+  --primary: #6b6ff2;
+  --primary-hover: #7d81f5;
+  --primary-fg: #ffffff;
+  --primary-soft: rgb(107 111 242 / 14%);
+  --primary-line: rgb(107 111 242 / 45%);
+  --violet: #8f8cf6;
+  --blue: #6b6ff2;
+  --grad-from: #6b6ff2;
+  --grad-to: #6b6ff2;
 
-  --amber: #f2b54a;
-  --sky: #5cb6f0;
-  --emerald: #3ccf8e;
-  --zinc: #8a92a4;
-  --rose: #f0667c;
-  --orange: #f39248;
+  --amber: #f2c94c;
+  --sky: #4ea7fc;
+  --emerald: #4cb782;
+  --zinc: #8a8f98;
+  --rose: #eb5757;
+  --orange: #f2994a;
 
   --radius-sm: 6px;
   --radius: 8px;
   --radius-lg: 12px;
   --radius-pill: 999px;
 
-  --shadow-pop: 0 12px 32px rgb(0 0 0 / 45%), 0 0 0 1px var(--border-strong);
-  --highlight: inset 0 1px 0 rgb(255 255 255 / 4%);
+  --shadow-pop: 0 16px 40px rgb(0 0 0 / 55%), 0 0 0 1px var(--border-strong);
+  --highlight: none;
 
-  --sidebar: 240px;
+  --sidebar: 244px;
   --sidebar-rail: 64px;
-  --topbar: 56px;
+  --topbar: 48px;
 
   --background: var(--bg);
   --foreground: var(--fg);
@@ -59,6 +64,11 @@
   --destructive-foreground: var(--fg);
 }
 
+/* The workspace sits on the page colour; its content panel is one step lighter. */
+.dark[data-surface='workspace'] {
+  --card: var(--bg);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -71,6 +81,7 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
+  --color-hairline: var(--hairline);
   --color-input: var(--input);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
@@ -83,6 +94,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-violet: var(--violet);
+  --color-brand: var(--blue);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
@@ -95,11 +107,14 @@
 
   --radius-md: var(--radius);
 
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @theme {
+  --font-weight-medium: 510;
+  --font-weight-semibold: 590;
+
   --color-status-new: var(--amber);
   --color-status-investigating: var(--sky);
   --color-status-resolved: var(--emerald);
@@ -208,14 +223,14 @@
 }
 
 @utility bg-ripple-gradient {
-  background-image: linear-gradient(135deg, var(--primary), var(--accent));
+  background-image: linear-gradient(135deg, var(--grad-from), var(--grad-to));
 }
 
 @utility bg-ripple-glow {
   background-image:
     radial-gradient(
       60% 50% at 30% 20%,
-      color-mix(in oklab, var(--primary) 18%, transparent),
+      color-mix(in oklab, var(--blue) 18%, transparent),
       transparent 70%
     ),
     radial-gradient(
@@ -223,6 +238,24 @@
       color-mix(in oklab, var(--accent) 16%, transparent),
       transparent 70%
     );
+}
+
+@utility glow-blue {
+  background-image: radial-gradient(
+    120% 90% at 0% 0%,
+    color-mix(in oklab, var(--blue) 24%, transparent),
+    transparent 60%
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--blue) 35%, transparent);
+}
+
+@utility glow-violet {
+  background-image: radial-gradient(
+    120% 90% at 0% 0%,
+    color-mix(in oklab, var(--violet) 26%, transparent),
+    transparent 60%
+  );
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--violet) 38%, transparent);
 }
 
 @utility bg-dot-grid {
@@ -247,6 +280,8 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-feature-settings: 'cv01', 'ss03';
+    letter-spacing: -0.011em;
     -webkit-font-smoothing: antialiased;
   }
 

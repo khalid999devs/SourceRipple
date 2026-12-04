@@ -1,11 +1,17 @@
 import { createBrowserRouter } from 'react-router';
 
+import { features } from '@/app/features';
 import { RequireAuth } from '@/app/guards/RequireAuth';
 import { RequireRole } from '@/app/guards/RequireRole';
 import { NotFoundPage } from '@/app/pages/NotFoundPage';
 import { RouteErrorBoundary } from '@/app/pages/RouteErrorBoundary';
-import type { CrumbHandle } from '@/components/layout/top-bar/Breadcrumbs';
+import type { CrumbHandle } from '@/hooks/useRouteCrumbs';
 import { RouteFallback } from '@/components/shared/RouteFallback';
+// Public pages ship in the entry chunk: a lazy hop would hold back their first paint on slow phones.
+import { MarketingShell } from '@/components/layout/MarketingShell';
+import { LandingPage } from '@/marketing/pages/LandingPage';
+import { PrivacyPage } from '@/marketing/pages/PrivacyPage';
+import { TermsPage } from '@/marketing/pages/TermsPage';
 
 const crumb = (label: string): CrumbHandle => ({ crumb: label });
 
@@ -15,26 +21,18 @@ export const router = createBrowserRouter([
     ErrorBoundary: RouteErrorBoundary,
     children: [
       {
-        lazy: () =>
-          import('@/components/layout/MarketingShell').then((m) => ({
-            Component: m.MarketingShell,
-          })),
+        Component: MarketingShell,
         children: [
           {
             index: true,
-            lazy: () =>
-              import('@/marketing/pages/LandingPage').then((m) => ({ Component: m.LandingPage })),
+            Component: LandingPage,
           },
-          {
-            path: 'privacy',
-            lazy: () =>
-              import('@/marketing/pages/PrivacyPage').then((m) => ({ Component: m.PrivacyPage })),
-          },
-          {
-            path: 'terms',
-            lazy: () =>
-              import('@/marketing/pages/TermsPage').then((m) => ({ Component: m.TermsPage })),
-          },
+          ...(features.legalPages
+            ? [
+                { path: 'privacy', Component: PrivacyPage },
+                { path: 'terms', Component: TermsPage },
+              ]
+            : []),
         ],
       },
       {

@@ -1,0 +1,238 @@
+@layer components {
+  .m-body {
+    /* How it works */
+    .steps {
+      padding: 130px 0;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin-top: 80px;
+      list-style: none;
+    }
+
+    .step-grid > li {
+      padding: 0 28px;
+      border-left: 1px solid var(--hairline);
+    }
+
+    .step-grid > li:first-child {
+      padding-left: 0;
+      border: 0;
+    }
+
+    .step-grid h3 {
+      display: flex;
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .step-grid p {
+      margin-top: 8px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--fg-muted);
+    }
+
+    .snip {
+      height: 168px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-1);
+      font-size: 12.5px;
+      list-style: none;
+    }
+
+    .snip .field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 34px;
+      padding: 0 6px 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg);
+      white-space: nowrap;
+    }
+
+    .snip .field > span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .snip .meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      color: var(--fg-muted);
+    }
+
+    .snip .meta i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .snip li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      height: 27px;
+      padding: 0 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .snip li span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--fg-subtle);
+    }
+
+    .sections li {
+      color: var(--fg-muted);
+    }
+
+    .sections li.is-changed {
+      background: var(--primary-soft);
+      color: var(--fg);
+    }
+
+    .sections li.is-changed span {
+      color: var(--violet);
+    }
+
+    .sections li.is-ignored {
+      color: var(--fg-subtle);
+      text-decoration: line-through;
+      text-decoration-color: var(--border-strong);
+    }
+
+    .map li,
+    .deliver li {
+      height: 40px;
+      border-bottom: 1px solid var(--hairline);
+      border-radius: 0;
+    }
+
+    .map li:last-child,
+    .deliver li:last-child {
+      border: 0;
+    }
+
+    .deliver li span {
+      color: var(--fg-muted);
+    }
+
+    /* Capabilities */
+    .facts {
+      padding: 130px 0;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .facts .m-h2 {
+      max-width: 900px;
+    }
+
+    .fact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin-top: 72px;
+      border-top: 1px solid var(--hairline);
+      list-style: none;
+    }
+
+    .fact-grid li {
+      padding: 32px 32px 36px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .fact-grid li:not(:nth-child(3n + 1)) {
+      padding-left: 32px;
+      border-left: 1px solid var(--hairline);
+    }
+
+    .fact-grid .lucide {
+      color: var(--fg-muted);
+    }
+
+    .fact-grid h3 {
+      margin-top: 18px;
+    }
+
+    .fact-grid p {
+      max-width: 340px;
+      margin-top: 6px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--fg-muted);
+    }
+
+    /* Questions */
+    .duo {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+
+    .duo .m-text {
+      margin-top: 14px;
+    }
+
+    @media (max-width: 1100px) {
+      .step-grid {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: 56px;
+      }
+
+      .step-grid > li:nth-child(3) {
+        padding-left: 0;
+        border: 0;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .fact-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .fact-grid li,
+      .fact-grid li:not(:nth-child(3n + 1)) {
+        padding: 28px 24px 28px 0;
+        border-left: 0;
+      }
+
+      .duo {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .steps,
+      .facts {
+        padding: 88px 0;
+      }
+
+      .step-grid,
+      .fact-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .step-grid {
+        margin-top: 48px;
+      }
+
+      .step-grid > li {
+        padding: 0;
+        border: 0;
+      }
+    }
+  }
+}

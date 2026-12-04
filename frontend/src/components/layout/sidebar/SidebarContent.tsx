@@ -1,9 +1,8 @@
-import { Bell, GitFork } from 'lucide-react';
-
 import { useMe } from '@/features/auth/api';
+import { NotificationBell } from '@/features/notifications/components/NotificationBell';
 import { hasRole } from '@/lib/roles';
 
-import { GITHUB_URL, MAIN_NAV } from './nav-items';
+import { NAV_GROUPS } from './nav-items';
 import { OrganizationSwitcher } from './OrganizationSwitcher';
 import { SidebarItem } from './SidebarItem';
 import { UserMenu } from './UserMenu';
@@ -15,37 +14,44 @@ interface SidebarContentProps {
 
 export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
   const { data: me } = useMe();
-  const items = MAIN_NAV.filter((item) => !item.role || hasRole(me?.roles, item.role));
 
   return (
     <>
-      <div className="border-b p-2">
+      <div className="px-3 pt-2.5 pb-1.5">
         <OrganizationSwitcher collapsed={collapsed} />
       </div>
 
-      <nav aria-label="Main" className="flex flex-1 flex-col gap-1 overflow-y-auto p-2">
-        {items.map((item) => (
-          <SidebarItem
-            key={item.to}
-            to={item.to}
-            label={item.label}
-            icon={item.icon}
-            end={item.end}
-            collapsed={collapsed}
-            onNavigate={onNavigate}
-          />
-        ))}
+      <nav aria-label="Main" className="flex flex-1 flex-col overflow-y-auto px-3 pb-3">
+        {NAV_GROUPS.map((group, index) => {
+          const items = group.items.filter((item) => !item.role || hasRole(me?.roles, item.role));
+          if (!items.length) return null;
+
+          return (
+            <div key={group.label ?? index} className="flex flex-col gap-px">
+              {group.label &&
+                (collapsed ? (
+                  <hr className="mx-2 my-3 border-hairline" />
+                ) : (
+                  <p className="px-2 pt-4 pb-1 text-xs text-subtle">{group.label}</p>
+                ))}
+              {items.map((item) => (
+                <SidebarItem
+                  key={item.to}
+                  to={item.to}
+                  label={item.label}
+                  icon={item.icon}
+                  end={item.end}
+                  collapsed={collapsed}
+                  onNavigate={onNavigate}
+                />
+              ))}
+              {index === 0 && <NotificationBell collapsed={collapsed} onNavigate={onNavigate} />}
+            </div>
+          );
+        })}
       </nav>
 
-      <div className="flex flex-col gap-1 border-t p-2">
-        <SidebarItem
-          to="/app/notifications"
-          label="Notifications"
-          icon={Bell}
-          collapsed={collapsed}
-          onNavigate={onNavigate}
-        />
-        <SidebarItem to={GITHUB_URL} label="GitHub" icon={GitFork} collapsed={collapsed} external />
+      <div className="px-3 pb-3">
         <UserMenu collapsed={collapsed} />
       </div>
     </>

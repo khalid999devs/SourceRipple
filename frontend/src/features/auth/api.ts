@@ -4,6 +4,7 @@ import { ApiError, toApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
 import { CSRF_HEADER, csrfToken } from '@/lib/api/csrf';
 import type { components } from '@/lib/api/schema';
+import { setSessionHint } from '@/lib/session-hint';
 
 export type Me = components['schemas']['MeResponse'];
 export type LoginRequest = components['schemas']['LoginRequest'];
@@ -17,9 +18,11 @@ export const authKeys = {
 async function fetchMe(): Promise<Me | null> {
   try {
     const { data } = await api.GET('/api/v1/auth/me');
+    setSessionHint(Boolean(data));
     return data ?? null;
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
+      setSessionHint(false);
       return null;
     }
     throw error;
@@ -40,11 +43,12 @@ async function logout(): Promise<void> {
   }
 }
 
-export function useMe() {
+export function useMe({ enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: authKeys.me(),
     queryFn: fetchMe,
     staleTime: 5 * 60_000,
+    enabled,
   });
 }
 
@@ -57,6 +61,7 @@ export function useLogin() {
       return data;
     },
     onSuccess: (me) => {
+      setSessionHint(true);
       queryClient.setQueryData(authKeys.me(), me);
     },
   });
@@ -75,6 +80,7 @@ export function useLogout() {
   return useMutation({
     mutationFn: logout,
     onSuccess: () => {
+      setSessionHint(false);
       // A full reload drops every cached query and in-memory state from the old session.
       window.location.replace('/login');
     },

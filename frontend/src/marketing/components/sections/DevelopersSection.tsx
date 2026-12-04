@@ -1,113 +1,133 @@
-import { Bot, Check, Copy, Wrench } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { toast } from 'sonner';
+import { ArrowRight, ListChecks, Plug, Search, Webhook } from 'lucide-react';
 
-import { CodeTabs } from '@/marketing/components/CodeTabs';
-
-const MCP_URL = 'https://app.sourceripple.dev/mcp';
+import { features } from '@/app/features';
+import { REPO_URL } from '@/marketing/hooks/useGitHubRepo';
 
 export function DevelopersSection() {
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<number | undefined>(undefined);
-
-  useEffect(() => () => window.clearTimeout(timer.current), []);
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(MCP_URL);
-    } catch {
-      toast.error("Couldn't copy");
-      return;
-    }
-    toast.success('Copied');
-    setCopied(true);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setCopied(false), 2000);
-  }
-
   return (
-    <section className="m-section" id="developers">
+    <section className="split" id="developers">
       <div className="m-wrap">
-        <div className="m-head">
-          <h2 className="m-h2">Webhooks for your systems. MCP for your agents.</h2>
-          <p className="m-text">Every event is HMAC-signed. Every impact is one tool call away.</p>
+        <div className="split-head">
+          <h2 className="m-h2">
+            Webhooks for your systems.
+            <br />
+            {features.apiKeysAndMcp ? 'MCP for your agents.' : 'A log for every delivery.'}
+          </h2>
+          <div>
+            <p className="m-lead">
+              Every event is HMAC-signed and retried with backoff.{' '}
+              {features.apiKeysAndMcp
+                ? 'Every impact is one tool call away from the agent that writes your code.'
+                : 'Every attempt is kept with its status, headers and payload.'}
+            </p>
+            <a href={`${REPO_URL}#readme`} target="_blank" rel="noreferrer" className="more">
+              Read the API docs
+              <ArrowRight className="lucide" aria-hidden="true" />
+            </a>
+          </div>
         </div>
-        <div className="dev">
-          <CodeTabs />
 
-          <article className="m-panel window">
-            <div className="panel-head">
-              <span className="who">
-                <Bot className="lucide" aria-hidden="true" />
-                Agent
+        <div className="cards">
+          <article className="card">
+            <header>
+              <Webhook className="lucide" aria-hidden="true" />
+              <b>impact.detected</b>
+              <span className="muted">POST hooks.northwind.dev</span>
+              <span className="chip">
+                <i className="ok" />
+                200 · 1 attempt
               </span>
-              <span className="t">MCP · E-commerce key</span>
-            </div>
-            <div className="agent">
-              <div className="say is-user">
-                <span className="who">YOU</span>
-                <p>Did any vendor change affect us today?</p>
-              </div>
-
-              <div className="call">
-                <div className="call-head">
-                  <Wrench className="lucide" aria-hidden="true" />
-                  sourceripple_list_impacts
-                  <span className="t">{'{ "status": "NEW" }'}</span>
-                </div>
-                <div className="call-body">
-                  <div>1 impact · payment-service · payments/parameters</div>
-                </div>
-              </div>
-
-              <div className="call">
-                <div className="call-head">
-                  <Wrench className="lucide" aria-hidden="true" />
-                  sourceripple_get_change
-                  <span className="t">chg_7Hk2pQ</span>
-                </div>
-                <div className="call-body diff">
-                  <div className="row">
-                    <span className="subtle">3</span>
-                    <span>
-                      <del>customer_id</del> · string · required
-                    </span>
-                  </div>
-                  <div className="row">
-                    <span className="subtle">3</span>
-                    <span>
-                      <ins>customer_reference</ins> · string · required
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="say">
-                <span className="who">AGENT</span>
-                <p>
-                  payment-service still sends <code>customer_id</code> to POST /v1/payments. The
-                  vendor renamed it to <code>customer_reference</code> two hours ago.
-                </p>
-              </div>
-            </div>
-            <div className="panel-foot">
-              <span className="mono">&quot;url&quot;: &quot;{MCP_URL}&quot;</span>
-              <button
-                type="button"
-                aria-label="Copy MCP server URL"
-                onClick={() => void handleCopy()}
-                className="-mr-[14px] ml-auto inline-flex size-[44px] cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground"
-              >
-                {copied ? (
-                  <Check className="lucide text-emerald" aria-hidden="true" />
-                ) : (
-                  <Copy className="lucide" aria-hidden="true" />
-                )}
-              </button>
-            </div>
+            </header>
+            <pre className="mono">
+              <span className="subtle">X-SR-Signature: v1=8f41…c2a9</span>
+              {'\n{\n'}
+              <Field k="type" v="impact.detected" />
+              <Field k="project" v="E-commerce" />
+              <Field k="dependency" v="payment-service" />
+              <Field k="section" v="payments/parameters" />
+              <Field k="source" v="https://pay.vendor.dev/docs/payments" />
+              {'  '}
+              <span className="k">&quot;versions&quot;</span>
+              {': { '}
+              <span className="k">&quot;from&quot;</span>
+              {': 11, '}
+              <span className="k">&quot;to&quot;</span>
+              {': 12 }\n}'}
+            </pre>
           </article>
+
+          {features.apiKeysAndMcp ? <McpCard /> : <DeliveryLogCard />}
         </div>
       </div>
     </section>
+  );
+}
+
+function McpCard() {
+  return (
+    <article className="card">
+      <header>
+        <Plug className="lucide" aria-hidden="true" />
+        <b>MCP</b>
+        <span className="muted">E-commerce key · read only</span>
+      </header>
+      <div className="chat">
+        <p className="ask">Did any vendor change affect us today?</p>
+        <div className="tool">
+          <Search className="lucide" aria-hidden="true" />
+          <span className="mono">sourceripple_list_impacts</span>
+          <span className="subtle">1 result</span>
+        </div>
+        <p className="answer">
+          Yes. pay.vendor.dev renamed <code>customer_id</code> to <code>customer_reference</code> in
+          payments/parameters. payment-service and checkout-module both send it.
+        </p>
+      </div>
+    </article>
+  );
+}
+
+const DELIVERIES = [
+  { event: 'impact.detected', status: '200 · 1 attempt', when: '2 min ago' },
+  { event: 'source.changed', status: '200 · 1 attempt', when: '2 min ago' },
+  { event: 'impact.detected', status: '200 · 2 attempts', when: 'Yesterday' },
+];
+
+function DeliveryLogCard() {
+  return (
+    <article className="card">
+      <header>
+        <ListChecks className="lucide" aria-hidden="true" />
+        <b>Delivery log</b>
+        <span className="muted">E-commerce webhook</span>
+      </header>
+      <div className="chat">
+        {DELIVERIES.map((delivery) => (
+          <div key={`${delivery.event}-${delivery.when}`} className="tool">
+            <span className="chip">
+              <i className="ok" />
+              {delivery.status}
+            </span>
+            <span className="mono">{delivery.event}</span>
+            <span className="subtle">{delivery.when}</span>
+          </div>
+        ))}
+        <p className="answer">
+          Open any delivery to see the signed headers and the exact payload your system received.
+        </p>
+      </div>
+    </article>
+  );
+}
+
+function Field({ k, v }: { k: string; v: string }) {
+  return (
+    <>
+      {'  '}
+      <span className="k">&quot;{k}&quot;</span>
+      {': '}
+      <span className="s">&quot;{v}&quot;</span>
+      {',\n'}
+    </>
   );
 }

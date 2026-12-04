@@ -18,6 +18,9 @@ public interface OrganizationRepository extends JpaRepository<Organization, UUID
 
     long countByOwnerId(UUID ownerId);
 
+    @Query("select m.id from Organization o join o.members m where o.id = :organizationId order by m.id")
+    List<UUID> findMemberIds(UUID organizationId);
+
     Page<Organization> findByMembersId(UUID userId, Pageable pageable);
 
     List<Organization> findByMembersIdOrderByNameAsc(UUID userId);

@@ -206,3 +206,76 @@ jobs:
           fail-on-severity: high
           comment-summary-in-pr: on-failure
 
+
+  # Deploy jobs run only on pushes to main, and stay skipped until the repository
+  # variables below are set (see the README "Deployment" section).
+  deploy-render:
+    name: deploy-render
+    needs: [backend, frontend, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.RENDER_APP_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency:
+      group: deploy-render-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Trigger the Render deploy hook for this commit
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          test -n "$HOOK"
+          # The hook URL already carries ?key=, so the ref is appended with &.
+          curl -fsS -X POST -o /dev/null "${HOOK}&ref=${GITHUB_SHA}"
+
+      - name: Wait for Render to serve this commit
+        run: .github/scripts/wait-for-sha.sh "${{ vars.RENDER_APP_URL }}" "$GITHUB_SHA" 900
+
+  deploy-cloudrun:
+    name: deploy-cloudrun
+    needs: deploy-render
+    if: vars.CLOUD_RUN_SERVICE != '' && vars.GCP_PROJECT_ID != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    concurrency:
+      group: deploy-cloudrun-${{ github.ref }}
+      cancel-in-progress: false
+    env:
+      IMAGE: ${{ vars.GCP_REGION }}-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/sourceripple/app:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - uses: google-github-actions/setup-gcloud@v3
+
+      - name: Build and push the image
+        run: |
+          gcloud auth configure-docker "${{ vars.GCP_REGION }}-docker.pkg.dev" --quiet
+          docker build --tag "$IMAGE" .
+          docker push "$IMAGE"
+
+      # Secrets and database settings live on the service (set once by hand); this step only
+      # swaps the image and records the commit, merging into the existing environment.
+      - uses: google-github-actions/deploy-cloudrun@v3
+        with:
+          service: ${{ vars.CLOUD_RUN_SERVICE }}
+          region: ${{ vars.GCP_REGION }}
+          image: ${{ env.IMAGE }}
+          env_vars: |
+            GIT_COMMIT=${{ github.sha }}
+            SOURCERIPPLE_SCHEDULER_MODE=external
+          env_vars_update_strategy: merge
+          flags: >-
+            --min-instances=0 --max-instances=1 --cpu=1 --memory=1Gi --cpu-boost
+            --concurrency=20 --timeout=300 --allow-unauthenticated
+
+      - name: Wait for Cloud Run to serve this commit
+        run: .github/scripts/wait-for-sha.sh "${{ vars.CLOUD_RUN_URL }}" "$GITHUB_SHA" 600

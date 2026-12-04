@@ -14,14 +14,18 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
 import java.net.Proxy;
+import java.time.Duration;
 import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.zip.GZIPInputStream;
 import okhttp3.Call;
 import okhttp3.Dns;
 import okhttp3.Interceptor;
+import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
+import okhttp3.RequestBody;
 import okhttp3.Response;
 import okhttp3.ResponseBody;
 import okio.Buffer;
@@ -32,6 +36,8 @@ public class OkHttpWebFetcher implements WebFetcher {
     private static final String PAGE_ACCEPT = "text/html,application/xhtml+xml,application/rss+xml,"
             + "application/atom+xml,application/xml;q=0.9,text/xml;q=0.9";
     private static final int READ_CHUNK = 8 * 1024;
+
+    private static final MediaType JSON = MediaType.get("application/json");
 
     private final OkHttpClient client;
     private final GlobalFetchLimits limits;
@@ -76,6 +82,21 @@ public class OkHttpWebFetcher implements WebFetcher {
         }
         try (Response response = call.execute()) {
             return toResult(request, response, started);
+        } catch (IOException e) {
+            throw translate(e);
+        }
+    }
+
+    public int post(String url, Map<String, String> headers, byte[] body, Duration timeout) {
+        Request.Builder builder = new Request.Builder()
+                .url(url)
+                .post(RequestBody.create(body, JSON))
+                .header("User-Agent", userAgent);
+        headers.forEach(builder::header);
+        Call call = client.newCall(builder.build());
+        call.timeout().timeout(timeout.toNanos(), TimeUnit.NANOSECONDS);
+        try (Response response = call.execute()) {
+            return response.code();
         } catch (IOException e) {
             throw translate(e);
         }

@@ -40,6 +40,7 @@ export function RegisterPage() {
 
   return (
     <AuthLayout
+      wide
       title="Create your account"
       description="Free and open source. No credit card, no tracking."
       footer={

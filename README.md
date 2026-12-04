@@ -5,47 +5,70 @@ it, and how connected systems can respond.**
 
 SourceRipple watches the public docs, policies and pages your software relies on, records
 section-level diffs, matches them against dependencies you declare per project, and flags the
-affected projects in a dashboard, by signed webhook, or to AI agents over MCP. It is open source
-(Apache-2.0) and runs no paid AI.
+affected projects in a dashboard and by signed webhook. It is open source (Apache-2.0) and runs no
+paid AI.
 
-> Status: early development (Phase 1, foundation). Live URLs are added after the first release.
+| Deployment | URL | Notes |
+|---|---|---|
+| Render (primary) | https://sourceripple.onrender.com | Free plan: sleeps after 15 minutes without visits, so the first visit after that takes about a minute |
+| Google Cloud Run | Not deployed | Optional second host; steps in [Deployment](#deployment) |
 
-| Deployment | URL |
-|---|---|
-| Render (primary) | _added in Phase 11_ |
-| Google Cloud Run | _added in Phase 11_ |
+API docs on the live site: [Swagger UI](https://sourceripple.onrender.com/swagger-ui.html).
 
 ## Contents
 
-1. [Features and roles](#features-and-roles)
-2. [Architecture](#architecture)
-3. [Data model](#data-model)
-4. [API](#api)
-5. [Design patterns](#design-patterns)
-6. [Run locally](#run-locally)
-7. [Testing](#testing)
-8. [CI/CD](#cicd)
-9. [Deployment](#deployment)
-10. [Observability](#observability)
-11. [Team, license and notices](#team-license-and-notices)
+1. [Course topics at a glance](#course-topics-at-a-glance)
+2. [Features and roles](#features-and-roles)
+3. [Architecture](#architecture)
+4. [Data model](#data-model)
+5. [API](#api)
+6. [Design patterns](#design-patterns)
+7. [Run locally](#run-locally)
+8. [Testing](#testing)
+9. [CI/CD](#cicd)
+10. [Deployment](#deployment)
+11. [Observability](#observability)
+12. [Team, license and notices](#team-license-and-notices)
+
+## Course topics at a glance
+
+| Topic | Where it lives | Read more |
+|---|---|---|
+| Design patterns | Adapter, Factory, Proxy, Flyweight and Singleton in `source` and `content`; Bridge in `notify` | [Design patterns](#design-patterns) |
+| REST API | 12 controllers under `/api/v1`, JSON, Swagger UI | [API](#api) |
+| CRUD | Projects, sources (watches), dependencies, webhooks, members; impact review | [API](#api) |
+| Database and relationships | PostgreSQL 17, 8 Flyway migrations, Spring Data JPA, many-to-many users↔organizations and users↔roles | [Data model](#data-model) |
+| Spring Security and roles | Session login with CSRF, API keys, tick token, metrics password; BCrypt; ADMIN, MAINTAINER and REVIEWER | [Features and roles](#features-and-roles) |
+| Exception handling | One error envelope with a code and request ID from a global handler | [API](#api) |
+| Testing | JUnit 5 and Mockito unit tests, MockMvc and Testcontainers integration tests | [Testing](#testing) |
+| Docker and Compose | Multi-stage `Dockerfile`, non-root, health check; Compose with Postgres, Prometheus and Grafana | [Run locally](#run-locally) |
+| CI/CD | GitHub Actions: tests, Docker build, dependency review, deploy to Render | [CI/CD](#cicd) |
+| Observability | Actuator health and info, Prometheus metrics, Grafana dashboard | [Observability](#observability) |
 
 ## Features and roles
 
 Core loop: **monitor a URL → version and section diff → match registered dependencies → impact →
-review in the dashboard, signed webhook, or REST/MCP pull.**
+review in the dashboard, by signed webhook, or over the REST API.**
 
-_The full feature list is completed as features ship._
+- **Sources:** watch a public page or RSS feed, as a whole or by section. Checks run on a schedule or with **Check now**.
+- **Changes:** each check saves a version; a change shows the before and after of every changed section.
+- **Dependencies:** declare which part of your project (a service, a code component, a workflow) relies on which section.
+- **Impacts:** when a watched section changes, every dependency on it gets an impact in the inbox, to investigate, resolve or dismiss.
+- **Notifications:** the in-app bell, and signed webhooks with retries and a delivery log.
+- **Workspace:** one organization per maintainer, projects inside it, and members added by email.
+- **Admin:** users and roles, plus the demo controls.
+- **Demo kit:** vendor pages whose version an admin can switch, and a receiver that checks webhook signatures.
 
 | Role | Guideline role | Summary |
 |---|---|---|
-| ADMIN | ADMIN | Manages users and roles, monitor runs and failing sources; pauses watches; runs demo controls |
+| ADMIN | ADMIN | Manages users and roles; runs demo controls |
 | MAINTAINER | SELLER | Creates organizations and projects; configures watches, dependencies, webhooks and API keys; reviews impacts |
 | REVIEWER | BUYER | Reads projects, changes and evidence in their organizations and triages impacts |
 
 ## Architecture
 
 One Spring Boot modular monolith in one container serves the REST API, the bundled React SPA
-(including the marketing site), the MCP endpoint, the demo kit and the monitoring engine.
+(including the marketing site), the demo kit and the monitoring engine.
 PostgreSQL is the only stateful dependency.
 
 ```mermaid
@@ -53,13 +76,11 @@ flowchart LR
   subgraph Clients
     B[Browser SPA]
     R[Customer webhook receiver]
-    A[AI agent / MCP client]
     T[Tick: GitHub Actions cron / Cloud Scheduler]
   end
   subgraph App[SourceRipple container - Spring Boot]
     SEC[Spring Security: session + CSRF / API key / tick token]
     API[REST controllers + DTOs]
-    MCP[MCP tools]
     SVC[Application services]
     MON[Monitor engine: claim → fetch → extract → diff → impact]
     FETCH[SafeFetchProxy → OkHttp + DNS guard]
@@ -69,7 +90,6 @@ flowchart LR
   DB[(PostgreSQL: Render / Neon / compose)]
   WEB[(Public web pages)]
   B --> SEC --> API --> SVC
-  A --> SEC --> MCP --> SVC
   T --> SEC --> MON
   SVC --> MON --> FETCH --> WEB
   SVC --> DB
@@ -134,22 +154,88 @@ erDiagram
 REST under `/api/v1` (JSON, camelCase, UUID IDs, ISO-8601 UTC). Interactive docs: Swagger UI at
 `/swagger-ui.html`, OpenAPI document at `/v3/api-docs`.
 
-_The endpoint table is added as controllers ship._
-
-| Controller | Base path | Purpose |
+| Controller | Main paths | Purpose |
 |---|---|---|
-| | | |
+| `AuthController` | `/api/v1/auth/register`, `/login`, `/me` | Register, sign in, current user |
+| `OrganizationController`, `MemberController` | `/api/v1/organizations/{id}`, `/members` | Organization and its members |
+| `ProjectController` | `/api/v1/organizations/{id}/projects`, `/api/v1/projects/{id}` | Project CRUD and summary |
+| `WatchController` | `/api/v1/projects/{id}/watches`, `/api/v1/watches/{id}` | Source CRUD, preview, sections, **Check now** |
+| `ChangeController` | `/api/v1/projects/{id}/changes`, `/api/v1/changes/{id}`, `/api/v1/watches/{id}/versions`, `/runs` | Change evidence and history |
+| `DependencyController` | `/api/v1/projects/{id}/dependencies`, `/api/v1/dependencies/{id}` | Dependency CRUD |
+| `ImpactController` | `/api/v1/projects/{id}/impacts`, `/api/v1/impacts/{id}` | List impacts and change their review status |
+| `NotificationController` | `/api/v1/notifications` | In-app notifications |
+| `WebhookController` | `/api/v1/projects/{id}/webhooks`, `/api/v1/webhooks/{id}` | Webhook CRUD and delivery log |
+| `ApiKeyController` | `/api/v1/projects/{id}/api-keys`, `/api/v1/api-keys/{id}` | Read-only project keys |
+| `AdminController` | `/api/v1/admin/users`, `/demo/fixture` | Users, roles and demo controls |
+| `SchedulerController` | `/internal/scheduler/tick` | External scheduler tick (tick token) |
+| `DemoController`, `DemoReceiverController` | `/demo/vendor/*`, `/demo/receiver` | Demo kit, only when enabled |
+
+`AdminMonitoringController` and `WebhookTestController` exist too, but are off by default (see below).
+
+**CRUD at a glance:** `POST` creates (201 with a `Location` header), `GET` reads, `PATCH` or `PUT` updates, and `DELETE` removes (204).
+
+**Errors.** Every error has the same JSON shape from one global handler: `error` (a code such as `VALIDATION_FAILED`, `NOT_FOUND` or `SOURCE_FETCH_BLOCKED`), `message`, `requestId`, `retryable` and, for validation, `fieldErrors`. The request ID is also in the logs, so one error can be traced end to end.
+
+### Receiving webhooks
+
+Each delivery is a JSON `POST` with `X-SR-Event-Id`, `X-SR-Event-Type`, `X-SR-Timestamp` (unix seconds) and
+`X-SR-Signature: v1=<hex HMAC-SHA256(secret, timestamp + "." + rawBody)>`. A receiver should:
+
+1. compute the HMAC over the raw bytes it received and compare it in constant time;
+2. reject timestamps more than 5 minutes from its own clock;
+3. deduplicate by `X-SR-Event-Id`, which stays the same across retries;
+4. answer 2xx quickly. 408, 429, 5xx and network errors are retried after 1 m, 5 m, 30 m, 2 h and 6 h;
+   other 4xx and every 3xx fail at once, and redirects are never followed.
+
+### Features hidden in the web app
+
+Some built features are hidden from the interface by the flags in `frontend/src/app/features.ts`. Their code, endpoints and tests stay in place, and setting a flag to `true` shows the feature again:
+
+- project API keys and MCP (the API key endpoints below still work);
+- the webhook **Send test** button;
+- the admin Monitor runs, Failing sources and Stats tabs;
+- the privacy and terms pages;
+- creating and switching organizations. A new maintainer gets one workspace automatically, and members are still added in Settings;
+- the ⌘K command palette and every keyboard shortcut;
+- the Graph view of the dependency map. The table stays.
+
+Three backend features are also switched off by default with properties in `application.yml`. Their classes and tests stay, and the test profile turns them on so CI keeps covering them; `FeatureSwitchesIT` checks they are off by default:
+
+| Property (environment variable) | Switches off |
+|---|---|
+| `sourceripple.features.mcp-tools` (`SOURCERIPPLE_FEATURES_MCP_TOOLS`) | The MCP server at `/mcp` and its tools. API keys still work for the REST API |
+| `sourceripple.features.admin-monitoring` (`SOURCERIPPLE_FEATURES_ADMIN_MONITORING`) | `GET /api/v1/admin/monitor-runs`, `/sources` and `/stats`, and admin watch pause and resume |
+| `sourceripple.features.webhook-test` (`SOURCERIPPLE_FEATURES_WEBHOOK_TEST`) | `POST /api/v1/webhooks/{id}/test` |
+
+Set a variable to `true` to turn its feature back on.
+
+### API keys (and MCP, switched off)
+
+A maintainer creates a project key (`POST /api/v1/projects/{id}/api-keys`). The key `sr_<prefix>_<secret>`
+is shown once, and only its SHA-256 hash is stored. Send it as `Authorization: Bearer sr_…`. A key reads its
+own project's watches, dependencies, changes and impacts. Other projects look missing (404), and a revoked
+key gets 401. People, organizations, webhooks, keys and `/admin` are never reachable with a key.
+
+With `SOURCERIPPLE_FEATURES_MCP_TOOLS=true`, agents connect to the Streamable HTTP MCP endpoint at `/mcp` with the same header. The read tools are
+`sourceripple_list_projects`, `sourceripple_list_impacts(projectId, since?, status?)` and
+`sourceripple_get_change(changeId)`. Text copied from monitored pages is returned under
+`untrusted_web_content`.
+
+```json
+{ "mcpServers": { "sourceripple": { "type": "http", "url": "https://<host>/mcp",
+  "headers": { "Authorization": "Bearer sr_…" } } } }
+```
 
 ## Design patterns
 
-| Pattern | Where | Diagram |
-|---|---|---|
-| Adapter | `SourceAdapter` ← `HtmlPageAdapter`, `RssFeedAdapter` | _docs/diagrams_ |
-| Factory | `SourceAdapterFactory` | _docs/diagrams_ |
-| Proxy | `SafeFetchProxy` wrapping `OkHttpWebFetcher` | _docs/diagrams_ |
-| Bridge | `ChangeNotification` × `NotificationChannel` | _docs/diagrams_ |
-| Flyweight | `ExtractionRuleSetPool` | _docs/diagrams_ |
-| Singleton | `GlobalFetchLimits` | _docs/diagrams_ |
+| Pattern | Where | Test | Diagram |
+|---|---|---|---|
+| Adapter | `SourceAdapter` ← `HtmlPageAdapter`, `RssFeedAdapter` | U15, U16 | [pattern-adapter.md](docs/diagrams/pattern-adapter.md) |
+| Factory | `SourceAdapterFactory` | U14 | [pattern-factory.md](docs/diagrams/pattern-factory.md) |
+| Proxy | `SafeFetchProxy` wrapping `OkHttpWebFetcher` | U12, U13 | [pattern-proxy.md](docs/diagrams/pattern-proxy.md) |
+| Bridge | `ChangeNotification` × `NotificationChannel` | U27 | [pattern-bridge.md](docs/diagrams/pattern-bridge.md) |
+| Flyweight | `ExtractionRuleSetPool` | U28 | [pattern-flyweight.md](docs/diagrams/pattern-flyweight.md) |
+| Singleton | `GlobalFetchLimits` | U12, U13 | [pattern-singleton.md](docs/diagrams/pattern-singleton.md) |
 
 ## Run locally
 
@@ -191,6 +277,18 @@ Integration tests need a running Docker daemon. Reports: `backend/target/surefir
 `backend/target/failsafe-reports`, coverage in `backend/target/site/jacoco` and `jacoco-it`.
 CI uploads all of them as the `backend-reports` artifact.
 
+The backend has 38 unit test classes (149 test methods) and 35 integration test classes (96 test methods). Parameterized cases expand in the CI count. Every PRD test ID (U1–U30 and I1–I16) maps to a class in the [test ID tracker](docs/development/PHASE_PLAN.md#test-id-ownership-tracker-prd-14).
+
+**Security headers.** Every page and API response carries:
+- a Content-Security-Policy that allows only this origin and `https://api.github.com` (for the star count);
+- `Referrer-Policy: strict-origin-when-cross-origin`;
+- `X-Content-Type-Options: nosniff`;
+- `X-Frame-Options: DENY`.
+
+`UnauthenticatedAccessIT` checks these headers.
+
+**Failing-then-fixed evidence.** [#115](https://github.com/khalid999devs/SourceRipple/pull/115) changed the golden-flow test to expect a third impact, for Fitness App's `workout-planner`. The [red run](https://github.com/khalid999devs/SourceRipple/actions/runs/47111349730) fails on `GoldenFlowIT`, because a payments change must not flag Fitness App. The next commit restores the expectation and its [green run](https://github.com/khalid999devs/SourceRipple/actions/runs/47112021496) passes.
+
 ## CI/CD
 
 ```mermaid
@@ -211,8 +309,64 @@ flowchart LR
 
 ## Deployment
 
-_Step-by-step guides for Render + Render Postgres and Google Cloud Run + Neon + Cloud Scheduler are added
-in Phase 11. Cloud Run notes: [infra/cloudrun/README.md](infra/cloudrun/README.md)._
+SourceRipple deploys the same Docker image to two free hosts. Only pushes to `main` deploy, through the `deploy-render` and `deploy-cloudrun` jobs in [`ci.yml`](.github/workflows/ci.yml).
+
+**Current status.** Render is live at https://sourceripple.onrender.com, deployed by hand from `develop`. Automatic deploys start when the release PR merges into `main` and the GitHub secret `RENDER_DEPLOY_HOOK_URL` and variable `RENDER_APP_URL` are set. Cloud Run is not deployed.
+
+Each job stays skipped until its repository variables exist. After a deploy, the job polls `/actuator/info` until `git.commit` equals the pushed SHA and fails if it never does.
+
+| | Render + Render Postgres | Google Cloud Run + Neon |
+|---|---|---|
+| Role | Primary (required) | Second deployment (bonus) |
+| CPU model | A sleeping instance; CPU runs while it is awake | CPU only while a request is in flight |
+| Scheduler mode | `both`: an internal loop while awake, plus a GitHub cron tick every 3 h ([`scheduler-tick.yml`](.github/workflows/scheduler-tick.yml)) | `external`: only Cloud Scheduler's hourly tick; no background work |
+| Database | Render Postgres Free, internal host (expires 30 days after creation) | Neon Free, direct host (not `-pooler`), `?sslmode=require` |
+| How CI deploys | POST the deploy hook with `&ref=<sha>` (Auto-Deploy off) | WIF auth, push the image to Artifact Registry, `gcloud run deploy` |
+| Commit shown in `/actuator/info` | `RENDER_GIT_COMMIT` (set by Render) | `GIT_COMMIT` (set by the job) |
+
+### Render (step by step)
+
+1. Render → New → **PostgreSQL**: Free, PostgreSQL 17, Singapore. Note the creation date.
+2. Convert its **internal** connection to JDBC form:
+   - `SPRING_DATASOURCE_URL=jdbc:postgresql://<internal-host>:5432/<db>`
+   - user and password go in `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`, never in the URL.
+3. Render → New → **Web Service** from this repository:
+   - branch `main`, runtime Docker, `./Dockerfile`, Free, Singapore;
+   - health check `/actuator/health`;
+   - **Auto-Deploy Off**.
+4. Set the environment from the table below with `SPRING_PROFILES_ACTIVE=prod` and `SOURCERIPPLE_SCHEDULER_MODE=both`. Render provides `PORT` itself.
+5. Add to GitHub:
+   - secret `RENDER_DEPLOY_HOOK_URL` (Settings → Deploy Hook);
+   - variable `RENDER_APP_URL` (`https://<service>.onrender.com`);
+   - secret `TICK_TOKEN`, equal to the service's `SOURCERIPPLE_TICK_TOKEN`.
+6. Run **scheduler-tick** once from the Actions tab, then merge a release into `main`.
+
+### Cloud Run (step by step)
+
+The full commands, which need a GCP project with billing, are in the [deployment runbook](docs/development/guides/operations/deployment-runbook.md#3-cloud-run--neon-khalid--174).
+
+1. **Neon:** create a project (Postgres 17). Turn off connection pooling to get the direct host, and use `jdbc:postgresql://<host>/<db>?sslmode=require`.
+2. **GCP APIs:** enable Run, Artifact Registry, IAM Credentials and Cloud Scheduler.
+3. **Artifact Registry:** create the Docker repository `sourceripple` and apply [`infra/cloudrun/cleanup-policy.json`](infra/cloudrun/cleanup-policy.json), which keeps the two newest images and so stays under the free 0.5 GB.
+4. **Deployer account:** create a service account with `run.admin`, `artifactregistry.writer` and `iam.serviceAccountUser`. Bind it to a Workload Identity Federation provider limited to this repository; no JSON keys.
+5. **First deploy, by hand:** deploy the service once with the full environment from the table below, `SOURCERIPPLE_SCHEDULER_MODE=external` and the Cloud Run URL as `SOURCERIPPLE_PUBLIC_BASE_URL`.
+   - Later CI deploys only swap the image and `GIT_COMMIT`, so no app secrets pass through Actions.
+6. **GitHub settings:**
+   - secrets `GCP_WIF_PROVIDER` and `GCP_SERVICE_ACCOUNT`;
+   - variables `GCP_PROJECT_ID`, `GCP_REGION`, `CLOUD_RUN_SERVICE` and `CLOUD_RUN_URL`.
+7. **Cloud Scheduler:** `POST <CLOUD_RUN_URL>/internal/scheduler/tick` with header `X-SR-Tick-Token`, schedule `0 * * * *`.
+
+**Service limits.** CI keeps these on every deploy: min 0 and max 1 instance (one scheduler, free tier), 1 vCPU, 1 GiB, startup CPU boost, concurrency 20, timeout 300 s, public access. More notes: [infra/cloudrun/README.md](infra/cloudrun/README.md).
+
+### After every release
+
+```sh
+for U in "$RENDER_APP_URL" "$CLOUD_RUN_URL"; do
+  curl -fsS "$U/actuator/health"                                       # {"status":"UP"}
+  curl -fsS "$U/actuator/info" | jq -r .git.commit                      # the release SHA
+  curl -s -o /dev/null -w '%{http_code}\n' "$U/actuator/prometheus"     # 401
+done
+```
 
 **Environment variables** (full list with comments in [`.env.example`](.env.example)):
 

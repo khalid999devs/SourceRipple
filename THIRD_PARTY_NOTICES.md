@@ -56,8 +56,11 @@ copied, its original copyright and license notice is kept and recorded here.
 | Radix UI primitives (Dialog, Dropdown Menu, Label, Popover, Slot, Tabs, Tooltip) | MIT |
 | lucide-react | ISC |
 | Sonner | MIT |
+| React Flow (@xyflow/react) | MIT |
+| cmdk | MIT |
 | Motion | MIT |
-| Geist Sans and Geist Mono fonts (via Fontsource) | SIL Open Font License 1.1 |
+| Inter Variable font, Copyright 2016 The Inter Project Authors (via Fontsource) | SIL Open Font License 1.1 |
+| Geist Mono font (via Fontsource) | SIL Open Font License 1.1 |
 
 ## Copied source
 
@@ -90,3 +93,8 @@ copied, its original copyright and license notice is kept and recorded here.
 
 The dashboard's design language takes interaction *patterns* from the Hatchet project
 (MIT-licensed). No Hatchet code, names, logos, screenshots or copy are included.
+
+The current workspace and landing styling follows the general look of Linear's public site:
+a near-black surface, hairline borders, an inset main panel and an indigo accent. No Linear code,
+assets, logos, screenshots or copy are included. The product window on the landing page is drawn
+from SourceRipple's own screens.

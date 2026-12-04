@@ -17,8 +17,9 @@ export class ApiError extends Error {
   readonly requestId?: string;
   readonly retryable: boolean;
   readonly fieldErrors: FieldErrorDetail[];
+  readonly retryAfterSeconds?: number;
 
-  constructor(status: number, envelope: ErrorEnvelope) {
+  constructor(status: number, envelope: ErrorEnvelope, retryAfterSeconds?: number) {
     super(envelope.message);
     this.name = 'ApiError';
     this.status = status;
@@ -26,6 +27,7 @@ export class ApiError extends Error {
     this.requestId = envelope.requestId;
     this.retryable = envelope.retryable;
     this.fieldErrors = envelope.fieldErrors;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
 
@@ -50,28 +52,39 @@ function isEnvelope(body: unknown): body is ErrorEnvelope {
 
 export async function toApiError(response: Response): Promise<ApiError> {
   const headerRequestId = response.headers.get('X-Request-Id') ?? undefined;
+  const retryAfter = Number(response.headers.get('Retry-After'));
+  const retryAfterSeconds =
+    Number.isSafeInteger(retryAfter) && retryAfter > 0 ? retryAfter : undefined;
   const body: unknown = await response
     .clone()
     .json()
     .catch(() => null);
 
   if (isEnvelope(body)) {
-    return new ApiError(response.status, {
-      error: body.error,
-      message: body.message,
-      requestId: body.requestId ?? headerRequestId,
-      retryable: Boolean(body.retryable),
-      fieldErrors: Array.isArray(body.fieldErrors) ? body.fieldErrors : [],
-    });
+    return new ApiError(
+      response.status,
+      {
+        error: body.error,
+        message: body.message,
+        requestId: body.requestId ?? headerRequestId,
+        retryable: Boolean(body.retryable),
+        fieldErrors: Array.isArray(body.fieldErrors) ? body.fieldErrors : [],
+      },
+      retryAfterSeconds,
+    );
   }
 
-  return new ApiError(response.status, {
-    error: FALLBACK_CODES[response.status] ?? 'INTERNAL_ERROR',
-    message: 'The server could not complete the request.',
-    requestId: headerRequestId,
-    retryable: response.status >= 500,
-    fieldErrors: [],
-  });
+  return new ApiError(
+    response.status,
+    {
+      error: FALLBACK_CODES[response.status] ?? 'INTERNAL_ERROR',
+      message: 'The server could not complete the request.',
+      requestId: headerRequestId,
+      retryable: response.status >= 500,
+      fieldErrors: [],
+    },
+    retryAfterSeconds,
+  );
 }
 
 export function networkError(): ApiError {

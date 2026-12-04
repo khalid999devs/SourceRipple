@@ -1,8 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 
+import { features } from '@/app/features';
 import { BrandIcon } from '@/components/shared/BrandIcon';
 import { Button } from '@/components/ui/form/button';
+import { useMe } from '@/features/auth/api';
+import { hasSessionHint } from '@/lib/session-hint';
 import { GitHubIcon, GitHubStarsBadge } from '@/marketing/components/GitHubStars';
 import { REPO_URL, useGitHubRepo } from '@/marketing/hooks/useGitHubRepo';
 
@@ -11,37 +14,46 @@ import { SECTION_LINKS } from './marketing-links';
 
 import '@/styles/marketing/base.css';
 import '@/styles/marketing/landing.css';
-import '@/styles/marketing/features.css';
+import '@/styles/marketing/sections.css';
 
 const FOOTER_COLUMNS = [
   {
-    title: 'PRODUCT',
-    links: [{ label: 'How it works', to: { pathname: '/', hash: '#how' } }],
+    title: 'Product',
+    links: [
+      { label: 'Features', to: { pathname: '/', hash: '#product' } },
+      { label: 'How it works', to: { pathname: '/', hash: '#how' } },
+    ],
   },
   {
-    title: 'DEVELOPERS',
+    title: 'Developers',
     links: [
       { label: 'Docs', href: `${REPO_URL}#readme` },
       { label: 'REST API', to: { pathname: '/', hash: '#developers' } },
       { label: 'Webhooks', to: { pathname: '/', hash: '#developers' } },
-      { label: 'MCP', to: { pathname: '/', hash: '#developers' } },
+      ...(features.apiKeysAndMcp
+        ? [{ label: 'MCP', to: { pathname: '/', hash: '#developers' } }]
+        : []),
     ],
   },
   {
-    title: 'COMPANY',
+    title: 'Project',
     links: [
       { label: 'GitHub', href: REPO_URL },
       { label: 'Contributing', href: `${REPO_URL}/blob/develop/CONTRIBUTING.md` },
       { label: 'Security', href: `${REPO_URL}/blob/develop/SECURITY.md` },
     ],
   },
-  {
-    title: 'LEGAL',
-    links: [
-      { label: 'Privacy', to: { pathname: '/privacy' } },
-      { label: 'Terms', to: { pathname: '/terms' } },
-    ],
-  },
+  ...(features.legalPages
+    ? [
+        {
+          title: 'Legal',
+          links: [
+            { label: 'Privacy', to: { pathname: '/privacy' } },
+            { label: 'Terms', to: { pathname: '/terms' } },
+          ],
+        },
+      ]
+    : []),
 ];
 
 function useHashScroll() {
@@ -55,6 +67,8 @@ function useHashScroll() {
 
 export function MarketingShell() {
   const stars = useGitHubRepo()?.stars ?? null;
+  const [askForSession] = useState(hasSessionHint);
+  const signedIn = Boolean(useMe({ enabled: askForSession }).data);
   useHashScroll();
 
   return (
@@ -91,13 +105,25 @@ export function MarketingShell() {
               GitHub
               <GitHubStarsBadge stars={stars} />
             </a>
-            <Button asChild variant="ghost" size="md" className="max-[720px]:hidden">
-              <Link to="/login">Log in</Link>
+            {!signedIn && (
+              <Button asChild variant="ghost" size="md" className="max-[720px]:hidden">
+                <Link to="/login">Log in</Link>
+              </Button>
+            )}
+            <Button
+              asChild
+              variant="inverse"
+              size="md"
+              shape="pill"
+              className="max-[720px]:h-[44px]"
+            >
+              {signedIn ? (
+                <Link to="/app">Open dashboard</Link>
+              ) : (
+                <Link to="/register">Get started</Link>
+              )}
             </Button>
-            <Button asChild size="md" shape="pill" className="max-[720px]:h-[44px]">
-              <Link to="/register">Get started</Link>
-            </Button>
-            <MarketingMenu stars={stars} />
+            <MarketingMenu stars={stars} signedIn={signedIn} />
           </div>
         </div>
       </header>
