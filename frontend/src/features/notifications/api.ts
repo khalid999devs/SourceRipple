@@ -1,7 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { apiRequest } from '@/lib/api/http';
-import { notifyError } from '@/lib/notify';
 
 export type NotificationKind =
   'IMPACT_DETECTED' | 'SOURCE_CHANGED' | 'SOURCE_FAILING' | 'WEBHOOK_FAILING';
@@ -45,7 +44,6 @@ export function useMarkNotificationRead() {
     mutationFn: (id: string) =>
       apiRequest<void>(`/api/v1/notifications/${encodeURIComponent(id)}/read`, { method: 'POST' }),
     onSuccess: () => client.invalidateQueries({ queryKey: notificationsKeys.all }),
-    onError: notifyError,
   });
 }
 
@@ -55,7 +53,6 @@ export function useMarkAllNotificationsRead() {
   return useMutation({
     mutationFn: () => apiRequest<void>('/api/v1/notifications/read-all', { method: 'POST' }),
     onSuccess: () => client.invalidateQueries({ queryKey: notificationsKeys.all }),
-    onError: notifyError,
   });
 }
 

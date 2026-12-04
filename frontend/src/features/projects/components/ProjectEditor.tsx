@@ -14,7 +14,6 @@ import {
 import { projectsKeys } from '@/features/projects/api';
 import { api } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
-import { notifyError } from '@/lib/notify';
 
 type Project = components['schemas']['ProjectResponse'];
 type EditorMode = 'create' | 'edit' | 'archive';
@@ -53,7 +52,6 @@ export function ProjectEditor({
       await client.invalidateQueries({ queryKey: projectsKeys.all });
       onClose();
     },
-    onError: notifyError,
   });
 
   return (

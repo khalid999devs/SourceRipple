@@ -6,7 +6,6 @@ import { ApiError, networkError, toApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
 import { CSRF_HEADER, csrfToken, needsCsrfToken } from '@/lib/api/csrf';
 import type { components } from '@/lib/api/schema';
-import { notifyError } from '@/lib/notify';
 import type { Role } from '@/lib/roles';
 
 export type AdminUser = components['schemas']['AdminUserResponse'];
@@ -202,7 +201,6 @@ export function useUpdateUserEnabled() {
       await client.invalidateQueries({ queryKey: adminKeys.all });
       toast.success(updated?.enabled ? 'User enabled' : 'User disabled');
     },
-    onError: notifyError,
   });
 }
 
@@ -221,7 +219,6 @@ export function useReplaceUserRoles() {
       await client.invalidateQueries({ queryKey: adminKeys.all });
       toast.success('Roles updated');
     },
-    onError: notifyError,
   });
 }
 
@@ -238,7 +235,6 @@ export function useSwitchDemoFixture() {
       await client.invalidateQueries({ queryKey: adminKeys.demoFixture() });
       toast.success(`Demo fixtures switched to ${data.version}`);
     },
-    onError: notifyError,
   });
 }
 
@@ -255,6 +251,5 @@ export function useAdminWatchPause() {
       await client.invalidateQueries({ queryKey: adminKeys.all });
       toast.success(variables.pause ? 'Watch paused' : 'Watch resumed');
     },
-    onError: notifyError,
   });
 }

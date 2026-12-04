@@ -60,6 +60,7 @@ export function useLogin() {
       const { data } = await api.POST('/api/v1/auth/login', { body });
       return data;
     },
+    meta: { fieldErrorsInline: true },
     onSuccess: (me) => {
       setSessionHint(true);
       queryClient.setQueryData(authKeys.me(), me);
@@ -73,6 +74,7 @@ export function useRegister() {
       const { data } = await api.POST('/api/v1/auth/register', { body });
       return data;
     },
+    meta: { fieldErrorsInline: true },
   });
 }
 

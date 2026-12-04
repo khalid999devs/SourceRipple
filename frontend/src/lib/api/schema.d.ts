@@ -584,6 +584,7 @@ export interface components {
             userId?: string;
             email?: string;
             displayName?: string;
+            roles?: ("ADMIN" | "MAINTAINER" | "REVIEWER")[];
             owner?: boolean;
             /** Format: date-time */
             addedAt?: string;

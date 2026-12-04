@@ -102,7 +102,6 @@ function Palette({ close }: { close: () => void }) {
       await client.invalidateQueries();
       navigate(`/app/watches/${watchId}`);
     },
-    onError: (error) => toast.error(error.message),
   });
 
   function go(to: string) {

@@ -90,7 +90,6 @@ export function OnboardingPage() {
         await navigate(`/app/watches/${data.watchId}`);
       }
     },
-    onError: notifyError,
   });
 
   function submit(event: FormEvent<HTMLFormElement>) {

@@ -15,6 +15,7 @@ interface SidebarContentProps {
 
 export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
   const { data: me } = useMe();
+  const inOrganization = Boolean(me?.organizations?.length);
 
   return (
     <>
@@ -29,7 +30,11 @@ export function SidebarContent({ collapsed, onNavigate }: SidebarContentProps) {
         className="flex flex-1 flex-col overflow-y-auto px-3 pb-3 min-[721px]:pt-5 lg:pt-6"
       >
         {NAV_GROUPS.map((group, index) => {
-          const items = group.items.filter((item) => !item.role || hasRole(me?.roles, item.role));
+          const items = group.items.filter(
+            (item) =>
+              (!item.role || hasRole(me?.roles, item.role)) &&
+              (inOrganization || item.withoutOrganization),
+          );
           if (!items.length) return null;
 
           return (
