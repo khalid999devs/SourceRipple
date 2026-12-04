@@ -189,7 +189,7 @@ Each delivery is a JSON `POST` with `X-SR-Event-Id`, `X-SR-Event-Type`, `X-SR-Ti
 
 ### Features hidden in the web app
 
-Some built features are hidden from the interface by the flags in `frontend/src/app/features.ts`. Their code, endpoints and tests stay in place, and setting a flag to `true` shows the feature again:
+Some built features are hidden from the interface by the flags in `frontend/src/app/features.ts`. Their code and endpoints stay in place, and setting a flag to `true` shows the feature again:
 
 - project API keys and MCP (the API key endpoints below still work);
 - the webhook **Send test** button;
@@ -199,7 +199,7 @@ Some built features are hidden from the interface by the flags in `frontend/src/
 - the ⌘K command palette and every keyboard shortcut;
 - the Graph view of the dependency map. The table stays.
 
-Three backend features are also switched off by default with properties in `application.yml`. Their classes and tests stay, and the test profile turns them on so CI keeps covering them; `FeatureSwitchesIT` checks they are off by default:
+Three backend features are also switched off by default with properties in `application.yml`. Their classes stay so they can be switched back on later:
 
 | Property (environment variable) | Switches off |
 |---|---|
@@ -277,7 +277,17 @@ Integration tests need a running Docker daemon. Reports: `backend/target/surefir
 `backend/target/failsafe-reports`, coverage in `backend/target/site/jacoco` and `jacoco-it`.
 CI uploads all of them as the `backend-reports` artifact.
 
-The backend has 38 unit test classes (149 test methods) and 35 integration test classes (96 test methods). Parameterized cases expand in the CI count. Every PRD test ID (U1–U30 and I1–I16) maps to a class in the [test ID tracker](docs/development/PHASE_PLAN.md#test-id-ownership-tracker-prd-14).
+The backend keeps a small showcase suite, above the course minimum of 20 unit and 10 integration tests: 25 unit tests in 12 classes and 13 integration tests in 11 classes. The SSRF unit test runs once for each of six blocked addresses, so CI reports 30 unit runs. Each class shows one course topic:
+
+| Topic | Unit tests (service layer) | Integration tests (controller layer) |
+|---|---|---|
+| Security and roles | `AuthServiceTest` (BCrypt, allowed roles), `AccessPolicyTest` (404 for outsiders, 403 for the wrong role) | `AuthFlowIT`, `CsrfProtectionIT`, `RoleAccessIT`, `AdminAccessIT`, `TenantIsolationIT` |
+| REST and errors | `ProjectServiceTest`, `GlobalExceptionHandlerTest` | `ProjectCrudIT`, `DependencyCrudIT`, `ErrorEnvelopeIT` |
+| Database | | `IdentitySchemaIT` (users and roles through the join table) |
+| Design patterns | `SafeFetchProxyTest` (Proxy), `GlobalFetchLimitsTest` (Singleton), `SourceAdapterFactoryTest` (Factory), `HtmlPageAdapterTest` and `RssFeedAdapterTest` (Adapter), `NotificationDispatcherTest` (Bridge), `ExtractionRuleSetPoolTest` (Flyweight) | `SsrfBlockIT` |
+| Core flow | `ImpactServiceTest` | `GoldenFlowIT` |
+
+The [test ID tracker](docs/development/PHASE_PLAN.md#test-id-ownership-tracker-prd-14) shows which PRD test IDs still have a test.
 
 **Security headers.** Every page and API response carries:
 - a Content-Security-Policy that allows only this origin and `https://api.github.com` (for the star count);
@@ -285,7 +295,7 @@ The backend has 38 unit test classes (149 test methods) and 35 integration test 
 - `X-Content-Type-Options: nosniff`;
 - `X-Frame-Options: DENY`.
 
-`UnauthenticatedAccessIT` checks these headers.
+`SecurityConfig` sets them.
 
 **Failing-then-fixed evidence.** [#115](https://github.com/khalid999devs/SourceRipple/pull/115) changed the golden-flow test to expect a third impact, for Fitness App's `workout-planner`. The [red run](https://github.com/khalid999devs/SourceRipple/actions/runs/47111349730) fails on `GoldenFlowIT`, because a payments change must not flag Fitness App. The next commit restores the expectation and its [green run](https://github.com/khalid999devs/SourceRipple/actions/runs/47112021496) passes.
 

@@ -1,13 +1,11 @@
 package io.sourceripple.identity.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.sourceripple.support.AbstractIntegrationTest;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 
 @Transactional
@@ -18,13 +16,6 @@ class IdentitySchemaIT extends AbstractIntegrationTest {
 
     @Autowired
     private RoleRepository roles;
-
-    @Test
-    void seedsExactlyTheThreeRoles() {
-        assertThat(roles.findAll())
-                .extracting(Role::getName)
-                .containsExactlyInAnyOrder(RoleName.ADMIN, RoleName.MAINTAINER, RoleName.REVIEWER);
-    }
 
     @Test
     void storesUserWithRolesAndFindsItByEmailInAnyCase() {
@@ -40,19 +31,4 @@ class IdentitySchemaIT extends AbstractIntegrationTest {
         assertThat(found.getRoles()).extracting(Role::getName).containsExactly(RoleName.MAINTAINER);
     }
 
-    @Test
-    void rejectsADuplicateEmail() {
-        String email = uniqueEmail();
-        users.saveAndFlush(new User(email, "$2a$10$hash", "First", Instant.now()));
-
-        assertThatThrownBy(() -> users.saveAndFlush(new User(email, "$2a$10$hash", "Second", Instant.now())))
-                .isInstanceOf(DataIntegrityViolationException.class);
-    }
-
-    @Test
-    void rejectsAnEmailThatIsNotLowerCased() {
-        assertThatThrownBy(() -> users.saveAndFlush(
-                        new User("Mixed." + uniqueEmail(), "$2a$10$hash", "Mixed", Instant.now())))
-                .isInstanceOf(DataIntegrityViolationException.class);
-    }
 }

@@ -30,7 +30,5 @@ through `OkHttpWebFetcher.fetch`.
 ## Evidence
 
 [U12/U13 · SafeFetchProxyTest](../../backend/src/test/java/io/sourceripple/source/infrastructure/fetch/SafeFetchProxyTest.java)
-covers blocked destinations, redirect validation, robots checks and the shared
-deadline.
-[OkHttpWebFetcherTest](../../backend/src/test/java/io/sourceripple/source/infrastructure/fetch/OkHttpWebFetcherTest.java)
-covers transport-level address guards and response limits.
+checks that blocked destinations, a redirect to a blocked address and a
+robots.txt refusal all stop before the real fetcher is called.

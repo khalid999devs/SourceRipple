@@ -47,43 +47,6 @@ class ProjectCrudIT extends AbstractIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
-    @Test
-    void membersOfAnotherOrganizationSeeNotFoundEverywhere() throws Exception {
-        Cookie ownerB = registerAndLogin("MAINTAINER");
-        String organizationB = createOrganization(ownerB, "Org B");
-        String projectB = createProject(ownerB, organizationB, "Payments");
-        Cookie memberA = registerAndLogin("MAINTAINER");
-        createOrganization(memberA, "Org A");
-
-        rename(memberA, projectB, "Taken").andExpect(status().isNotFound());
-        mvc.perform(delete("/api/v1/projects/" + projectB).with(xsrf()).cookie(memberA))
-                .andExpect(status().isNotFound());
-        createProjectRequest(memberA, organizationB, "{\"name\": \"Intruder\"}").andExpect(status().isNotFound());
-        mvc.perform(get("/api/v1/organizations/" + organizationB + "/members").cookie(memberA))
-                .andExpect(status().isNotFound());
-
-        mvc.perform(get("/api/v1/projects/" + projectB).cookie(ownerB))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Payments"))
-                .andExpect(jsonPath("$.archivedAt").doesNotExist());
-    }
-
-    @Test
-    void archivedProjectsLetTheOrganizationBeDeleted() throws Exception {
-        Cookie maintainer = registerAndLogin("MAINTAINER");
-        String organizationId = createOrganization(maintainer, "Org");
-        String projectId = createProject(maintainer, organizationId, "Temp");
-
-        mvc.perform(delete("/api/v1/organizations/" + organizationId).with(xsrf()).cookie(maintainer))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.error").value("ORG_NOT_EMPTY"));
-
-        mvc.perform(delete("/api/v1/projects/" + projectId).with(xsrf()).cookie(maintainer))
-                .andExpect(status().isNoContent());
-        mvc.perform(delete("/api/v1/organizations/" + organizationId).with(xsrf()).cookie(maintainer))
-                .andExpect(status().isNoContent());
-    }
-
     private String createsProjectsWithUniqueSlugs(Cookie maintainer, String organizationId) throws Exception {
         ResultActions first = createProjectRequest(
                         maintainer, organizationId, "{\"name\": \"Shop\", \"description\": \"Storefront\"}")

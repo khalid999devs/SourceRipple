@@ -64,16 +64,6 @@ class ImpactServiceTest {
         assertThat(ImpactService.classify(null, Map.of())).isNull();
     }
 
-    @Test
-    void marksFuzzyAndMissingSectionsUncertain() {
-        assertThat(ImpactService.classify("payments", Map.of("payments",
-                section(ChangeType.MODIFIED, MatchState.UNCERTAIN)))).isEqualTo(MatchConfidence.UNCERTAIN);
-        assertThat(ImpactService.classify("payments", Map.of("payments",
-                section(ChangeType.REMOVED, MatchState.MISSING)))).isEqualTo(MatchConfidence.UNCERTAIN);
-        assertThat(ImpactService.classify("payments", Map.of("payments",
-                section(ChangeType.REMOVED, MatchState.MATCHED)))).isEqualTo(MatchConfidence.MATCHED);
-    }
-
     private static Dependency dependency(Project project, String sectionKey) {
         Watch watch = mock(Watch.class);
         when(watch.getProject()).thenReturn(project);

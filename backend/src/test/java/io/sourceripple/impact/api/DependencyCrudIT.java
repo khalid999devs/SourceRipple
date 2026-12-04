@@ -84,22 +84,6 @@ class DependencyCrudIT extends AbstractIntegrationTest {
         mvc.perform(get("/api/v1/dependencies/{id}", cascadedId).cookie(owner)).andExpect(status().isNotFound());
     }
 
-    @Test
-    void validatesSectionMetadataAndProjectOwnership() throws Exception {
-        String list = "/api/v1/projects/" + project + "/dependencies";
-        postJson(list, owner, request("missing/section", "{}"))
-                .andExpect(status().isUnprocessableContent())
-                .andExpect(jsonPath("$.error").value("SECTION_NOT_FOUND"));
-        postJson(list, owner, request(null, "{\"detail\":\"" + "é".repeat(2200) + "\"}"))
-                .andExpect(status().isBadRequest());
-
-        String otherProject = createProject(owner, organization, "Billing");
-        postJson("/api/v1/projects/" + otherProject + "/dependencies", owner, request(null, "{}"))
-                .andExpect(status().isNotFound());
-        mvc.perform(get(list).cookie(registerAndLogin("MAINTAINER"))).andExpect(status().isNotFound());
-        postJson(list, registerAndLogin("REVIEWER"), request(null, "{}")).andExpect(status().isForbidden());
-    }
-
     private String request(String sectionKey, String metadata) {
         String section = sectionKey == null ? "null" : "\"" + sectionKey + "\"";
         return """

@@ -26,5 +26,5 @@ adapter's kind and calls the selected adapter.
 ## Evidence
 
 [U14 · SourceAdapterFactoryTest](../../backend/src/test/java/io/sourceripple/content/application/SourceAdapterFactoryTest.java)
-covers media-type selection, body sniffing, unsupported formats and use of
-the shared default rules.
+checks that the content type picks the adapter and that a format that is
+neither HTML nor a feed is rejected.

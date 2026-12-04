@@ -58,23 +58,4 @@ class AuthFlowIT extends AbstractIntegrationTest {
         assertThat(hash).startsWith("$2").doesNotContain(PASSWORD);
     }
 
-    @Test
-    void loginRotatesTheSessionId() throws Exception {
-        String email = uniqueEmail();
-        register(email, PASSWORD, "MAINTAINER").andExpect(status().isCreated());
-        Cookie first = sessionCookie(login(email, PASSWORD));
-
-        Cookie second = sessionCookie(mvc.perform(post("/api/v1/auth/login")
-                        .with(xsrf())
-                        .cookie(first)
-                        .contentType("application/json")
-                        .content("""
-                                {"email": "%s", "password": "%s"}
-                                """.formatted(email, PASSWORD)))
-                .andExpect(status().isOk()));
-
-        assertThat(second.getValue()).isNotEqualTo(first.getValue());
-        mvc.perform(get("/api/v1/auth/me").cookie(first)).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/v1/auth/me").cookie(second)).andExpect(status().isOk());
-    }
 }

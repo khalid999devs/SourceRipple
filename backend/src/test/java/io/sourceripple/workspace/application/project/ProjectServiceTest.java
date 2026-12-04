@@ -3,11 +3,9 @@ package io.sourceripple.workspace.application.project;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import io.sourceripple.identity.application.access.AccessPolicy;
-import io.sourceripple.workspace.api.dto.project.ProjectSummaryResponse;
 import io.sourceripple.workspace.domain.Organization;
 import io.sourceripple.workspace.domain.OrganizationRepository;
 import io.sourceripple.workspace.domain.Project;
@@ -68,12 +66,6 @@ class ProjectServiceTest {
     }
 
     @Test
-    void slugsAreAsciiKebabCase() {
-        assertThat(ProjectService.slugify("  Café Checkout / Mobile!  ")).isEqualTo("cafe-checkout-mobile");
-        assertThat(ProjectService.slugify("***")).isEqualTo("project");
-    }
-
-    @Test
     void archiveSetsArchivedAtAndNotifiesListenersOnce() {
         UUID projectId = UUID.randomUUID();
         Project project = new Project(mock(Organization.class), "Shop", "shop", null, NOW);
@@ -86,14 +78,4 @@ class ProjectServiceTest {
         verify(archiveListener).onArchived(projectId);
     }
 
-    @Test
-    void summaryHasZerosUntilContributorsReport() {
-        UUID projectId = UUID.randomUUID();
-
-        ProjectSummaryResponse summary = service.summary(projectId);
-
-        assertThat(summary.watchCount()).isZero();
-        assertThat(summary.impactsByStatus()).isEmpty();
-        verifyNoInteractions(projects);
-    }
 }

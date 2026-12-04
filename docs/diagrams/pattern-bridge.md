@@ -45,5 +45,3 @@ classDiagram
 - `bothNotificationKindsReachBothChannels` sends both notification kinds through two recording channels and checks all four combinations.
 - `sectionsWatchIsNotifiedOnlyWhenOneOfItsSectionsChanged` covers the section filter.
 
-[I12 · WebhookDeliveryIT](../../backend/src/test/java/io/sourceripple/notify/api/WebhookDeliveryIT.java)
-follows the webhook side from an outbox row to a signed delivery.

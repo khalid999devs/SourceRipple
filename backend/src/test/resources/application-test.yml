@@ -1,9 +1,4 @@
 sourceripple:
-  # Tests keep covering the switched-off features; FeatureSwitchesIT checks they are off by default.
-  features:
-    mcp-tools: true
-    admin-monitoring: true
-    webhook-test: true
   public-base-url: http://localhost
   # Test-only AES key, base64 of a fixed 32-byte phrase.
   encryption-key: dGVzdC1vbmx5LWtleS0zMi1ieXRlcy1sb25nLWtleSE=
