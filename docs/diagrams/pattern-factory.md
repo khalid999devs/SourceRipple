@@ -25,6 +25,6 @@ adapter's kind and calls the selected adapter.
 
 ## Evidence
 
-[U14 · SourceAdapterFactoryTest](../../backend/src/test/java/io/sourceripple/content/application/SourceAdapterFactoryTest.java)
+[U14 · SourceAdapterFactoryTest](../../backend/src/test/java/io/sourceripple/unit/content/SourceAdapterFactoryTest.java)
 checks that the content type picks the adapter and that a format that is
 neither HTML nor a feed is rejected.

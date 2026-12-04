@@ -41,7 +41,7 @@ classDiagram
 
 ## Evidence
 
-[U27 · NotificationDispatcherTest](../../backend/src/test/java/io/sourceripple/notify/application/NotificationDispatcherTest.java)
+[U27 · NotificationDispatcherTest](../../backend/src/test/java/io/sourceripple/unit/notification/NotificationDispatcherTest.java)
 - `bothNotificationKindsReachBothChannels` sends both notification kinds through two recording channels and checks all four combinations.
 - `sectionsWatchIsNotifiedOnlyWhenOneOfItsSectionsChanged` covers the section filter.
 

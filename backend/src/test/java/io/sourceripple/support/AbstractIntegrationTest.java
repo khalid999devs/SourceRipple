@@ -4,11 +4,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.jayway.jsonpath.JsonPath;
-import io.sourceripple.TestcontainersConfiguration;
-import io.sourceripple.identity.domain.RoleName;
-import io.sourceripple.identity.domain.RoleRepository;
-import io.sourceripple.identity.domain.User;
-import io.sourceripple.identity.domain.UserRepository;
+import io.sourceripple.entity.User;
+import io.sourceripple.entity.enums.RoleName;
+import io.sourceripple.repository.RoleRepository;
+import io.sourceripple.repository.UserRepository;
 import jakarta.servlet.http.Cookie;
 import java.time.Instant;
 import java.util.ArrayList;
