@@ -27,6 +27,6 @@ adapter.
 
 ## Evidence
 
-[U28 · ExtractionRuleSetPoolTest](../../backend/src/test/java/io/sourceripple/content/application/ExtractionRuleSetPoolTest.java)
+[U28 · ExtractionRuleSetPoolTest](../../backend/src/test/java/io/sourceripple/unit/content/ExtractionRuleSetPoolTest.java)
 checks object identity for equal signatures and distinct instances for distinct
 signatures.

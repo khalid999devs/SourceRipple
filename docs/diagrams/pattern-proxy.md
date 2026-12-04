@@ -29,6 +29,6 @@ through `OkHttpWebFetcher.fetch`.
 
 ## Evidence
 
-[U12/U13 · SafeFetchProxyTest](../../backend/src/test/java/io/sourceripple/source/infrastructure/fetch/SafeFetchProxyTest.java)
+[U12/U13 · SafeFetchProxyTest](../../backend/src/test/java/io/sourceripple/unit/fetch/SafeFetchProxyTest.java)
 checks that blocked destinations, a redirect to a blocked address and a
 robots.txt refusal all stop before the real fetcher is called.

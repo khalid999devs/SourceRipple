@@ -36,7 +36,7 @@ set -a; source ../.env; set +a
 export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/sourceripple
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 
-# 3. frontend on :5173 (Vite proxies /api, /v3, /actuator, /demo, /mcp to :8080)
+# 3. frontend on :5173 (Vite proxies /api, /v3, /actuator, /swagger-ui to :8080)
 cd frontend && pnpm install && pnpm dev
 ```
 Open http://localhost:5173. The browser sees one origin, so session cookies and the `XSRF-TOKEN` cookie work without CORS. After changing backend DTOs, run `pnpm gen:api` (backend must be running) and commit `src/lib/api/schema.d.ts`.
