@@ -63,7 +63,9 @@ const STEPS: Step[] = [
     title: 'Tell the right team',
     text: features.apiKeysAndMcp
       ? 'Impacts reach your inbox, your webhooks and your agents.'
-      : 'Impacts reach your inbox, your notifications and your webhooks.',
+      : features.inAppNotifications
+        ? 'Impacts reach your inbox, your notifications and your webhooks.'
+        : 'Impacts reach your inbox and your signed webhooks.',
     art: (
       <ul className="snip deliver">
         <li>
@@ -76,9 +78,13 @@ const STEPS: Step[] = [
           <li>
             MCP <span>3 read tools</span>
           </li>
-        ) : (
+        ) : features.inAppNotifications ? (
           <li>
             Bell <span>1 notification</span>
+          </li>
+        ) : (
+          <li>
+            Retries <span>1m · 5m · 30m</span>
           </li>
         )}
       </ul>

@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check, Globe, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 
+import { features } from '@/app/features';
 import { CopyButton } from '@/components/shared/data/CopyButton';
 import { DataState } from '@/components/shared/data/DataState';
 import { RelativeTime } from '@/components/shared/data/RelativeTime';
@@ -270,7 +271,7 @@ export function NewWatchPage() {
                   onChange={(event) => setName(event.target.value)}
                 />
                 <span className="text-xs text-muted-foreground">
-                  Taken from the page title. Shown in lists and notifications.
+                  Taken from the page title. Shown in lists.
                 </span>
               </label>
             </>
@@ -372,21 +373,23 @@ export function NewWatchPage() {
                   Each run is offset by up to ±10%.
                 </span>
               </label>
-              <label className="flex items-start gap-3 rounded-lg border bg-background p-3">
-                <input
-                  type="checkbox"
-                  role="switch"
-                  className="mt-1 accent-primary"
-                  checked={notify}
-                  onChange={(event) => setNotify(event.target.checked)}
-                />
-                <span className="text-sm">
-                  <strong>Notify on change</strong>
-                  <span className="block text-xs text-muted-foreground">
-                    In-app notification to project members when a selected section changes.
+              {features.inAppNotifications && (
+                <label className="flex items-start gap-3 rounded-lg border bg-background p-3">
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    className="mt-1 accent-primary"
+                    checked={notify}
+                    onChange={(event) => setNotify(event.target.checked)}
+                  />
+                  <span className="text-sm">
+                    <strong>Notify on change</strong>
+                    <span className="block text-xs text-muted-foreground">
+                      In-app notification to project members when a selected section changes.
+                    </span>
                   </span>
-                </span>
-              </label>
+                </label>
+              )}
               <section className="rounded-lg border p-3 text-sm">
                 <h2 className="font-semibold">Summary</h2>
                 <p className="mt-2 font-mono text-xs break-all text-muted-foreground">

@@ -20,6 +20,11 @@ const flags = {
   commandPaletteAndShortcuts: false,
   /** The Graph view of the dependency map; the table stays. */
   dependencyGraph: false,
+  /**
+   * The notifications page, the sidebar bell and the "Notify on change" option on a new watch. The
+   * in-app channel still records notifications.
+   */
+  inAppNotifications: false,
 };
 
 export const features: Readonly<Record<keyof typeof flags, boolean>> = flags;
