@@ -1,5 +1,6 @@
 package io.sourceripple.service.monitor;
 
+import io.sourceripple.dto.monitor.CheckResult;
 import io.sourceripple.entity.Impact;
 import io.sourceripple.entity.MonitorRun;
 import io.sourceripple.entity.Source;

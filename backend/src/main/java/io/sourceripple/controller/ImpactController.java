@@ -1,14 +1,13 @@
 package io.sourceripple.controller;
 
 import io.sourceripple.dto.PageResponse;
+import io.sourceripple.dto.impact.ImpactFilters;
 import io.sourceripple.dto.impact.ImpactResponse;
 import io.sourceripple.dto.impact.ReviewImpactRequest;
 import io.sourceripple.entity.enums.MatchConfidence;
 import io.sourceripple.entity.enums.ReviewStatus;
 import io.sourceripple.security.AuthenticatedUser;
-import io.sourceripple.service.impact.ImpactQueryService;
-import io.sourceripple.service.impact.ImpactQueryService.Filters;
-import io.sourceripple.service.impact.ImpactReviewService;
+import io.sourceripple.service.impact.ImpactService;
 import jakarta.validation.Valid;
 import java.time.Instant;
 import java.util.UUID;
@@ -25,12 +24,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1")
 class ImpactController {
 
-    private final ImpactQueryService queries;
-    private final ImpactReviewService reviews;
+    private final ImpactService impacts;
 
-    ImpactController(ImpactQueryService queries, ImpactReviewService reviews) {
-        this.queries = queries;
-        this.reviews = reviews;
+    ImpactController(ImpactService impacts) {
+        this.impacts = impacts;
     }
 
     @GetMapping("/projects/{projectId}/impacts")
@@ -42,17 +39,18 @@ class ImpactController {
             @RequestParam(required = false) Instant to,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return queries.list(projectId, new Filters(status, confidence, sourceId, from, to), page, size);
+        ImpactFilters filters = new ImpactFilters(status, confidence, sourceId, from, to);
+        return impacts.list(projectId, filters, page, size);
     }
 
     @GetMapping("/impacts/{id}")
     ImpactResponse get(@PathVariable UUID id) {
-        return queries.get(id);
+        return impacts.get(id);
     }
 
     @PatchMapping("/impacts/{id}")
     ImpactResponse review(@PathVariable UUID id, @Valid @RequestBody ReviewImpactRequest request,
             @AuthenticationPrincipal AuthenticatedUser reviewer) {
-        return reviews.review(id, request, reviewer.getId());
+        return impacts.review(id, request, reviewer.getId());
     }
 }

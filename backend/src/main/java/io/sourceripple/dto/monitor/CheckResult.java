@@ -1,4 +1,4 @@
-package io.sourceripple.service.monitor;
+package io.sourceripple.dto.monitor;
 
 import io.sourceripple.entity.enums.RunOutcome;
 import java.util.UUID;

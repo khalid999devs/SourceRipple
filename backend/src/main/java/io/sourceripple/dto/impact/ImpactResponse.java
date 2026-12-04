@@ -4,7 +4,6 @@ import io.sourceripple.entity.Impact;
 import io.sourceripple.entity.enums.MatchConfidence;
 import io.sourceripple.entity.enums.ObjectType;
 import io.sourceripple.entity.enums.ReviewStatus;
-import io.sourceripple.service.change.ChangeQueryService.Excerpt;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -12,9 +11,9 @@ public record ImpactResponse(
         UUID impactId, UUID changeId, UUID projectId, String projectName, UUID dependencyId, UUID watchId,
         UUID sourceId, String canonicalUrl, String sectionKey, ObjectType objectType, String externalId, String displayName,
         MatchConfidence confidence, ReviewStatus reviewStatus, String reviewerNote, UUID reviewedBy,
-        String reviewerName, Instant reviewedAt, Instant createdAt, Excerpt evidence) {
+        String reviewerName, Instant reviewedAt, Instant createdAt, ExcerptResponse evidence) {
 
-    public static ImpactResponse from(Impact impact, Excerpt evidence) {
+    public static ImpactResponse from(Impact impact, ExcerptResponse evidence) {
         var dependency = impact.getDependency();
         var source = impact.getChangeEvent().getSource();
         var reviewer = impact.getReviewedBy();

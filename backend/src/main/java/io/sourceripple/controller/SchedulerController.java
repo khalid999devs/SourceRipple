@@ -2,6 +2,7 @@ package io.sourceripple.controller;
 
 import io.sourceripple.config.SourceRippleProperties;
 import io.sourceripple.config.SourceRippleProperties.SchedulerMode;
+import io.sourceripple.dto.monitor.TickResponse;
 import io.sourceripple.entity.enums.RunTrigger;
 import io.sourceripple.exception.ConflictException;
 import io.sourceripple.exception.ErrorCode;
@@ -39,6 +40,4 @@ public class SchedulerController {
             tickRunning.set(false);
         }
     }
-
-    public record TickResponse(int sourcesProcessed, int deliveriesAttempted, long remainingDue) {}
 }

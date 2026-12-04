@@ -1,5 +1,6 @@
 package io.sourceripple.service.monitor;
 
+import io.sourceripple.dto.monitor.CheckResult;
 import io.sourceripple.dto.watch.BaselineStatus;
 import io.sourceripple.entity.enums.RunOutcome;
 import io.sourceripple.entity.enums.RunTrigger;

@@ -1,17 +1,19 @@
 package io.sourceripple.controller;
 
 import io.sourceripple.dto.PageResponse;
+import io.sourceripple.dto.monitor.CheckResult;
 import io.sourceripple.dto.watch.CreateWatchRequest;
 import io.sourceripple.dto.watch.CreateWatchResponse;
+import io.sourceripple.dto.watch.MonitorRunResponse;
+import io.sourceripple.dto.watch.SectionResponse;
 import io.sourceripple.dto.watch.UpdateWatchRequest;
+import io.sourceripple.dto.watch.VersionResponse;
 import io.sourceripple.dto.watch.WatchPreviewRequest;
 import io.sourceripple.dto.watch.WatchPreviewResponse;
 import io.sourceripple.dto.watch.WatchResponse;
 import io.sourceripple.security.AuthenticatedUser;
-import io.sourceripple.service.monitor.CheckResult;
 import io.sourceripple.service.monitor.MonitorService;
-import io.sourceripple.service.watch.VersionQueryService;
-import io.sourceripple.service.watch.VersionQueryService.Section;
+import io.sourceripple.service.watch.WatchHistoryService;
 import io.sourceripple.service.watch.WatchPreviewService;
 import io.sourceripple.service.watch.WatchService;
 import jakarta.validation.Valid;
@@ -38,14 +40,17 @@ public class WatchController {
 
     private final WatchPreviewService previews;
     private final WatchService watches;
-    private final VersionQueryService versions;
+    private final WatchHistoryService history;
     private final MonitorService monitors;
 
-    public WatchController(WatchPreviewService previews, WatchService watches, VersionQueryService versions,
+    public WatchController(
+            WatchPreviewService previews,
+            WatchService watches,
+            WatchHistoryService history,
             MonitorService monitors) {
         this.previews = previews;
         this.watches = watches;
-        this.versions = versions;
+        this.history = history;
         this.monitors = monitors;
     }
 
@@ -83,8 +88,24 @@ public class WatchController {
     }
 
     @GetMapping("/watches/{watchId}/sections")
-    public List<Section> sections(@PathVariable UUID watchId) {
-        return versions.latestSections(watches.get(watchId).sourceId());
+    public List<SectionResponse> sections(@PathVariable UUID watchId) {
+        return history.latestSections(watches.get(watchId).sourceId());
+    }
+
+    @GetMapping("/watches/{watchId}/versions")
+    public PageResponse<VersionResponse> versions(
+            @PathVariable UUID watchId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return history.versions(watches.get(watchId).sourceId(), page, size);
+    }
+
+    @GetMapping("/watches/{watchId}/runs")
+    public PageResponse<MonitorRunResponse> runs(
+            @PathVariable UUID watchId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size) {
+        return history.runs(watches.get(watchId).sourceId(), page, size);
     }
 
     @PostMapping("/watches/{watchId}/check")

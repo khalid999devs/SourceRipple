@@ -5,6 +5,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.sourceripple.entity.ChangeEvent;
 import io.sourceripple.entity.Dependency;
 import io.sourceripple.entity.Impact;
@@ -13,8 +14,12 @@ import io.sourceripple.entity.Watch;
 import io.sourceripple.entity.enums.ChangeType;
 import io.sourceripple.entity.enums.MatchConfidence;
 import io.sourceripple.entity.enums.MatchState;
+import io.sourceripple.repository.ChangeEventSectionRepository;
 import io.sourceripple.repository.DependencyRepository;
 import io.sourceripple.repository.ImpactRepository;
+import io.sourceripple.repository.UserRepository;
+import io.sourceripple.security.AccessPolicy;
+import io.sourceripple.service.SourceRippleMetrics;
 import io.sourceripple.service.change.SectionDiffService.ChangedSection;
 import io.sourceripple.service.impact.ImpactService;
 import jakarta.persistence.EntityManager;
@@ -45,8 +50,15 @@ class ImpactServiceTest {
         Dependency nutrition = dependency(fitness, "nutrition");
         when(entities.getReference(ChangeEvent.class, eventId)).thenReturn(mock(ChangeEvent.class));
         when(dependencies.findActiveTargets(sourceId)).thenReturn(List.of(paymentService, checkout, nutrition));
-        ImpactService service = new ImpactService(dependencies, impacts, entities,
-                Clock.fixed(Instant.parse("2026-11-20T09:00:00Z"), ZoneOffset.UTC));
+        ImpactService service = new ImpactService(
+                dependencies,
+                impacts,
+                mock(ChangeEventSectionRepository.class),
+                mock(UserRepository.class),
+                entities,
+                mock(AccessPolicy.class),
+                Clock.fixed(Instant.parse("2026-11-20T09:00:00Z"), ZoneOffset.UTC),
+                new SourceRippleMetrics(new SimpleMeterRegistry()));
 
         service.createImpacts(eventId, sourceId, List.of(section(ChangeType.MODIFIED, MatchState.MATCHED)));
 

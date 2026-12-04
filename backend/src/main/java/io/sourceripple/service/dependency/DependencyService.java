@@ -13,7 +13,7 @@ import io.sourceripple.exception.UnprocessableException;
 import io.sourceripple.repository.DependencyRepository;
 import io.sourceripple.repository.WatchRepository;
 import io.sourceripple.security.AccessPolicy;
-import io.sourceripple.service.watch.VersionQueryService;
+import io.sourceripple.service.watch.WatchHistoryService;
 import java.time.Clock;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -31,16 +31,16 @@ public class DependencyService {
 
     private final DependencyRepository dependencies;
     private final WatchRepository watches;
-    private final VersionQueryService versions;
+    private final WatchHistoryService history;
     private final AccessPolicy access;
     private final JsonMapper json;
     private final Clock clock;
 
     public DependencyService(DependencyRepository dependencies, WatchRepository watches,
-            VersionQueryService versions, AccessPolicy access, JsonMapper json, Clock clock) {
+            WatchHistoryService history, AccessPolicy access, JsonMapper json, Clock clock) {
         this.dependencies = dependencies;
         this.watches = watches;
-        this.versions = versions;
+        this.history = history;
         this.access = access;
         this.json = json;
         this.clock = clock;
@@ -106,7 +106,7 @@ public class DependencyService {
             throw new BadRequestException(ErrorCode.VALIDATION_FAILED, "Metadata must fit in 4 KB.");
         }
         String section = request.sectionKey();
-        if (section != null && !versions.hasLatestSection(watch.getSource().getId(), section)) {
+        if (section != null && !history.hasLatestSection(watch.getSource().getId(), section)) {
             throw new UnprocessableException(ErrorCode.SECTION_NOT_FOUND, "The section was not found in the latest version.");
         }
         if (dependencies.duplicate(watch.getId(), section, request.externalId().strip(), excludedId)) {
