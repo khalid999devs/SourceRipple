@@ -166,7 +166,7 @@ export function NewWatchPage() {
                   Project
                   <select
                     value={projectId}
-                    className="h-9 rounded-md border bg-background px-3"
+                    className="h-9 rounded-md border border-input bg-background px-3"
                     onChange={(event) => {
                       setSelection(event.target.value);
                       preview.reset();
@@ -361,7 +361,7 @@ export function NewWatchPage() {
                 <select
                   value={intervalHours}
                   onChange={(event) => setInterval(Number(event.target.value))}
-                  className="h-9 rounded-md border bg-background px-3"
+                  className="h-9 rounded-md border border-input bg-background px-3"
                 >
                   {[1, 6, 12, 24, 48, 168].map((hours) => (
                     <option key={hours} value={hours}>

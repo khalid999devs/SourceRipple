@@ -194,7 +194,7 @@ export function ProjectDetailPage() {
               value={status}
               aria-label="Status"
               onChange={(event) => setStatus(event.target.value)}
-              className="rounded-full border bg-surface-2 px-3 text-xs"
+              className="rounded-full border border-input bg-surface-2 px-3 text-xs"
             >
               <option value="">Status</option>
               {['ACTIVE', 'PAUSED', 'PAUSED_BY_ADMIN', 'ERROR', 'UNSUPPORTED'].map((value) => (
@@ -205,7 +205,7 @@ export function ProjectDetailPage() {
               value={mode}
               aria-label="Mode"
               onChange={(event) => setMode(event.target.value)}
-              className="rounded-full border bg-surface-2 px-3 text-xs"
+              className="rounded-full border border-input bg-surface-2 px-3 text-xs"
             >
               <option value="">Mode</option>
               <option value="WHOLE_PAGE">Whole page</option>

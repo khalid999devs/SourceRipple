@@ -15,7 +15,7 @@ import type { components } from '@/lib/api/schema';
 import { changeDetail, projectChanges } from '../api';
 
 const pageSize = 20;
-const selectClass = 'rounded-md border bg-card px-2 py-1.5 text-sm';
+const selectClass = 'rounded-md border border-input bg-card px-2 py-1.5 text-sm';
 const reviewStatuses = ['NEW', 'INVESTIGATING', 'RESOLVED', 'DISMISSED'] as const;
 
 export function ChangesPage() {

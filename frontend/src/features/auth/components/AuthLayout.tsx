@@ -5,6 +5,7 @@ import { features } from '@/app/features';
 import { BrandIcon } from '@/components/shared/BrandIcon';
 import { useMe } from '@/features/auth/api';
 import { safeNextPath } from '@/features/auth/next-path';
+import { useApplyTheme } from '@/hooks/useTheme';
 
 interface AuthLayoutProps {
   title: string;
@@ -17,6 +18,7 @@ interface AuthLayoutProps {
 export function AuthLayout({ title, description, footer, children, wide }: AuthLayoutProps) {
   const [searchParams] = useSearchParams();
   const { data: me } = useMe();
+  useApplyTheme();
 
   if (me) {
     return <Navigate to={safeNextPath(searchParams.get('next'))} replace />;

@@ -520,7 +520,7 @@ function WatchEditor({
           <label className="grid gap-2 text-sm">
             Mode
             <select
-              className="h-9 rounded-md border bg-background px-2"
+              className="h-9 rounded-md border border-input bg-background px-2"
               value={mode}
               onChange={(event) =>
                 setMode(event.target.value === 'SECTIONS' ? 'SECTIONS' : 'WHOLE_PAGE')

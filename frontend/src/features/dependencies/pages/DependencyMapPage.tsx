@@ -36,7 +36,7 @@ import {
 } from '../api';
 import { DependencyEditor } from '../components/DependencyEditor';
 
-const selectClass = 'rounded-md border bg-card px-2 py-1.5 text-sm';
+const selectClass = 'rounded-md border border-input bg-card px-2 py-1.5 text-sm';
 
 // The graph library only downloads when someone opens the graph view.
 const DependencyGraph = lazy(() => import('../components/DependencyGraph'));

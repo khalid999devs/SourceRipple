@@ -6,6 +6,7 @@ import { Navigate } from 'react-router';
 import { features } from '@/app/features';
 import { DataState } from '@/components/shared/data/DataState';
 import { RelativeTime } from '@/components/shared/data/RelativeTime';
+import { ThemePicker } from '@/components/shared/ThemePicker';
 import { Badge } from '@/components/ui/display/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/display/tabs';
 import { Button } from '@/components/ui/form/button';
@@ -168,6 +169,15 @@ function OrganizationSettings({
                 </Badge>
               ))}
             </div>
+          </section>
+          <section className="mt-4 grid max-w-lg gap-3 rounded-xl border bg-card p-4">
+            <div>
+              <h2 className="font-semibold">Appearance</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Light, dark, or the same as your system. Saved in this browser.
+              </p>
+            </div>
+            <ThemePicker />
           </section>
         </TabsContent>
         <TabsContent value="organization">
