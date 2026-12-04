@@ -9,15 +9,19 @@ import io.sourceripple.entity.Organization;
 import io.sourceripple.entity.Project;
 import io.sourceripple.exception.NotFoundException;
 import io.sourceripple.exception.OrganizationNotFoundException;
+import io.sourceripple.repository.ImpactRepository;
 import io.sourceripple.repository.OrganizationRepository;
 import io.sourceripple.repository.ProjectRepository;
+import io.sourceripple.repository.WatchRepository;
 import io.sourceripple.security.AccessPolicy;
+import io.sourceripple.service.watch.WatchService;
 import java.text.Normalizer;
 import java.time.Clock;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -32,22 +36,25 @@ public class ProjectService {
     private final ProjectRepository projects;
     private final OrganizationRepository organizations;
     private final AccessPolicy access;
-    private final List<ProjectArchiveListener> archiveListeners;
-    private final List<ProjectSummaryContributor> summaryContributors;
+    private final WatchRepository watches;
+    private final ImpactRepository impacts;
+    private final WatchService watchService;
     private final Clock clock;
 
     public ProjectService(
             ProjectRepository projects,
             OrganizationRepository organizations,
             AccessPolicy access,
-            List<ProjectArchiveListener> archiveListeners,
-            List<ProjectSummaryContributor> summaryContributors,
+            WatchRepository watches,
+            ImpactRepository impacts,
+            WatchService watchService,
             Clock clock) {
         this.projects = projects;
         this.organizations = organizations;
         this.access = access;
-        this.archiveListeners = archiveListeners;
-        this.summaryContributors = summaryContributors;
+        this.watches = watches;
+        this.impacts = impacts;
+        this.watchService = watchService;
         this.clock = clock;
     }
 
@@ -95,16 +102,27 @@ public class ProjectService {
         Project project = projects.findByIdForUpdate(projectId)
                 .orElseThrow(() -> new NotFoundException("The project was not found."));
         if (project.archive(clock.instant())) {
-            archiveListeners.forEach(listener -> listener.onArchived(projectId));
+            watchService.pauseWatchesOfArchivedProject(projectId);
         }
     }
 
     @Transactional(readOnly = true)
     public ProjectSummaryResponse summary(UUID projectId) {
         access.requireProjectMember(projectId);
-        ProjectSummary summary = new ProjectSummary();
-        summaryContributors.forEach(contributor -> contributor.contribute(projectId, summary));
-        return ProjectSummaryResponse.from(projectId, summary);
+
+        WatchRepository.ProjectWatchSummary watchSummary = watches.summarize(projectId);
+
+        Map<String, Long> impactsByStatus = new TreeMap<>();
+        for (ImpactRepository.StatusCount count : impacts.countByReviewStatus(projectId)) {
+            impactsByStatus.put(count.getStatus().name(), count.getTotal());
+        }
+
+        return new ProjectSummaryResponse(
+                projectId,
+                watchSummary.getWatchCount(),
+                watchSummary.getFailingSources(),
+                watchSummary.getLastCheckAt(),
+                impactsByStatus);
     }
 
     public String uniqueSlug(UUID organizationId, String name) {

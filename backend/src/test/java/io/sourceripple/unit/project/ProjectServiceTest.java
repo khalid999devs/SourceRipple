@@ -7,11 +7,13 @@ import static org.mockito.Mockito.when;
 
 import io.sourceripple.entity.Organization;
 import io.sourceripple.entity.Project;
+import io.sourceripple.repository.ImpactRepository;
 import io.sourceripple.repository.OrganizationRepository;
 import io.sourceripple.repository.ProjectRepository;
+import io.sourceripple.repository.WatchRepository;
 import io.sourceripple.security.AccessPolicy;
-import io.sourceripple.service.project.ProjectArchiveListener;
 import io.sourceripple.service.project.ProjectService;
+import io.sourceripple.service.watch.WatchService;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -40,7 +42,13 @@ class ProjectServiceTest {
     private AccessPolicy access;
 
     @Mock
-    private ProjectArchiveListener archiveListener;
+    private WatchRepository watches;
+
+    @Mock
+    private ImpactRepository impacts;
+
+    @Mock
+    private WatchService watchService;
 
     private ProjectService service;
 
@@ -50,8 +58,9 @@ class ProjectServiceTest {
                 projects,
                 organizations,
                 access,
-                List.of(archiveListener),
-                List.of(),
+                watches,
+                impacts,
+                watchService,
                 Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
@@ -68,7 +77,7 @@ class ProjectServiceTest {
     }
 
     @Test
-    void archiveSetsArchivedAtAndNotifiesListenersOnce() {
+    void archiveSetsArchivedAtAndPausesWatchesOnce() {
         UUID projectId = UUID.randomUUID();
         Project project = new Project(mock(Organization.class), "Shop", "shop", null, NOW);
         when(projects.findByIdForUpdate(projectId)).thenReturn(Optional.of(project));
@@ -77,7 +86,7 @@ class ProjectServiceTest {
         service.archive(projectId);
 
         assertThat(project.getArchivedAt()).isEqualTo(NOW);
-        verify(archiveListener).onArchived(projectId);
+        verify(watchService).pauseWatchesOfArchivedProject(projectId);
     }
 
 }

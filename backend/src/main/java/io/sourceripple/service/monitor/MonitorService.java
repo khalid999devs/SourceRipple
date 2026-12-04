@@ -1,5 +1,6 @@
 package io.sourceripple.service.monitor;
 
+import io.sourceripple.dto.watch.BaselineStatus;
 import io.sourceripple.entity.enums.RunOutcome;
 import io.sourceripple.entity.enums.RunTrigger;
 import io.sourceripple.exception.ErrorCode;
@@ -19,7 +20,6 @@ import io.sourceripple.service.monitor.CheckOutcomeService.Failure;
 import io.sourceripple.service.monitor.MonitorScheduler.BaselineProgress;
 import io.sourceripple.service.monitor.MonitorScheduler.Claim;
 import io.sourceripple.service.monitor.MonitorScheduler.Work;
-import io.sourceripple.service.watch.BaselineRunner;
 import io.sourceripple.service.webhook.DeliveryService;
 import java.time.Duration;
 import java.time.Instant;
@@ -36,7 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(propagation = Propagation.NEVER)
-public class MonitorService implements BaselineRunner {
+public class MonitorService {
 
     private static final Duration CHECK_BUDGET = Duration.ofSeconds(15);
     private static final Logger log = LoggerFactory.getLogger(MonitorService.class);
@@ -105,37 +105,36 @@ public class MonitorService implements BaselineRunner {
         return new DueWorkResult(processed, delivered, scheduler.remainingDue());
     }
 
-    @Override
-    public Status runBaseline(UUID sourceId) {
+    public BaselineStatus runBaseline(UUID sourceId) {
         long start = System.nanoTime();
         Claim claim = scheduler.claimBaseline(sourceId);
         if (claim.hasVersion()) {
-            return Status.ALREADY_AVAILABLE;
+            return BaselineStatus.ALREADY_AVAILABLE;
         }
         if (claim.work() == null) {
             return awaitBaseline(sourceId, start);
         }
         CheckResult result = check(claim.work(), FetchPurpose.BASELINE, start, CHECK_BUDGET);
         scheduler.refreshGauges();
-        return result.outcome() == RunOutcome.BASELINE ? Status.READY : Status.FAILED;
+        return result.outcome() == RunOutcome.BASELINE ? BaselineStatus.READY : BaselineStatus.FAILED;
     }
 
-    private Status awaitBaseline(UUID sourceId, long start) {
+    private BaselineStatus awaitBaseline(UUID sourceId, long start) {
         long deadline = start + CHECK_BUDGET.toNanos();
         while (deadline - System.nanoTime() > 0) {
             BaselineProgress progress = scheduler.baselineProgress(sourceId);
             if (progress != BaselineProgress.RUNNING) {
-                return progress == BaselineProgress.AVAILABLE ? Status.ALREADY_AVAILABLE : Status.FAILED;
+                return progress == BaselineProgress.AVAILABLE ? BaselineStatus.ALREADY_AVAILABLE : BaselineStatus.FAILED;
             }
             long nanos = Math.clamp(deadline - System.nanoTime(), 0, Duration.ofMillis(250).toNanos());
             try {
                 Thread.sleep(Duration.ofNanos(nanos));
             } catch (InterruptedException interrupted) {
                 Thread.currentThread().interrupt();
-                return Status.FAILED;
+                return BaselineStatus.FAILED;
             }
         }
-        return Status.FAILED;
+        return BaselineStatus.FAILED;
     }
 
     public CheckResult checkSource(UUID sourceId) {

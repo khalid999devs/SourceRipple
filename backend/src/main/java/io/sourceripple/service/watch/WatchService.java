@@ -1,6 +1,7 @@
 package io.sourceripple.service.watch;
 
 import io.sourceripple.dto.PageResponse;
+import io.sourceripple.dto.watch.BaselineStatus;
 import io.sourceripple.dto.watch.CreateWatchRequest;
 import io.sourceripple.dto.watch.CreateWatchResponse;
 import io.sourceripple.dto.watch.UpdateWatchRequest;
@@ -18,6 +19,7 @@ import io.sourceripple.repository.ProjectRepository;
 import io.sourceripple.repository.WatchRepository;
 import io.sourceripple.security.AccessPolicy;
 import io.sourceripple.service.fetch.UrlCanonicalizer;
+import io.sourceripple.service.monitor.MonitorService;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Sort;
@@ -36,12 +38,12 @@ public class WatchService {
     private final WatchInputRules inputRules;
     private final SourceCapacity capacity;
     private final WatchCreationStore creation;
-    private final BaselineRunner baselineRunner;
+    private final MonitorService monitor;
     private final UrlCanonicalizer canonicalizer;
 
     public WatchService(WatchRepository watches, AccessPolicy access, WatchScheduling scheduling,
             ProjectRepository projects, WatchInputRules inputRules, SourceCapacity capacity,
-            WatchCreationStore creation, BaselineRunner baselineRunner, UrlCanonicalizer canonicalizer) {
+            WatchCreationStore creation, MonitorService monitor, UrlCanonicalizer canonicalizer) {
         this.watches = watches;
         this.access = access;
         this.scheduling = scheduling;
@@ -49,7 +51,7 @@ public class WatchService {
         this.inputRules = inputRules;
         this.capacity = capacity;
         this.creation = creation;
-        this.baselineRunner = baselineRunner;
+        this.monitor = monitor;
         this.canonicalizer = canonicalizer;
     }
 
@@ -59,7 +61,7 @@ public class WatchService {
         access.requireProjectMember(projectId);
         String url = canonicalizer.canonicalize(request.url()).value();
         WatchCreationStore.Created created = creation.create(projectId, userId, url, request);
-        BaselineRunner.Status baseline = baselineRunner.runBaseline(created.sourceId());
+        BaselineStatus baseline = monitor.runBaseline(created.sourceId());
         return creation.response(created, baseline);
     }
 
@@ -137,6 +139,16 @@ public class WatchService {
 
         watches.delete(watch);
         scheduling.refresh(source);
+    }
+
+    // Called by ProjectService inside its archive transaction.
+    @Transactional
+    public void pauseWatchesOfArchivedProject(UUID projectId) {
+        for (UUID sourceId : watches.findSourceIds(projectId)) {
+            Source source = scheduling.lockSource(sourceId);
+            watches.findByProjectIdAndSourceId(projectId, sourceId).ifPresent(Watch::pauseForProjectArchive);
+            scheduling.refresh(source);
+        }
     }
 
     private static NotFoundException watchNotFound() {

@@ -1,6 +1,7 @@
 package io.sourceripple.service.watch;
 
 import io.sourceripple.config.SourceRippleProperties;
+import io.sourceripple.dto.watch.BaselineStatus;
 import io.sourceripple.dto.watch.CreateWatchRequest;
 import io.sourceripple.dto.watch.CreateWatchResponse;
 import io.sourceripple.entity.Project;
@@ -85,7 +86,7 @@ public class WatchCreationStore {
     }
 
     @Transactional(readOnly = true)
-    public CreateWatchResponse response(Created created, BaselineRunner.Status baseline) {
+    public CreateWatchResponse response(Created created, BaselineStatus baseline) {
         Watch watch = watches.findById(created.watchId())
                 .orElseThrow(() -> new NotFoundException("The watch was not found."));
         return new CreateWatchResponse(watch.getId(), created.sourceId(), watch.getStatus(),
