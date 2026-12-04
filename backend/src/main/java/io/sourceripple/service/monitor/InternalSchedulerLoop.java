@@ -11,23 +11,23 @@ import org.springframework.stereotype.Component;
 
 @Component
 @EnableScheduling
-class InternalSchedulerLoop {
+public class InternalSchedulerLoop {
 
     private final MonitorService monitors;
     private final SourceRippleProperties.Scheduler scheduler;
 
-    InternalSchedulerLoop(MonitorService monitors, SourceRippleProperties properties) {
+    public InternalSchedulerLoop(MonitorService monitors, SourceRippleProperties properties) {
         this.monitors = monitors;
         this.scheduler = properties.scheduler();
     }
 
     @EventListener(ApplicationReadyEvent.class)
-    void initGauges() {
+    public void initGauges() {
         monitors.refreshGauges();
     }
 
     @Scheduled(fixedDelayString = "${sourceripple.scheduler.loop-interval}")
-    void tick() {
+    public void tick() {
         if (scheduler.mode() != SchedulerMode.EXTERNAL) {
             monitors.runDueWork(scheduler.tickBudget(), RunTrigger.SCHEDULED);
         }

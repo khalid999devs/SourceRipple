@@ -15,28 +15,28 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/notifications")
-class NotificationController {
+public class NotificationController {
 
     private final NotificationService notifications;
 
-    NotificationController(NotificationService notifications) {
+    public NotificationController(NotificationService notifications) {
         this.notifications = notifications;
     }
 
     @GetMapping
-    NotificationListResponse list(@AuthenticationPrincipal AuthenticatedUser user) {
+    public NotificationListResponse list(@AuthenticationPrincipal AuthenticatedUser user) {
         return notifications.listMine(user.getId());
     }
 
     @PostMapping("/{id}/read")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void markRead(@PathVariable UUID id, @AuthenticationPrincipal AuthenticatedUser user) {
+    public void markRead(@PathVariable UUID id, @AuthenticationPrincipal AuthenticatedUser user) {
         notifications.markRead(id, user.getId());
     }
 
     @PostMapping("/read-all")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void markAllRead(@AuthenticationPrincipal AuthenticatedUser user) {
+    public void markAllRead(@AuthenticationPrincipal AuthenticatedUser user) {
         notifications.markAllRead(user.getId());
     }
 }

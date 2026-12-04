@@ -22,40 +22,40 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1")
-class DependencyController {
+public class DependencyController {
 
     private final DependencyService dependencies;
 
-    DependencyController(DependencyService dependencies) {
+    public DependencyController(DependencyService dependencies) {
         this.dependencies = dependencies;
     }
 
     @PostMapping("/projects/{projectId}/dependencies")
-    ResponseEntity<DependencyResponse> create(
+    public ResponseEntity<DependencyResponse> create(
             @PathVariable UUID projectId, @Valid @RequestBody DependencyRequest request) {
         DependencyResponse created = dependencies.create(projectId, request);
         return ResponseEntity.created(URI.create("/api/v1/dependencies/" + created.dependencyId())).body(created);
     }
 
     @GetMapping("/projects/{projectId}/dependencies")
-    PageResponse<DependencyResponse> list(@PathVariable UUID projectId, @RequestParam(defaultValue = "0") int page,
+    public PageResponse<DependencyResponse> list(@PathVariable UUID projectId, @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return dependencies.list(projectId, page, size);
     }
 
     @GetMapping("/dependencies/{id}")
-    DependencyResponse get(@PathVariable UUID id) {
+    public DependencyResponse get(@PathVariable UUID id) {
         return dependencies.get(id);
     }
 
     @PutMapping("/dependencies/{id}")
-    DependencyResponse update(@PathVariable UUID id, @Valid @RequestBody DependencyRequest request) {
+    public DependencyResponse update(@PathVariable UUID id, @Valid @RequestBody DependencyRequest request) {
         return dependencies.update(id, request);
     }
 
     @DeleteMapping("/dependencies/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void delete(@PathVariable UUID id) {
+    public void delete(@PathVariable UUID id) {
         dependencies.delete(id);
     }
 }

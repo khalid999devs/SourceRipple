@@ -1,6 +1,5 @@
 package io.sourceripple.service.change;
 
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.sourceripple.entity.ChangeEvent;
 import io.sourceripple.entity.ChangeEventSection;
 import io.sourceripple.entity.Source;
@@ -20,7 +19,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,12 +33,6 @@ public class ChangeDetectionService {
     private final SectionDiffService diffs;
     private final SourceRippleMetrics metrics;
 
-    public ChangeDetectionService(SourceVersionRepository versions, SourceSectionRepository sections,
-            ChangeEventRepository events, ChangeEventSectionRepository evidence, SectionDiffService diffs) {
-        this(versions, sections, events, evidence, diffs, new SourceRippleMetrics(new SimpleMeterRegistry()));
-    }
-
-    @Autowired
     public ChangeDetectionService(SourceVersionRepository versions, SourceSectionRepository sections,
             ChangeEventRepository events, ChangeEventSectionRepository evidence, SectionDiffService diffs,
             SourceRippleMetrics metrics) {

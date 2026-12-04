@@ -4,7 +4,6 @@ import static io.sourceripple.entity.enums.DeliveryState.DELIVERING;
 import static io.sourceripple.entity.enums.DeliveryState.QUEUED;
 import static io.sourceripple.entity.enums.DeliveryState.RETRYING;
 
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.sourceripple.config.SourceRippleProperties;
 import io.sourceripple.entity.Project;
 import io.sourceripple.entity.WebhookDelivery;
@@ -29,7 +28,6 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -66,14 +64,6 @@ public class WebhookDeliveryService {
     private final int maxAttempts;
     private final SourceRippleMetrics metrics;
 
-    public WebhookDeliveryService(WebhookDeliveryRepository deliveries, WebhookEndpointRepository endpoints,
-            WebhookTransport transport, WebhookSigner signer, SecretCipher cipher, NotificationService notifications,
-            JsonMapper json, PlatformTransactionManager transactions, Clock clock, SourceRippleProperties properties) {
-        this(deliveries, endpoints, transport, signer, cipher, notifications, json, transactions, clock, properties,
-                new SourceRippleMetrics(new SimpleMeterRegistry()));
-    }
-
-    @Autowired
     public WebhookDeliveryService(WebhookDeliveryRepository deliveries, WebhookEndpointRepository endpoints,
             WebhookTransport transport, WebhookSigner signer, SecretCipher cipher, NotificationService notifications,
             JsonMapper json, PlatformTransactionManager transactions, Clock clock, SourceRippleProperties properties,

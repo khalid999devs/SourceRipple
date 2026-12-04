@@ -2,6 +2,7 @@ package io.sourceripple.repository;
 
 import io.sourceripple.entity.Organization;
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -49,4 +50,11 @@ public interface OrganizationRepository extends JpaRepository<Organization, UUID
                     """,
             nativeQuery = true)
     Optional<MemberRow> findMember(UUID organizationId, UUID userId);
+
+    interface MemberRow {
+        UUID getUserId();
+        String getEmail();
+        String getDisplayName();
+        Instant getAddedAt();
+    }
 }

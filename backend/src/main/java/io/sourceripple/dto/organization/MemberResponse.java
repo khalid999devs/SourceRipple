@@ -1,6 +1,6 @@
 package io.sourceripple.dto.organization;
 
-import io.sourceripple.repository.MemberRow;
+import io.sourceripple.repository.OrganizationRepository.MemberRow;
 import java.time.Instant;
 import java.util.UUID;
 

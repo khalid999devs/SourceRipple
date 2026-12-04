@@ -1,6 +1,5 @@
 package io.sourceripple.service.monitor;
 
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import io.sourceripple.config.SourceRippleProperties;
 import io.sourceripple.entity.MonitorRun;
 import io.sourceripple.entity.Source;
@@ -20,12 +19,11 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class MonitorScheduler {
+public class MonitorScheduler {
 
     private static final Duration MANUAL_WINDOW = Duration.ofMinutes(1);
 
@@ -38,13 +36,7 @@ class MonitorScheduler {
     private final int batch;
     private final SourceRippleMetrics metrics;
 
-    MonitorScheduler(SourceRepository sources, MonitorRunRepository runs, ChangeDetectionService changes,
-            Clock clock, SourceRippleProperties properties) {
-        this(sources, null, runs, changes, clock, properties, new SourceRippleMetrics(new SimpleMeterRegistry()));
-    }
-
-    @Autowired
-    MonitorScheduler(SourceRepository sources, WatchRepository watches, MonitorRunRepository runs,
+    public MonitorScheduler(SourceRepository sources, WatchRepository watches, MonitorRunRepository runs,
             ChangeDetectionService changes, Clock clock, SourceRippleProperties properties,
             SourceRippleMetrics metrics) {
         this.sources = sources;
@@ -61,9 +53,7 @@ class MonitorScheduler {
     public void refreshGauges() {
         metrics.setSourcesDue(sources.countDue(clock.instant()));
         metrics.setSourcesFailing(sources.countByLastErrorCodeIsNotNull());
-        if (watches != null) {
-            metrics.setWatchesActive(watches.countByStatus(WatchStatus.ACTIVE));
-        }
+        metrics.setWatchesActive(watches.countByStatus(WatchStatus.ACTIVE));
     }
 
     @Transactional
@@ -137,7 +127,7 @@ class MonitorScheduler {
                 until, trigger, now);
     }
 
-    record Claim(Work work, boolean hasVersion) {}
+    public record Claim(Work work, boolean hasVersion) {}
 
     enum BaselineProgress {
         RUNNING,
@@ -145,6 +135,6 @@ class MonitorScheduler {
         FAILED
     }
 
-    record Work(UUID sourceId, UUID runId, String url, String etag, String lastModified, Instant leaseUntil,
+    public record Work(UUID sourceId, UUID runId, String url, String etag, String lastModified, Instant leaseUntil,
                 RunTrigger trigger, Instant startedAt) {}
 }

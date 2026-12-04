@@ -35,7 +35,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class CheckOutcomeService {
+public class CheckOutcomeService {
 
     private final SourceRepository sources;
     private final WatchRepository watches;
@@ -50,7 +50,7 @@ class CheckOutcomeService {
     private final SourceRippleMetrics metrics;
     private final BackoffPolicy backoff = new BackoffPolicy();
 
-    CheckOutcomeService(SourceRepository sources, WatchRepository watches, MonitorRunRepository runs,
+    public CheckOutcomeService(SourceRepository sources, WatchRepository watches, MonitorRunRepository runs,
             ChangeDetectionService changes, Clock clock, SourceCapacity capacity, RetentionService retention,
             ImpactService impacts, NotificationDispatcher dispatcher, NotificationService notifications,
             SourceRippleMetrics metrics) {
@@ -174,5 +174,5 @@ class CheckOutcomeService {
         return new CheckResult(outcome, status, durationMs, changeEventId);
     }
 
-    record Failure(String code, Integer httpStatus, boolean retryable, boolean unsupported, String retryAfter, Long bytes) {}
+    public record Failure(String code, Integer httpStatus, boolean retryable, boolean unsupported, String retryAfter, Long bytes) {}
 }

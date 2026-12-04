@@ -22,16 +22,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1")
-class ImpactController {
+public class ImpactController {
 
     private final ImpactService impacts;
 
-    ImpactController(ImpactService impacts) {
+    public ImpactController(ImpactService impacts) {
         this.impacts = impacts;
     }
 
     @GetMapping("/projects/{projectId}/impacts")
-    PageResponse<ImpactResponse> list(@PathVariable UUID projectId,
+    public PageResponse<ImpactResponse> list(@PathVariable UUID projectId,
             @RequestParam(required = false) ReviewStatus status,
             @RequestParam(required = false) MatchConfidence confidence,
             @RequestParam(required = false) UUID sourceId,
@@ -44,12 +44,12 @@ class ImpactController {
     }
 
     @GetMapping("/impacts/{id}")
-    ImpactResponse get(@PathVariable UUID id) {
+    public ImpactResponse get(@PathVariable UUID id) {
         return impacts.get(id);
     }
 
     @PatchMapping("/impacts/{id}")
-    ImpactResponse review(@PathVariable UUID id, @Valid @RequestBody ReviewImpactRequest request,
+    public ImpactResponse review(@PathVariable UUID id, @Valid @RequestBody ReviewImpactRequest request,
             @AuthenticationPrincipal AuthenticatedUser reviewer) {
         return impacts.review(id, request, reviewer.getId());
     }

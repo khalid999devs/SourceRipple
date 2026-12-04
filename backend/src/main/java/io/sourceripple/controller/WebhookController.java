@@ -25,44 +25,44 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1")
-class WebhookController {
+public class WebhookController {
 
     private final WebhookService webhooks;
 
-    WebhookController(WebhookService webhooks) {
+    public WebhookController(WebhookService webhooks) {
         this.webhooks = webhooks;
     }
 
     @PostMapping("/projects/{projectId}/webhooks")
-    ResponseEntity<WebhookResponse> create(@PathVariable UUID projectId,
+    public ResponseEntity<WebhookResponse> create(@PathVariable UUID projectId,
             @Valid @RequestBody CreateWebhookRequest request) {
         WebhookResponse created = webhooks.create(projectId, request);
         return ResponseEntity.created(URI.create("/api/v1/webhooks/" + created.id())).body(created);
     }
 
     @GetMapping("/projects/{projectId}/webhooks")
-    List<WebhookResponse> list(@PathVariable UUID projectId) {
+    public List<WebhookResponse> list(@PathVariable UUID projectId) {
         return webhooks.list(projectId);
     }
 
     @GetMapping("/webhooks/{id}")
-    WebhookResponse get(@PathVariable UUID id) {
+    public WebhookResponse get(@PathVariable UUID id) {
         return webhooks.get(id);
     }
 
     @PatchMapping("/webhooks/{id}")
-    WebhookResponse update(@PathVariable UUID id, @Valid @RequestBody UpdateWebhookRequest request) {
+    public WebhookResponse update(@PathVariable UUID id, @Valid @RequestBody UpdateWebhookRequest request) {
         return webhooks.update(id, request);
     }
 
     @DeleteMapping("/webhooks/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void delete(@PathVariable UUID id) {
+    public void delete(@PathVariable UUID id) {
         webhooks.delete(id);
     }
 
     @GetMapping("/webhooks/{id}/deliveries")
-    PageResponse<WebhookDeliveryResponse> deliveries(@PathVariable UUID id,
+    public PageResponse<WebhookDeliveryResponse> deliveries(@PathVariable UUID id,
             @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
         return webhooks.deliveries(id, page, size);
     }
