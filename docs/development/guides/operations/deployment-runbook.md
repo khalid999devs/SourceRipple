@@ -104,15 +104,15 @@ Then Ajoy's smoke list in [phase-11-deployments.md](../../phases/release/phase-1
 
 ## Demo-day runbook
 **T-24 h** (§17.5):
-- [ ] Render Postgres not expired; Neon usage below 70% of CU-hours.
-- [ ] Render and Cloud Run `/actuator/info` show the latest release SHA.
-- [ ] Fixture reset to v1 on both deployments.
-- [ ] Admin, maintainer and reviewer can log in on both.
-- [ ] `scheduler-tick.yml` enabled and last run green; Cloud Scheduler last run 200.
+- [ ] Render Postgres not expired (Neon usage below 70% of CU-hours, only if Cloud Run is deployed).
+- [ ] Render `/actuator/info` shows the latest release SHA (and Cloud Run, if deployed).
+- [ ] Fixture reset to v1 on every deployment.
+- [ ] Admin, maintainer and reviewer can log in on every deployment.
+- [ ] `scheduler-tick.yml` enabled and last run green (Cloud Scheduler last run 200, if Cloud Run is deployed).
 - [ ] **Record the full backup video** of the golden flow.
 
 **T-15 min:**
-- [ ] Open both URLs to warm them up.
+- [ ] Open the live URL (and Cloud Run, if deployed) to warm it up.
 - [ ] Start local Compose for Grafana (`docker compose up -d`) and run the golden flow once locally so panels move.
 - [ ] Log in as maintainer, reviewer and admin in three separate browser profiles.
 - [ ] Open the Actions run with the failing-then-fixed evidence and the deploy log with the SHA match.

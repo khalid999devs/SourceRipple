@@ -53,7 +53,7 @@ If **Check now** takes more than 10 seconds, say so out loud and carry on. Cold 
 2. Window 1: **New watch** with `http://127.0.0.1/` → the error envelope with code `SOURCE_FETCH_BLOCKED` and a request ID.
 
 ## 9:00–11:00 · Git and CI/CD · Khalid
-1. Settings → Branches: `main` and `develop` are protected (PR required, checks required, no force push).
+1. Settings → Branches: `main` is protected (PR with one approval, the three checks required, no force push).
 2. A reviewed PR with an approval and the squash merge.
 3. An Actions run on `develop`: the job summary shows the unit and integration test counts.
 4. The failing-then-fixed PR: the red run fails on `GoldenFlowIT`, and the next run is green. Both links are in the README testing section.
@@ -66,7 +66,7 @@ Window 5.
 
 ## 12:00–13:30 · Bonus · Imrul, then Khalid
 1. Window 6 (Imrul): the Grafana dashboard moves with the traffic from the T-15 min local golden flow (checks, changes, impacts, webhook deliveries).
-2. Khalid: the Cloud Run URL, then `/actuator/info` showing the same release SHA as Render.
+2. Khalid: `/actuator/health` and `/actuator/info` on the Render URL, the Actuator part of the monitoring bonus. Cloud Run is not deployed, so it is not shown.
 
 ## 13:30–15:00 · Q&A buffer · Imrul
 Questions only. MCP is hidden in the web app, so it is not shown; the README explains how to turn it back on.

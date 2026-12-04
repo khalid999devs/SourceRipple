@@ -312,9 +312,10 @@ flowchart LR
 ```
 
 - Branches: `main` (production), `develop` (integration), short-lived work branches.
-- `main` and `develop` are protected: pull request with one approval from another member,
-  required checks `backend`, `frontend`, `docker`, conversation resolution, no force pushes,
-  admins included. Full rules: [CONTRIBUTING.md](CONTRIBUTING.md).
+- `main` is protected: pull request with one approval from another member, required checks
+  `backend`, `frontend`, `docker`, conversation resolution, no force pushes, admins included.
+  Work reaches `develop` through pull requests that run the same checks. Full rules:
+  [CONTRIBUTING.md](CONTRIBUTING.md).
 - Deployment verification: the deploy job polls `/actuator/info` until `git.commit` equals the
   released SHA.
 
@@ -322,7 +323,7 @@ flowchart LR
 
 SourceRipple deploys the same Docker image to two free hosts. Only pushes to `main` deploy, through the `deploy-render` and `deploy-cloudrun` jobs in [`ci.yml`](.github/workflows/ci.yml).
 
-**Current status.** Render is live at https://sourceripple.onrender.com, deployed by hand from `develop`. Automatic deploys start when the release PR merges into `main` and the GitHub secret `RENDER_DEPLOY_HOOK_URL` and variable `RENDER_APP_URL` are set. Cloud Run is not deployed.
+**Current status.** Render is live at https://sourceripple.onrender.com. The service follows `main` with Auto-Deploy off, and the GitHub secrets `RENDER_DEPLOY_HOOK_URL` and `TICK_TOKEN` and the variable `RENDER_APP_URL` are set, so `deploy-render` deploys each release merged into `main`. Cloud Run is not deployed.
 
 Each job stays skipped until its repository variables exist. After a deploy, the job polls `/actuator/info` until `git.commit` equals the pushed SHA and fails if it never does.
 
