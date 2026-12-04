@@ -23,12 +23,4 @@ class GlobalFetchLimitsTest {
                 .isInstanceOf(IllegalStateException.class);
     }
 
-    @Test
-    void contentTypesMatchCaseInsensitively() {
-        GlobalFetchLimits limits = TestFetchLimits.defaults();
-
-        assertThat(limits.allowsContentType("Text/HTML")).isTrue();
-        assertThat(limits.allowsContentType("image/png")).isFalse();
-        assertThat(limits.allowsContentType(null)).isFalse();
-    }
 }

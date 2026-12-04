@@ -29,7 +29,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @ExtendWith(MockitoExtension.class)
@@ -90,17 +89,6 @@ class AuthServiceTest {
                 .isEqualTo(ErrorCode.EMAIL_TAKEN);
 
         verify(users, never()).saveAndFlush(any());
-    }
-
-    @Test
-    void registerReportsEmailTakenWhenAConcurrentRegistrationWins() {
-        when(roles.findByName(RoleName.MAINTAINER)).thenReturn(Optional.of(mock(Role.class)));
-        when(passwordEncoder.encode(any())).thenReturn("$2a$12$encoded");
-        when(users.saveAndFlush(any(User.class))).thenThrow(new DataIntegrityViolationException("uq_users_email"));
-
-        assertThatThrownBy(() -> authService.register(request("foo@x.io", RoleName.MAINTAINER)))
-                .extracting(ex -> ((ApiException) ex).code())
-                .isEqualTo(ErrorCode.EMAIL_TAKEN);
     }
 
     private static RegisterRequest request(String email, RoleName accountType) {

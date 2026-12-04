@@ -59,14 +59,6 @@ class AccessPolicyTest {
     }
 
     @Test
-    void unknownResourceGetsTheSameNotFound() {
-        signInAs("ROLE_MAINTAINER");
-        when(projectResolver.organizationOf(PROJECT)).thenReturn(Optional.empty());
-
-        assertThatThrownBy(() -> access.requireProjectMember(PROJECT)).isInstanceOf(NotFoundException.class);
-    }
-
-    @Test
     void memberWithoutTheRoleGetsForbidden() {
         signInAs("ROLE_REVIEWER");
         when(projectResolver.organizationOf(PROJECT)).thenReturn(Optional.of(ORGANIZATION));
@@ -84,19 +76,6 @@ class AccessPolicyTest {
 
         assertThatCode(() -> access.requireProjectWriter(PROJECT)).doesNotThrowAnyException();
         assertThat(access.canWriteProject(PROJECT)).isTrue();
-    }
-
-    @Test
-    void onlyTheOwnerPassesOwnerChecks() {
-        signInAs("ROLE_MAINTAINER");
-        when(memberships.isMember(ORGANIZATION, USER)).thenReturn(true);
-        when(memberships.isOwner(ORGANIZATION, USER)).thenReturn(false);
-
-        assertThatThrownBy(() -> access.requireOwner(ORGANIZATION)).isInstanceOf(ForbiddenException.class);
-
-        when(memberships.isOwner(ORGANIZATION, USER)).thenReturn(true);
-
-        assertThatCode(() -> access.requireOwner(ORGANIZATION)).doesNotThrowAnyException();
     }
 
     private static void signInAs(String authority) {

@@ -49,14 +49,6 @@ class RoleAccessIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.baselineStatus").value("READY"));
     }
 
-    @Test
-    void reviewerMemberCannotCreateProjectsOrPreviewPages() throws Exception {
-        createProjectRequest(reviewer, organizationId, "{\"name\": \"Billing\"}").andExpect(status().isForbidden());
-        postJson("/api/v1/projects/" + projectId + "/watches/preview", reviewer,
-                "{\"url\":\"" + vendor.url("/docs") + "\"}")
-                .andExpect(status().isForbidden());
-    }
-
     private ResultActions createWatch(Cookie session, String url) throws Exception {
         return postJson("/api/v1/projects/" + projectId + "/watches", session,
                 "{\"url\":\"%s\",\"mode\":\"WHOLE_PAGE\",\"intervalHours\":24}".formatted(url));

@@ -27,4 +27,4 @@ classDiagram
 [U15 · HtmlPageAdapterTest](../../backend/src/test/java/io/sourceripple/content/infrastructure/HtmlPageAdapterTest.java)
 checks stable section keys and ignores page chrome.
 [U16 · RssFeedAdapterTest](../../backend/src/test/java/io/sourceripple/content/infrastructure/RssFeedAdapterTest.java)
-checks stable item keys and verifies that adding a feed item preserves existing sections.
+checks that feed items become sections keyed by their guid, then their link.

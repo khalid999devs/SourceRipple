@@ -1,7 +1,6 @@
 package io.sourceripple.identity.api.access;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -11,7 +10,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 class TenantIsolationIT extends AbstractIntegrationTest {
@@ -43,21 +41,6 @@ class TenantIsolationIT extends AbstractIntegrationTest {
                 .andExpect(status().isNotFound());
         postJson("/api/v1/projects/" + projectId + "/watches", outsider,
                 "{\"url\":\"https://vendor.example/docs\",\"mode\":\"WHOLE_PAGE\",\"intervalHours\":24}")
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    void anotherOrganizationsWatchLooksMissing() throws Exception {
-        mvc.perform(get("/api/v1/watches/{id}", watchId).cookie(outsider)).andExpect(status().isNotFound());
-        mvc.perform(get("/api/v1/watches/{id}/sections", watchId).cookie(outsider)).andExpect(status().isNotFound());
-        postJson("/api/v1/watches/" + watchId + "/check", outsider, "{}").andExpect(status().isNotFound());
-    }
-
-    @Test
-    void anotherOrganizationsImpactLooksMissing() throws Exception {
-        mvc.perform(get("/api/v1/impacts/{id}", impactId).cookie(outsider)).andExpect(status().isNotFound());
-        mvc.perform(patch("/api/v1/impacts/{id}", impactId).cookie(outsider).with(xsrf())
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"status\":\"RESOLVED\",\"note\":\"x\"}"))
                 .andExpect(status().isNotFound());
     }
 

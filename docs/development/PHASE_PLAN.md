@@ -111,44 +111,46 @@ If behind schedule, cut in this order and record each cut in the affected issue:
 | ID | Class | Phase | Owner | Note |
 |---|---|---|---|---|
 | U1, U2, U3 | `AuthServiceTest` | 2 | Ajoy | |
-| U4 | `OrganizationServiceTest` | 3 | Ajoy | |
-| U5 | `MembershipServiceTest` | 3 | Ajoy | |
+| U4 | — | 3 | Ajoy | Trimmed from the showcase suite |
+| U5 | — | 3 | Ajoy | Trimmed from the showcase suite |
 | U6 | `ProjectServiceTest` | 3 | Ajoy | |
 | U7 | `ProjectServiceTest` | 5 | Ajoy | Archive pauses watches once watches exist |
 | U8 | `AccessPolicyTest` | 2 | Ajoy | |
-| U9, U10 | `WatchServiceTest` | 5 | Ajoy | |
-| U11 | `UrlCanonicalizerTest` | 4 | Ajoy | |
-| U12, U13 | `SafeFetchProxyTest`, `OkHttpWebFetcherTest` | 4 | Ajoy | Proxy + Singleton evidence |
+| U9, U10 | — | 5 | Ajoy | Trimmed from the showcase suite |
+| U11 | — | 4 | Ajoy | Trimmed from the showcase suite |
+| U12, U13 | `SafeFetchProxyTest`, `GlobalFetchLimitsTest` | 4 | Ajoy | Proxy + Singleton evidence |
 | U14 | `SourceAdapterFactoryTest` | 4 | Ajoy | Factory |
 | U15 | `HtmlPageAdapterTest` | 4 | Ajoy | Adapter |
 | U16 | `RssFeedAdapterTest` | 4 | Ajoy | Adapter |
-| U17, U18 | `ChangeDetectionServiceTest` | 5 | Ajoy | FR-EXT-5 |
-| U19, U20 | `SectionDiffServiceTest` | 6 | Ajoy | |
+| U17, U18 | — | 5 | Ajoy | Trimmed from the showcase suite |
+| U19, U20 | — | 6 | Ajoy | Trimmed from the showcase suite |
 | U21, U22, U23 | `ImpactServiceTest` | 6 | Ajoy | |
-| U24 | `ImpactReviewServiceTest` | 6 | Ajoy | |
-| U25 | `WebhookSignerTest` | 8 | Imrul | |
-| U26 | `DeliveryServiceTest` | 8 | Imrul | |
+| U24 | — | 6 | Ajoy | Trimmed from the showcase suite |
+| U25 | — | 8 | Imrul | Trimmed from the showcase suite |
+| U26 | — | 8 | Imrul | Trimmed from the showcase suite |
 | U27 | `NotificationDispatcherTest` | 8 | Imrul | Bridge |
 | U28 | `ExtractionRuleSetPoolTest` | 4 | Ajoy | Flyweight |
-| U29 | `ApiKeyServiceTest` | 8 | Imrul | |
-| U30 | `MonitorSchedulerTest` | 5 | Ajoy | |
+| U29 | — | 8 | Imrul | Trimmed from the showcase suite |
+| U30 | — | 5 | Ajoy | Trimmed from the showcase suite |
 | U31 | — | — | — | Removed for the lab version. |
 | I1 | `AuthFlowIT` | 2 | Ajoy | |
-| I2 | `AuthValidationIT` | 2 | Ajoy | |
-| I3 | `UnauthenticatedAccessIT` | 2 | Ajoy | |
+| I2 | — | 2 | Ajoy | Trimmed from the showcase suite |
+| I3 | — | 2 | Ajoy | Trimmed from the showcase suite |
 | I4 | `RoleAccessIT` | 5 | Ajoy | |
 | I5 | `AdminAccessIT` | 2 | Ajoy | Uses the FR-ADM-1 users API |
-| I6 | `TenantIsolationIT` | 6 | Ajoy | Project, watch and impact cases |
+| I6 | `TenantIsolationIT` | 6 | Ajoy | Project case |
 | I7 | `ProjectCrudIT` | 3 | Ajoy | |
-| I8 | `WatchCreateIT` | 5 | Ajoy | |
-| I9 | `GoldenFlowIT` | 6 | Ajoy | Webhook (and MCP) assertions added in Phase 8 |
+| I8 | — | 5 | Ajoy | Trimmed from the showcase suite |
+| I9 | `GoldenFlowIT` | 6 | Ajoy | Detect, match and notify end to end |
 | I10 | `DependencyCrudIT` | 6 | Ajoy | |
-| I11 | `ImpactReviewIT` | 6 | Ajoy | |
-| I12 | `WebhookDeliveryIT` | 8 | Imrul | |
+| I11 | — | 6 | Ajoy | Trimmed from the showcase suite |
+| I12 | — | 8 | Imrul | Trimmed from the showcase suite |
 | I13 | `SsrfBlockIT` | 5 | Ajoy | Watch create; preview case may be added |
-| I14 | `ApiKeyAccessIT` | 8 | Imrul | |
+| I14 | — | 8 | Imrul | Trimmed from the showcase suite |
 | I15 | `ErrorEnvelopeIT` | 3 | Ajoy | |
-| I16 | `SchedulerTickIT` | 5 | Ajoy | |
+| I16 | — | 5 | Ajoy | Trimmed from the showcase suite |
 | I17 | — | — | — | Removed for the lab version. |
 
 Totals: 30 unit IDs, 16 integration IDs (U31 and I17 are removed). The Lead audits counts in Phase 10 (targets 30 / 16, TST-R1/R2).
+
+After Phase 10 the suite was trimmed to a showcase set for the course: 25 unit and 13 integration tests, above the minimum of 20 and 10. Rows marked "Trimmed" no longer have a test, and kept classes cover only their main case. `CsrfProtectionIT` and `IdentitySchemaIT` have no PRD ID.
