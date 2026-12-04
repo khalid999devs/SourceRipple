@@ -5,10 +5,8 @@ import io.sourceripple.notify.api.dto.CreateWebhookRequest;
 import io.sourceripple.notify.api.dto.UpdateWebhookRequest;
 import io.sourceripple.notify.api.dto.WebhookDeliveryResponse;
 import io.sourceripple.notify.api.dto.WebhookResponse;
-import io.sourceripple.notify.application.WebhookChannel;
 import io.sourceripple.notify.domain.ImpactNotification;
 import io.sourceripple.notify.domain.SourceChangeNotification;
-import io.sourceripple.notify.domain.model.WebhookDelivery;
 import io.sourceripple.notify.domain.model.WebhookEndpoint;
 import io.sourceripple.notify.domain.repository.WebhookDeliveryRepository;
 import io.sourceripple.notify.domain.repository.WebhookEndpointRepository;
@@ -24,52 +22,40 @@ import io.sourceripple.workspace.domain.Project;
 import jakarta.persistence.EntityManager;
 import java.security.SecureRandom;
 import java.time.Clock;
-import java.time.Instant;
 import java.util.Base64;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.PlatformTransactionManager;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class WebhookEndpointService {
 
-    public static final String PING = "ping";
     private static final Set<String> EVENT_TYPES = Set.of(ImpactNotification.EVENT_TYPE, SourceChangeNotification.EVENT_TYPE);
 
     private final WebhookEndpointRepository endpoints;
     private final WebhookDeliveryRepository deliveries;
-    private final DeliveryService delivery;
     private final SecretCipher cipher;
     private final UrlCanonicalizer urls;
     private final AccessPolicy access;
     private final EntityManager entities;
-    private final TransactionTemplate tx;
     private final Clock clock;
     private final boolean allowPlainHttp;
     private final SecureRandom random = new SecureRandom();
 
     public WebhookEndpointService(WebhookEndpointRepository endpoints, WebhookDeliveryRepository deliveries,
-            DeliveryService delivery, SecretCipher cipher, UrlCanonicalizer urls, AccessPolicy access,
-            EntityManager entities, PlatformTransactionManager transactions, Clock clock,
+            SecretCipher cipher, UrlCanonicalizer urls, AccessPolicy access, EntityManager entities, Clock clock,
             SourceRippleProperties properties) {
         this.endpoints = endpoints;
         this.deliveries = deliveries;
-        this.delivery = delivery;
         this.cipher = cipher;
         this.urls = urls;
         this.access = access;
         this.entities = entities;
-        this.tx = new TransactionTemplate(transactions);
         this.clock = clock;
         this.allowPlainHttp = properties.fetch() != null && properties.fetch().allowPrivateTargets();
     }
@@ -119,27 +105,6 @@ public class WebhookEndpointService {
         return PageResponse.from(
                 deliveries.findByEndpointIdOrderByCreatedAtDesc(id, PageResponse.request(page, size, Sort.unsorted())),
                 WebhookDeliveryResponse::from);
-    }
-
-    /** Sends a signed ping right away, so the caller sees the receiver's answer in the response. */
-    @PreAuthorize("hasRole('MAINTAINER')")
-    @Transactional(propagation = Propagation.NEVER)
-    public WebhookDeliveryResponse ping(UUID id) {
-        UUID deliveryId = tx.execute(status -> {
-            access.requireWebhookMember(id);
-            WebhookEndpoint endpoint = endpoints.findById(id).orElseThrow(WebhookEndpointService::notFound);
-            Instant now = clock.instant();
-            String eventId = WebhookChannel.newEventId();
-            Map<String, Object> payload = new LinkedHashMap<>();
-            payload.put("eventId", eventId);
-            payload.put("type", PING);
-            payload.put("projectId", endpoint.getProject().getId().toString());
-            payload.put("webhookId", id.toString());
-            payload.put("occurredAt", now.toString());
-            return deliveries.save(new WebhookDelivery(endpoint, null, eventId, PING, payload, now)).getId();
-        });
-        delivery.attempt(deliveryId);
-        return tx.execute(status -> WebhookDeliveryResponse.from(deliveries.findById(deliveryId).orElseThrow()));
     }
 
     private String url(String raw) {

@@ -6,7 +6,6 @@ import io.sourceripple.shared.api.error.status.NotFoundException;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.core.Authentication;
@@ -25,11 +24,11 @@ public class AccessPolicy {
     }
 
     public void requireMember(UUID organizationId) {
-        requireMembership(organizationId, peopleOnly(currentUser()));
+        requireMembership(organizationId, currentUser());
     }
 
     public void requireOwner(UUID organizationId) {
-        AuthenticatedUser user = peopleOnly(currentUser());
+        AuthenticatedUser user = currentUser();
         requireMembership(organizationId, user);
         if (!memberships.isOwner(organizationId, user.getId())) {
             throw new ForbiddenException("Only the organization owner can do this.");
@@ -78,31 +77,8 @@ public class AccessPolicy {
         return resolver.organizationOf(resourceId).orElseThrow(AccessPolicy::notFound);
     }
 
-    /** The project an API key is limited to; empty for people signed in with a session. */
-    public Optional<UUID> keyProject() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return authentication != null && authentication.getPrincipal() instanceof ApiKeyPrincipal key
-                ? Optional.of(key.projectId()) : Optional.empty();
-    }
-
     private void require(ResourceType type, UUID resourceId) {
-        AuthenticatedUser user = currentUser();
-        if (user instanceof ApiKeyPrincipal key) {
-            OrganizationResolver resolver = resolvers.get(type);
-            if (resolver == null || resourceId == null || !resolver.belongsToProject(resourceId, key.projectId())) {
-                throw notFound();
-            }
-            return;
-        }
-        requireMembership(resolve(type, resourceId), user);
-    }
-
-    /** Organizations and members are never reachable with a project key. */
-    private static AuthenticatedUser peopleOnly(AuthenticatedUser user) {
-        if (user instanceof ApiKeyPrincipal) {
-            throw notFound();
-        }
-        return user;
+        requireMembership(resolve(type, resourceId), currentUser());
     }
 
     private void requireMembership(UUID organizationId, AuthenticatedUser user) {

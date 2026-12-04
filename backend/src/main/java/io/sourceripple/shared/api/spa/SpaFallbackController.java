@@ -11,7 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class SpaFallbackController {
 
     private static final String FIRST_SEGMENT =
-            "{segment:^(?!api$|actuator$|v3$|swagger-ui$|internal$|mcp$|demo$|assets$|error$)[^.]*$}";
+            "{segment:^(?!api$|actuator$|v3$|swagger-ui$|internal$|demo$|assets$|error$)[^.]*$}";
 
     @GetMapping({"/" + FIRST_SEGMENT, "/" + FIRST_SEGMENT + "/**"})
     public String forwardToIndex(HttpServletRequest request) {

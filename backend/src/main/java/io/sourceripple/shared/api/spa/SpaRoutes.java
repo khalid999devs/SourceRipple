@@ -6,7 +6,7 @@ import java.util.Set;
 public final class SpaRoutes {
 
     private static final Set<String> RESERVED_FIRST_SEGMENTS = Set.of(
-            "api", "actuator", "v3", "swagger-ui", "internal", "mcp", "demo", "assets", "error");
+            "api", "actuator", "v3", "swagger-ui", "internal", "demo", "assets", "error");
 
     private SpaRoutes() {}
 

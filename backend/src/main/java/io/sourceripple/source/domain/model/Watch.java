@@ -136,17 +136,6 @@ public class Watch {
         this.status = status;
     }
 
-    /** An admin pause overrides every other state; only an admin can lift it. */
-    public void pauseByAdmin() {
-        status = WatchStatus.PAUSED_BY_ADMIN;
-    }
-
-    public void resumeByAdmin(boolean projectArchived) {
-        if (status == WatchStatus.PAUSED_BY_ADMIN) {
-            status = projectArchived ? WatchStatus.PAUSED : WatchStatus.ACTIVE;
-        }
-    }
-
     public void pauseForProjectArchive() {
         if (status == WatchStatus.ACTIVE) {
             status = WatchStatus.PAUSED;

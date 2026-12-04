@@ -55,10 +55,7 @@ public class ImpactQueryService {
 
     public List<ImpactResponse> forChange(UUID changeId) {
         access.requireChangeMember(changeId);
-        var keyProject = access.keyProject();
-        List<Impact> result = impacts.findByChangeEventIdOrderById(changeId).stream()
-                .filter(impact -> keyProject.map(project -> project.equals(impact.getProject().getId())).orElse(true))
-                .toList();
+        List<Impact> result = impacts.findByChangeEventIdOrderById(changeId);
         Map<UUID, List<Excerpt>> evidence = excerpts(result);
         return result.stream().map(impact -> response(impact, evidence)).toList();
     }
