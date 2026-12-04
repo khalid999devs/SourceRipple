@@ -58,7 +58,7 @@ review in the dashboard, by signed webhook, or over the REST API.**
 - **Workspace:** one organization per maintainer, projects inside it, and members added by email.
 - **Admin:** users and roles, plus the demo controls.
 - **Demo kit:** vendor pages whose version an admin can switch, and a receiver that checks webhook signatures.
-- **Themes:** light and dark, or follow the system. The marketing pages stay dark.
+- **Themes:** light by default, dark, or follow the system. One choice covers every page, from the landing page to the app.
 
 | Role | Guideline role | Summary |
 |---|---|---|

@@ -32,7 +32,7 @@ interface PreferencesState {
 export const usePreferencesStore = create<PreferencesState>()(
   persist(
     (set) => ({
-      theme: 'dark',
+      theme: 'light',
       sidebarCollapsed: false,
       activeOrganizationId: null,
       activeProjectId: null,
@@ -48,8 +48,13 @@ export const usePreferencesStore = create<PreferencesState>()(
     }),
     {
       name: 'sourceripple.preferences',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => localStorage),
+      // Dark was the default before version 2, so a saved dark from then was rarely a real choice.
+      migrate: (saved, version) => {
+        const state = saved as PreferencesState;
+        return version < 2 && state.theme === 'dark' ? { ...state, theme: 'light' } : state;
+      },
     },
   ),
 );

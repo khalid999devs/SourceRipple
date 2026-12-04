@@ -4,11 +4,13 @@ import { useState, type ReactNode } from 'react';
 
 import { Toaster } from '@/components/ui/feedback/sonner';
 import { TooltipProvider } from '@/components/ui/overlay/tooltip';
+import { useApplyTheme } from '@/hooks/useTheme';
 
 import { createQueryClient } from './query-client';
 
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(createQueryClient);
+  useApplyTheme();
 
   return (
     <QueryClientProvider client={queryClient}>
