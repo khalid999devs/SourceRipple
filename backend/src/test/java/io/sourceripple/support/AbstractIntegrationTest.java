@@ -54,6 +54,7 @@ public abstract class AbstractIntegrationTest {
             if (request.getCookies() != null) {
                 cookies.addAll(Arrays.asList(request.getCookies()));
             }
+
             cookies.add(new Cookie("XSRF-TOKEN", XSRF_TOKEN));
             request.setCookies(cookies.toArray(Cookie[]::new));
             request.addHeader("X-XSRF-TOKEN", XSRF_TOKEN);
@@ -75,6 +76,7 @@ public abstract class AbstractIntegrationTest {
         if (cookie == null) {
             throw new AssertionError("The response did not set a SESSION cookie");
         }
+
         return cookie;
     }
 

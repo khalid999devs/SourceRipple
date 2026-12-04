@@ -30,6 +30,7 @@ public class HostPacer {
         if (availableAt != null) {
             return Optional.of(availableAt);
         }
+
         nextByHost.put(host, now.plus(gap));
         return Optional.empty();
     }

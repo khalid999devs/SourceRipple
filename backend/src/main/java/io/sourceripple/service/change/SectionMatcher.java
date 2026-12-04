@@ -24,6 +24,7 @@ final class SectionMatcher {
         Map<String, NormalizedSection> remaining = new LinkedHashMap<>();
         after.forEach(section -> remaining.put(section.key(), section));
         Map<String, NormalizedSection> exact = new HashMap<>();
+
         for (NormalizedSection section : before) {
             NormalizedSection other = remaining.remove(section.key());
             if (other != null) {
@@ -35,13 +36,16 @@ final class SectionMatcher {
         if ((long) (before.size() - exact.size()) * remaining.size() <= MAX_FUZZY_PAIRS) {
             remaining.forEach((key, section) -> candidates.put(key, Fingerprint.of(section)));
         }
+
         List<Match> matches = new ArrayList<>();
+
         for (NormalizedSection section : before) {
             NormalizedSection other = exact.get(section.key());
             if (other != null) {
                 matches.add(new Match(section, other, MatchState.MATCHED));
                 continue;
             }
+
             String candidate = candidates.isEmpty() ? null : uniqueCandidate(Fingerprint.of(section), candidates);
             if (candidate == null) {
                 matches.add(new Match(section, null, MatchState.MISSING));
@@ -50,6 +54,7 @@ final class SectionMatcher {
                 candidates.remove(candidate);
             }
         }
+
         remaining.values().forEach(section -> matches.add(new Match(null, section, MatchState.MATCHED)));
         return matches;
     }
@@ -58,16 +63,20 @@ final class SectionMatcher {
         if (old.title().isEmpty() || old.words().isEmpty()) {
             return null;
         }
+
         String selected = null;
+
         for (var entry : candidates.entrySet()) {
             Fingerprint other = entry.getValue();
             if (headingsMatch(old.title(), other.title()) && sameContent(old.words(), other.words())) {
                 if (selected != null) {
                     return null;
                 }
+
                 selected = entry.getKey();
             }
         }
+
         return selected;
     }
 
@@ -84,19 +93,24 @@ final class SectionMatcher {
 
         int[] previous = new int[other.length() + 1];
         int[] current = new int[other.length() + 1];
+
         for (int j = 0; j < previous.length; j++) {
             previous[j] = j;
         }
+
         for (int i = 1; i <= old.length(); i++) {
             current[0] = i;
+
             for (int j = 1; j <= other.length(); j++) {
                 int substitute = previous[j - 1] + (old.charAt(i - 1) == other.charAt(j - 1) ? 0 : 1);
                 current[j] = Math.min(substitute, Math.min(previous[j], current[j - 1]) + 1);
             }
+
             int[] swap = previous;
             previous = current;
             current = swap;
         }
+
         return previous[other.length()] <= maximumEdits;
     }
 
@@ -112,9 +126,11 @@ final class SectionMatcher {
             String heading = TextNormalizer.normalize(section.title()).toLowerCase(Locale.ROOT);
             Set<String> words = new HashSet<>();
             var tokens = WORD.matcher(section.text());
+
             for (int i = 0; i < MAX_FINGERPRINT_WORDS && tokens.find(); i++) {
                 words.add(tokens.group().toLowerCase(Locale.ROOT));
             }
+
             return new Fingerprint(heading, words);
         }
     }

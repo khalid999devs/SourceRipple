@@ -113,6 +113,7 @@ public class ProjectService {
         WatchRepository.ProjectWatchSummary watchSummary = watches.summarize(projectId);
 
         Map<String, Long> impactsByStatus = new TreeMap<>();
+
         for (ImpactRepository.StatusCount count : impacts.countByReviewStatus(projectId)) {
             impactsByStatus.put(count.getStatus().name(), count.getTotal());
         }
@@ -133,9 +134,11 @@ public class ProjectService {
         }
 
         int suffix = 2;
+
         while (taken.contains(base + "-" + suffix)) {
             suffix++;
         }
+
         return base + "-" + suffix;
     }
 
@@ -145,6 +148,7 @@ public class ProjectService {
         if (slug.length() > MAX_SLUG_BASE) {
             slug = slug.substring(0, MAX_SLUG_BASE).replaceAll("-+$", "");
         }
+
         return slug.isEmpty() ? "project" : slug;
     }
 

@@ -32,6 +32,7 @@ public record FetchResult(
         if (contentType == null) {
             return null;
         }
+
         int semicolon = contentType.indexOf(';');
         return (semicolon < 0 ? contentType : contentType.substring(0, semicolon)).trim().toLowerCase(Locale.ROOT);
     }
@@ -46,6 +47,7 @@ public record FetchResult(
         if (contentType == null) {
             return null;
         }
+
         for (String part : contentType.split(";")) {
             String trimmed = part.trim();
             if (trimmed.toLowerCase(Locale.ROOT).startsWith("charset=")) {
@@ -56,6 +58,7 @@ public record FetchResult(
                 }
             }
         }
+
         return null;
     }
 

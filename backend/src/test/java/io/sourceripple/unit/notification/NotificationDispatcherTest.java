@@ -46,6 +46,7 @@ class NotificationDispatcherTest {
             assertThat(channel.sent).extracting(ChangeNotification::getClass)
                     .containsExactly(ImpactNotification.class, SourceChangeNotification.class);
         }
+
         ChangeNotification impact = inApp.sent.getFirst();
         assertThat(impact.message()).isEqualTo("1 new impact in E-commerce from Payments API docs");
         assertThat(impact.eventType()).isEqualTo("impact.detected");

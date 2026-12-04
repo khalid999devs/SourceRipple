@@ -49,12 +49,14 @@ public class BootstrapAdminInitializer implements ApplicationRunner {
         if (users.existsByRolesName(RoleName.ADMIN)) {
             return;
         }
+
         SourceRippleProperties.Admin admin = properties.admin();
         if (admin == null || !StringUtils.hasText(admin.email()) || !StringUtils.hasText(admin.password())) {
             log.warn("No ADMIN account exists and SOURCERIPPLE_ADMIN_EMAIL or SOURCERIPPLE_ADMIN_PASSWORD is not set;"
                     + " no admin was created.");
             return;
         }
+
         requireUsablePassword(admin.password());
 
         String email = EmailAddresses.normalize(admin.email());
@@ -64,6 +66,7 @@ public class BootstrapAdminInitializer implements ApplicationRunner {
                     + " no admin was created.");
             return;
         }
+
         User user = new User(email, passwordEncoder.encode(admin.password()), "Administrator", clock.instant());
         user.addRole(roles.findByName(RoleName.ADMIN).orElseThrow());
         users.save(user);

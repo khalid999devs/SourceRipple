@@ -12,7 +12,7 @@ import javax.crypto.spec.GCMParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Component;
 
-/** AES-256-GCM for webhook secrets; the random IV is stored in front of the ciphertext. */
+// Encrypts webhook secrets with AES-256-GCM. The random IV is stored in front of the ciphertext.
 @Component
 public class SecretCipher {
 
@@ -30,6 +30,7 @@ public class SecretCipher {
     public String encrypt(String plain) {
         byte[] iv = new byte[IV_BYTES];
         random.nextBytes(iv);
+
         try {
             Cipher cipher = Cipher.getInstance(TRANSFORMATION);
             cipher.init(Cipher.ENCRYPT_MODE, key(), new GCMParameterSpec(TAG_BITS, iv));
@@ -43,6 +44,7 @@ public class SecretCipher {
 
     public String decrypt(String stored) {
         byte[] data = Base64.getDecoder().decode(stored);
+
         try {
             Cipher cipher = Cipher.getInstance(TRANSFORMATION);
             cipher.init(Cipher.DECRYPT_MODE, key(), new GCMParameterSpec(TAG_BITS, data, 0, IV_BYTES));
@@ -56,6 +58,7 @@ public class SecretCipher {
         if (key == null) {
             throw new IllegalStateException("Set SOURCERIPPLE_ENCRYPTION_KEY to store webhook secrets.");
         }
+
         return key;
     }
 
@@ -63,7 +66,9 @@ public class SecretCipher {
         if (configured == null || configured.isBlank()) {
             return null;
         }
+
         byte[] bytes;
+
         try {
             bytes = Base64.getDecoder().decode(configured.strip());
         } catch (IllegalArgumentException invalid) {
@@ -72,6 +77,7 @@ public class SecretCipher {
         if (bytes.length != 32) {
             throw new IllegalStateException("SOURCERIPPLE_ENCRYPTION_KEY must decode to 32 bytes.");
         }
+
         return new SecretKeySpec(bytes, "AES");
     }
 }

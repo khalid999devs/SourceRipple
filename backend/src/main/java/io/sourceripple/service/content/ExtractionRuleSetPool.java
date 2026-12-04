@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.stereotype.Component;
 
+// Flyweight pattern. Rule sets with the same signature are built once and shared.
 @Component
 public class ExtractionRuleSetPool {
 

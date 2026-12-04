@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-/** {@code secret} is only filled in the create response; it is never readable again. */
+// The secret is only filled in the create response. It cannot be read again later.
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record WebhookResponse(UUID id, UUID projectId, String url, List<String> eventTypes, boolean enabled,
         int consecutiveFailures, Instant createdAt, String secret) {

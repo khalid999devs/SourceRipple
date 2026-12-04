@@ -18,6 +18,7 @@ public class ContentInspector {
         if (bodyBytes > largePageBytes) {
             warnings.add(ContentWarning.LARGE_PAGE);
         }
+
         return warnings;
     }
 

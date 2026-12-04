@@ -23,6 +23,7 @@ public class WatchInputRules {
             throw new UnprocessableException(ErrorCode.INTERVAL_TOO_SHORT,
                     "The check interval must be at least " + settings.minIntervalHours() + " hours.");
         }
+
         return hours;
     }
 
@@ -33,6 +34,7 @@ public class WatchInputRules {
         if (keys == null || keys.isEmpty()) {
             throw new BadRequestException(ErrorCode.VALIDATION_FAILED, "Choose at least one section.");
         }
+
         return keys.stream().distinct().toList();
     }
 }

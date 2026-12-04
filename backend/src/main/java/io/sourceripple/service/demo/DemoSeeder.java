@@ -127,6 +127,7 @@ public class DemoSeeder {
         }
 
         SecurityContext before = SecurityContextHolder.getContext();
+
         try {
             Accounts accounts = transaction.execute(status -> prepareAccounts(password));
             signInAs(accounts.maintainer());
@@ -161,6 +162,7 @@ public class DemoSeeder {
             if (!usable) {
                 throw new IllegalStateException("A reserved demo account cannot be used.");
             }
+
             return existing;
         }
 

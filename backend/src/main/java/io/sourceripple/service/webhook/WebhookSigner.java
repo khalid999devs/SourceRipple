@@ -7,7 +7,7 @@ import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Component;
 
-/** Signs {@code timestamp + "." + body}, so a receiver can reject replays and edits. */
+// Signs timestamp + "." + body, so a receiver can reject replayed or edited requests.
 @Component
 public class WebhookSigner {
 

@@ -57,11 +57,13 @@ public class WatchPreviewService {
         String requestedUrl = canonicalizer.canonicalize(request.url()).value();
 
         FetchResult result;
+
         try {
             result = fetcher.fetch(FetchRequest.get(requestedUrl, FetchPurpose.PREVIEW));
         } catch (RobotsDisallowedException disallowed) {
             return WatchPreviewResponse.robotsDisallowed(requestedUrl);
         }
+
         requireSuccess(result);
 
         NormalizedDocument document =
@@ -83,6 +85,7 @@ public class WatchPreviewService {
         if (result.isSuccess()) {
             return;
         }
+
         int status = result.status();
         boolean retryable = status == 408 || status == 429 || status >= 500;
         throw new SourceFetchFailedException("The page answered with HTTP " + status + ".", retryable, status);

@@ -37,6 +37,7 @@ public class DemoFixtureService {
         if (versions.isEmpty()) {
             return DEFAULT_VERSION;
         }
+
         String stored = versions.getFirst();
         return "v2".equals(stored) ? "v2" : DEFAULT_VERSION;
     }
@@ -59,6 +60,7 @@ public class DemoFixtureService {
     public String loadTemplate(String filename) {
         String version = currentVersion();
         ClassPathResource resource = new ClassPathResource("demo/" + version + "/" + filename);
+
         try {
             return resource.getContentAsString(StandardCharsets.UTF_8);
         } catch (IOException ex) {
@@ -70,6 +72,7 @@ public class DemoFixtureService {
         if ("v1".equals(version) || "v2".equals(version)) {
             return version;
         }
+
         throw new BadRequestException(ErrorCode.VALIDATION_FAILED, "Version must be v1 or v2.");
     }
 }

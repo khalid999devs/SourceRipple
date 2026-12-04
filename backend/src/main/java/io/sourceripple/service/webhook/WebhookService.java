@@ -111,22 +111,26 @@ public class WebhookService {
         if (!"https".equals(url.scheme()) && !allowPlainHttp) {
             throw new BadRequestException(ErrorCode.VALIDATION_FAILED, "Webhook URLs must use https.");
         }
+
         return url.value();
     }
 
     private static List<String> eventTypes(List<String> requested) {
         Set<String> types = new LinkedHashSet<>();
+
         for (String type : requested) {
             String trimmed = type == null ? "" : type.strip();
             if (!EVENT_TYPES.contains(trimmed)) {
                 throw new BadRequestException(ErrorCode.VALIDATION_FAILED,
                         "Event types must be impact.detected or source.changed.");
             }
+
             types.add(trimmed);
         }
         if (types.isEmpty()) {
             throw new BadRequestException(ErrorCode.VALIDATION_FAILED, "Choose at least one event type.");
         }
+
         return List.copyOf(types);
     }
 

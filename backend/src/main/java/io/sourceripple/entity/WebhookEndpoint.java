@@ -90,6 +90,7 @@ public class WebhookEndpoint {
             enabled = false;
             return true;
         }
+
         return false;
     }
 

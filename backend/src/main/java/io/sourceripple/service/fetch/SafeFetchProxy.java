@@ -6,6 +6,8 @@ import java.time.Duration;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
+// Proxy pattern. Wraps the real fetcher and adds URL checks, robots.txt, redirects, a time budget and a
+// concurrency limit around every request.
 public class SafeFetchProxy implements WebFetcher {
 
     private final WebFetcher delegate;
@@ -37,6 +39,7 @@ public class SafeFetchProxy implements WebFetcher {
             if (request.purpose() != FetchPurpose.ROBOTS) {
                 robots.check(url, remaining(deadline));
             }
+
             FetchResult result = fetchWithPermit(hop, deadline);
             if (!result.isRedirect()) {
                 return result.withFinalUrl(url.value(), elapsedMs(started));
@@ -57,6 +60,7 @@ public class SafeFetchProxy implements WebFetcher {
 
     private FetchResult fetchWithPermit(FetchRequest hop, long deadline) {
         Duration remaining = remaining(deadline);
+
         try {
             if (!permits.tryAcquire(remaining.toNanos(), TimeUnit.NANOSECONDS)) {
                 throw SourceFetchFailedException.retryable("The fetcher is busy. Try again shortly.");
@@ -78,6 +82,7 @@ public class SafeFetchProxy implements WebFetcher {
         if (nanos <= 0) {
             throw SourceFetchFailedException.retryable("The site did not answer in time.");
         }
+
         return Duration.ofNanos(nanos);
     }
 

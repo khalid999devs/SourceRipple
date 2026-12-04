@@ -15,9 +15,10 @@ public class CsrfCookieFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         CsrfToken token = (CsrfToken) request.getAttribute(CsrfToken.class.getName());
         if (token != null) {
-            // The token is deferred; reading it makes the repository write the XSRF-TOKEN cookie for the SPA.
+            // The token is created lazily. Reading it here makes Spring write the XSRF-TOKEN cookie for the React app.
             token.getToken();
         }
+
         chain.doFilter(request, response);
     }
 }

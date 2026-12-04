@@ -54,6 +54,7 @@ public class ChangeDetectionService {
         if (latest != null && latest.getContentSha256().equals(document.contentSha256())) {
             return new Result(Outcome.UNCHANGED, null, false);
         }
+
         String normalizedText = document.sections().stream().map(NormalizedSection::text).collect(Collectors.joining("\n"));
         SourceVersion saved = versions.save(new SourceVersion(source, fetchedAt, document.title(),
                 document.contentSha256(), normalizedText, bytes, httpStatus));
@@ -66,6 +67,7 @@ public class ChangeDetectionService {
         if (latest == null) {
             return new Result(Outcome.BASELINE, null, true);
         }
+
         return recordChange(source, latest, saved, values, fetchedAt);
     }
 
@@ -85,6 +87,7 @@ public class ChangeDetectionService {
         if (events.existsByFingerprint(fingerprint)) {
             return new Result(Outcome.CHANGED, null, true);
         }
+
         ChangeEvent event = events.save(new ChangeEvent(source, before, after, fingerprint, changes.size(), fetchedAt));
         evidence.saveAll(changes.stream().map(change -> new ChangeEventSection(event, change.key(), change.title(),
                 change.type(), change.state(), change.oldText(), change.newText(), change.ops())).toList());

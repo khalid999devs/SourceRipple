@@ -53,6 +53,7 @@ public class DependencyService {
         if (request.watchId() == null) {
             throw new BadRequestException(ErrorCode.VALIDATION_FAILED, "Choose a watch.");
         }
+
         Watch watch = watches.findInProjectForUpdate(projectId, request.watchId())
                 .orElseThrow(() -> new NotFoundException("The watch was not found in this project."));
 
@@ -87,6 +88,7 @@ public class DependencyService {
         if (request.watchId() != null && !request.watchId().equals(watch.getId())) {
             throw new ConflictException(ErrorCode.INVALID_TRANSITION, "A dependency cannot be moved to another watch.");
         }
+
         validate(watch, request, dependencyId);
         boolean active = request.active() == null ? dependency.isActive() : request.active();
         dependency.update(request.sectionKey(), request.objectType(), request.externalId().strip(),
@@ -105,6 +107,7 @@ public class DependencyService {
         if (request.metadata() != null && json.writeValueAsBytes(request.metadata()).length > MAX_METADATA_BYTES) {
             throw new BadRequestException(ErrorCode.VALIDATION_FAILED, "Metadata must fit in 4 KB.");
         }
+
         String section = request.sectionKey();
         if (section != null && !history.hasLatestSection(watch.getSource().getId(), section)) {
             throw new UnprocessableException(ErrorCode.SECTION_NOT_FOUND, "The section was not found in the latest version.");
@@ -122,6 +125,7 @@ public class DependencyService {
                     && UNIQUE_DEPENDENCY.equals(constraint.getConstraintName())) {
                 throw duplicate();
             }
+
             throw failure;
         }
     }

@@ -80,6 +80,7 @@ public class MonitorScheduler {
         if (changes.hasVersion(sourceId)) {
             return new Claim(null, true);
         }
+
         Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
         return new Claim(isLeased(source, now) ? null : claim(source, RunTrigger.BASELINE, now), false);
     }
@@ -90,6 +91,7 @@ public class MonitorScheduler {
         if (changes.hasVersion(sourceId)) {
             return BaselineProgress.AVAILABLE;
         }
+
         return running ? BaselineProgress.RUNNING : BaselineProgress.FAILED;
     }
 
@@ -108,6 +110,7 @@ public class MonitorScheduler {
             throw new RateLimitedException(ErrorCode.CHECK_RATE_LIMITED, "A check is already running for this source.",
                     Duration.ofSeconds(1));
         }
+
         return claim(source, RunTrigger.MANUAL, now);
     }
 

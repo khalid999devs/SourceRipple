@@ -24,6 +24,7 @@ public class SpaController {
         if (!isSpaPage(path)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+
         return "forward:/index.html";
     }
 
@@ -51,6 +52,7 @@ public class SpaController {
                 return false;
             }
         }
+
         return !segments[segments.length - 1].contains(".");
     }
 }

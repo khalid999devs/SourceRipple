@@ -5,7 +5,7 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
-/** Bridge abstraction: what a change notification says, sent through any {@link NotificationChannel}. */
+// Bridge pattern, abstraction side. It decides what a notification says, and any NotificationChannel can send it.
 public abstract class ChangeNotification {
 
     private final NotificationChannel channel;

@@ -9,7 +9,7 @@ import java.util.stream.Stream;
 import org.jsoup.select.Evaluator;
 import org.jsoup.select.QueryParser;
 
-/** Extraction rules compiled once and shared between every document that uses the same signature. */
+// The shared flyweight. Extraction rules compiled once and used by every document with the same signature.
 public final class ExtractionRuleSet {
 
     private final Signature signature;

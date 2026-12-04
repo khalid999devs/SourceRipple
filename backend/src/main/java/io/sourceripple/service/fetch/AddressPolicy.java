@@ -47,7 +47,7 @@ public class AddressPolicy {
         return FORBIDDEN.stream().anyMatch(range -> range.contains(bytes));
     }
 
-    // Mapped (::ffff:0:0/96), NAT64 (64:ff9b::/96) and 6to4 (2002::/16) addresses reach an IPv4 host.
+    // IPv4 mapped, NAT64 and 6to4 addresses are IPv6 forms that still reach an IPv4 host.
     private static InetAddress embeddedIpv4(InetAddress address) {
         if (!(address instanceof Inet6Address)) {
             return address;
@@ -64,6 +64,7 @@ public class AddressPolicy {
         if ((b[0] & 0xff) == 0x20 && (b[1] & 0xff) == 0x02) {
             return ipv4(b[2], b[3], b[4], b[5]);
         }
+
         return address;
     }
 
@@ -73,6 +74,7 @@ public class AddressPolicy {
                 return false;
             }
         }
+
         return true;
     }
 
@@ -98,16 +100,20 @@ public class AddressPolicy {
             if (address.length != network.length) {
                 return false;
             }
+
             int fullBytes = prefixLength / 8;
+
             for (int i = 0; i < fullBytes; i++) {
                 if (address[i] != network[i]) {
                     return false;
                 }
             }
+
             int remainingBits = prefixLength % 8;
             if (remainingBits == 0) {
                 return true;
             }
+
             int mask = (0xff << (8 - remainingBits)) & 0xff;
             return (address[fullBytes] & mask) == (network[fullBytes] & mask);
         }

@@ -59,6 +59,7 @@ public class Project {
         if (archivedAt != null) {
             return false;
         }
+
         archivedAt = at;
         return true;
     }

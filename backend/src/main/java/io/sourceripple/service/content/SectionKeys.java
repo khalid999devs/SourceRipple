@@ -14,6 +14,7 @@ final class SectionKeys {
 
     String assign(String raw) {
         String candidate;
+
         do {
             int count = counts.merge(raw, 1, Integer::sum);
             candidate = count == 1 ? raw : raw + "-" + count;

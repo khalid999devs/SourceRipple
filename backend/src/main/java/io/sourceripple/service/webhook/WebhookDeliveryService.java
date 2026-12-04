@@ -83,25 +83,30 @@ public class WebhookDeliveryService {
         this.metrics = metrics;
     }
 
-    /** First attempt for the rows a change event just committed. Returns how many were attempted. */
+    // First attempt for the rows a change event just committed. Returns how many were attempted.
     public int dispatchQueued(UUID changeEventId) {
         int attempted = 0;
+
         for (UUID id : tx.execute(status -> deliveries.findQueuedIds(changeEventId))) {
             attempted += attempt(id) ? 1 : 0;
         }
+
         return attempted;
     }
 
-    /** Retries and leftovers that are due, until the deadline from {@link System#nanoTime()} passes. */
+    // Sends retries and leftover rows that are due, until the deadline passes.
     public int dispatchDue(long deadlineNanos) {
         int attempted = 0;
         List<UUID> due = tx.execute(status -> deliveries.findDueIds(DUE, clock.instant(), PageRequest.of(0, BATCH)));
+
         for (UUID id : due) {
             if (deadlineNanos - System.nanoTime() <= 0) {
                 break;
             }
+
             attempted += attempt(id) ? 1 : 0;
         }
+
         return attempted;
     }
 
@@ -110,13 +115,16 @@ public class WebhookDeliveryService {
         if (request == null) {
             return false;
         }
+
         long start = System.nanoTime();
         Answer answer;
+
         try {
             answer = send(request);
         } finally {
             metrics.webhookDeliveryDuration().record(System.nanoTime() - start, TimeUnit.NANOSECONDS);
         }
+
         tx.executeWithoutResult(status -> record(deliveryId, answer));
         return true;
     }
@@ -128,6 +136,7 @@ public class WebhookDeliveryService {
                 || (delivery.getNextAttemptAt() != null && delivery.getNextAttemptAt().isAfter(now))) {
             return null;
         }
+
         WebhookEndpoint endpoint = delivery.getEndpoint();
         if (delivery.getAttemptCount() >= maxAttempts) {
             delivery.failed(delivery.getLastResponseCode(), "The last attempt did not finish.");
@@ -139,6 +148,7 @@ public class WebhookDeliveryService {
             delivery.failed(null, "The endpoint is disabled.");
             return null;
         }
+
         delivery.startAttempt(now.plus(LEASE));
         byte[] body = json.writeValueAsBytes(delivery.getPayload());
         String timestamp = Long.toString(now.getEpochSecond());
@@ -166,6 +176,7 @@ public class WebhookDeliveryService {
         if (delivery == null) {
             return;
         }
+
         Integer status = answer.status();
         String error = answer.error() != null ? answer.error() : status != null && !isSuccess(status) ? "HTTP " + status : null;
         Decision decision = answer.blocked() ? Decision.fail() : classify(status, delivery.getAttemptCount(), maxAttempts);
@@ -187,11 +198,12 @@ public class WebhookDeliveryService {
         }
     }
 
-    /** A test ping never moves the endpoint's failure count. */
+    // Only deliveries for a change event count toward the endpoint's failure limit.
     private void countEndpoint(WebhookDelivery delivery, boolean delivered) {
         if (delivery.getChangeEventId() == null) {
             return;
         }
+
         WebhookEndpoint endpoint = endpoints.findByIdForUpdate(delivery.getEndpoint().getId()).orElse(null);
         if (endpoint == null) {
             return;
@@ -210,10 +222,12 @@ public class WebhookDeliveryService {
         if (status != null && isSuccess(status)) {
             return Decision.delivered();
         }
+
         boolean retryable = status == null || status == 408 || status == 429 || status >= 500;
         if (!retryable || attempt >= maxAttempts) {
             return Decision.fail();
         }
+
         return new Decision(Kind.RETRY, BACKOFF.get(Math.min(Math.max(attempt, 1), BACKOFF.size()) - 1));
     }
 

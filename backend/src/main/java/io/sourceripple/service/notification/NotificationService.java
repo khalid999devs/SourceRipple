@@ -50,7 +50,7 @@ public class NotificationService {
         notifications.markAllRead(userId, clock.instant());
     }
 
-    /** Alerts every member of a project's organization; joins the caller's transaction. */
+    // Alerts every member of the project's organization, inside the caller's transaction.
     @Transactional
     public void notifyMembers(UUID organizationId, UUID projectId, NotificationKind kind, String message) {
         Instant now = clock.instant();

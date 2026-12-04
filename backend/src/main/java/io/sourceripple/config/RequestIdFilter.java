@@ -32,6 +32,7 @@ public class RequestIdFilter extends OncePerRequestFilter {
         String requestId = incoming != null && ACCEPTED.matcher(incoming).matches() ? incoming : generate();
         MDC.put(MDC_KEY, requestId);
         response.setHeader(HEADER, requestId);
+
         try {
             chain.doFilter(request, response);
         } finally {

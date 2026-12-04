@@ -41,6 +41,7 @@ public class RateLimiter {
             } else {
                 bucket.hits().addLast(now);
             }
+
             return bucket;
         });
         return Optional.ofNullable(wait.get());
@@ -63,6 +64,7 @@ public class RateLimiter {
 
         void prune(Instant now) {
             Instant cutoff = now.minus(window);
+
             while (!hits.isEmpty() && !hits.peekFirst().isAfter(cutoff)) {
                 hits.pollFirst();
             }

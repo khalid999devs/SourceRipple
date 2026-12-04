@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
+// Factory pattern. Picks the right SourceAdapter from the content type, or by sniffing the first bytes.
 @Component
 public class SourceAdapterFactory {
 
@@ -52,6 +53,7 @@ public class SourceAdapterFactory {
         if (head.contains("<!doctype html") || head.contains("<html")) {
             return SourceKind.HTML;
         }
+
         throw new UnsupportedContentException("This content is neither an HTML page nor an RSS or Atom feed.");
     }
 }

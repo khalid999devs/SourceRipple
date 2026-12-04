@@ -38,6 +38,7 @@ public class AuthService {
         if (request.accountType() == RoleName.ADMIN) {
             throw new BadRequestException(ErrorCode.ROLE_NOT_ALLOWED, "The ADMIN role cannot be self-assigned.");
         }
+
         String email = EmailAddresses.normalize(request.email());
         if (users.existsByEmailIgnoreCase(email)) {
             throw emailTaken();
@@ -46,6 +47,7 @@ public class AuthService {
         User user = new User(
                 email, passwordEncoder.encode(request.password()), request.displayName().trim(), clock.instant());
         user.addRole(role(request.accountType()));
+
         try {
             return UserResponse.from(users.saveAndFlush(user));
         } catch (DataIntegrityViolationException e) {

@@ -98,6 +98,7 @@ public class GlobalExceptionHandler {
         if (ex instanceof ErrorResponse errorResponse && errorResponse.getStatusCode().is4xxClientError()) {
             return handleFrameworkClientError(errorResponse.getStatusCode());
         }
+
         log.error("Unhandled exception", ex);
         return respond(
                 ErrorCode.INTERNAL_ERROR,

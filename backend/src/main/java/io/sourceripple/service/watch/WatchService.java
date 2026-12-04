@@ -95,6 +95,7 @@ public class WatchService {
         if (request.status() == WatchStatus.ACTIVE) {
             capacity.lock();
         }
+
         UUID sourceId = watches.findSourceIdById(watchId).orElseThrow(WatchService::watchNotFound);
         Source source = scheduling.lockSource(sourceId);
         Watch watch = watches.findById(watchId).orElseThrow(WatchService::watchNotFound);
@@ -103,6 +104,7 @@ public class WatchService {
         if (status == WatchStatus.ACTIVE && watch.getStatus() != status && source.getStatus() != SourceStatus.ACTIVE) {
             capacity.requireSlot();
         }
+
         WatchMode mode = request.mode() == null ? watch.getMode() : request.mode();
         List<String> keys = request.sectionKeys() == null ? watch.getSectionKeys() : request.sectionKeys();
         int hours = request.intervalHours() == null ? watch.getIntervalHours() : inputRules.interval(request.intervalHours());
@@ -126,6 +128,7 @@ public class WatchService {
                 || requested == WatchStatus.ACTIVE && project.getArchivedAt() != null) {
             throw new ConflictException(ErrorCode.INVALID_TRANSITION, "This watch cannot be resumed or paused.");
         }
+
         return requested;
     }
 

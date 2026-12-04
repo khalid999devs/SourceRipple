@@ -7,6 +7,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+// Singleton pattern. One set of fetch limits for the whole app, created once by FetchLimitsConfig.
 public final class GlobalFetchLimits {
 
     private static volatile GlobalFetchLimits instance;
@@ -39,7 +40,7 @@ public final class GlobalFetchLimits {
         largePageBytes = builder.largePageBytes;
     }
 
-    /** Builds the instance once; later calls must describe the same limits. */
+    // Builds the instance once. Later calls must pass the same limits.
     public static synchronized GlobalFetchLimits initialize(Builder builder) {
         GlobalFetchLimits candidate = new GlobalFetchLimits(builder);
         if (instance == null) {
@@ -47,6 +48,7 @@ public final class GlobalFetchLimits {
         } else if (!instance.equals(candidate)) {
             throw new IllegalStateException("GlobalFetchLimits is already initialized with different values");
         }
+
         return instance;
     }
 
@@ -55,6 +57,7 @@ public final class GlobalFetchLimits {
         if (current == null) {
             throw new IllegalStateException("GlobalFetchLimits has not been initialized");
         }
+
         return current;
     }
 

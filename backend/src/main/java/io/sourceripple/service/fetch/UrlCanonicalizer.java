@@ -29,6 +29,7 @@ public class UrlCanonicalizer {
         if (raw == null || raw.isBlank() || raw.length() > MAX_LENGTH) {
             throw new SourceFetchBlockedException("Enter an http or https URL.");
         }
+
         URI uri = parse(raw.trim());
         String scheme = scheme(uri);
         rejectUserInfo(uri);
@@ -51,6 +52,7 @@ public class UrlCanonicalizer {
             if (!uri.isAbsolute() || uri.isOpaque()) {
                 throw new SourceFetchBlockedException("Enter an absolute http or https URL.");
             }
+
             return uri;
         } catch (URISyntaxException e) {
             throw new SourceFetchBlockedException("This is not a valid URL.");
@@ -62,6 +64,7 @@ public class UrlCanonicalizer {
         if (!scheme.equals("http") && !scheme.equals("https")) {
             throw new SourceFetchBlockedException("Only http and https URLs can be watched.");
         }
+
         return scheme;
     }
 
@@ -81,6 +84,7 @@ public class UrlCanonicalizer {
         if (colon <= 0) {
             return new HostAndPort(authority, -1);
         }
+
         return new HostAndPort(authority.substring(0, colon), parsePort(authority.substring(colon + 1)));
     }
 
@@ -102,12 +106,14 @@ public class UrlCanonicalizer {
         if (host == null || host.isBlank()) {
             throw new SourceFetchBlockedException("The URL has no host.");
         }
+
         String unbracketed = host.startsWith("[") && host.endsWith("]") ? host.substring(1, host.length() - 1) : host;
         if (unbracketed.contains(":")) {
             return unbracketed.toLowerCase(Locale.ROOT);
         }
 
         String trimmed = unbracketed.endsWith(".") ? unbracketed.substring(0, unbracketed.length() - 1) : unbracketed;
+
         try {
             return IDN.toASCII(trimmed, IDN.USE_STD3_ASCII_RULES).toLowerCase(Locale.ROOT);
         } catch (IllegalArgumentException e) {
@@ -125,6 +131,7 @@ public class UrlCanonicalizer {
         }
 
         InetAddress address;
+
         try {
             address = InetAddress.getByName(host);
         } catch (UnknownHostException e) {

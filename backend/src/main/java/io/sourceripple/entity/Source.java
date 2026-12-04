@@ -161,6 +161,7 @@ public class Source {
         if (detectedKind != null) {
             kind = detectedKind;
         }
+
         this.etag = etag;
         this.lastModified = lastModified;
         lastCheckedAt = checkedAt;

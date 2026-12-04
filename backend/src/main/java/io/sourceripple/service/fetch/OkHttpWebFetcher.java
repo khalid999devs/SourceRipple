@@ -75,6 +75,7 @@ public class OkHttpWebFetcher implements WebFetcher {
         if (request.timeout() != null) {
             call.timeout().timeout(request.timeout().toNanos(), TimeUnit.NANOSECONDS);
         }
+
         try (Response response = call.execute()) {
             return toResult(request, response, started);
         } catch (IOException e) {
@@ -90,6 +91,7 @@ public class OkHttpWebFetcher implements WebFetcher {
         headers.forEach(builder::header);
         Call call = client.newCall(builder.build());
         call.timeout().timeout(timeout.toNanos(), TimeUnit.NANOSECONDS);
+
         try (Response response = call.execute()) {
             return response.code();
         } catch (IOException e) {
@@ -125,6 +127,7 @@ public class OkHttpWebFetcher implements WebFetcher {
         if (contentType == null) {
             return;
         }
+
         String mediaType = contentType.split(";", 2)[0].trim().toLowerCase(Locale.ROOT);
         boolean robotsText = purpose == FetchPurpose.ROBOTS && mediaType.equals("text/plain");
         if (!robotsText && !limits.allowsContentType(mediaType)) {
@@ -140,11 +143,13 @@ public class OkHttpWebFetcher implements WebFetcher {
 
         Buffer buffer = new Buffer();
         BufferedSource source = body.source();
+
         while (source.read(buffer, READ_CHUNK) != -1) {
             if (buffer.size() > cap) {
                 throw tooLarge(cap);
             }
         }
+
         return buffer;
     }
 
@@ -154,6 +159,7 @@ public class OkHttpWebFetcher implements WebFetcher {
             if (wire.size() > cap) {
                 throw tooLarge(cap);
             }
+
             return wire.readByteArray();
         }
         if (!contentEncoding.trim().equalsIgnoreCase("gzip")) {
@@ -164,12 +170,14 @@ public class OkHttpWebFetcher implements WebFetcher {
             ByteArrayOutputStream decoded = new ByteArrayOutputStream();
             byte[] chunk = new byte[READ_CHUNK];
             int read;
+
             while ((read = gzip.read(chunk)) != -1) {
                 decoded.write(chunk, 0, read);
                 if (decoded.size() > cap) {
                     throw tooLarge(cap);
                 }
             }
+
             return decoded.toByteArray();
         }
     }
@@ -185,6 +193,7 @@ public class OkHttpWebFetcher implements WebFetcher {
         if (e instanceof InterruptedIOException) {
             return SourceFetchFailedException.retryable("The site did not answer in time.");
         }
+
         return SourceFetchFailedException.retryable("The site could not be reached.");
     }
 
@@ -193,12 +202,14 @@ public class OkHttpWebFetcher implements WebFetcher {
             if (cause instanceof GuardedDns.BlockedAddressException) {
                 return true;
             }
+
             for (Throwable suppressed : cause.getSuppressed()) {
                 if (suppressed instanceof GuardedDns.BlockedAddressException) {
                     return true;
                 }
             }
         }
+
         return false;
     }
 }

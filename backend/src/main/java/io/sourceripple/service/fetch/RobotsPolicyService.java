@@ -70,16 +70,18 @@ public class RobotsPolicyService {
         synchronized (cache) {
             cache.put(url.origin(), fresh);
         }
+
         return fresh.rules();
     }
 
     private CachedRules load(String origin, Duration budget, Instant now) {
         String robotsUrl = origin + "/robots.txt";
         FetchResult result;
+
         try {
             result = fetcher.fetch(FetchRequest.get(robotsUrl, FetchPurpose.ROBOTS).withTimeout(budget));
         } catch (ApiException unreachable) {
-            // An unreachable robots.txt does not forbid crawling; try again sooner than a day.
+            // An unreachable robots.txt does not block crawling, but it is checked again sooner than a day.
             return new CachedRules(
                     new SimpleRobotRules(SimpleRobotRules.RobotRulesMode.ALLOW_ALL),
                     now.plus(RETRY_UNREACHABLE_AFTER));
@@ -90,6 +92,7 @@ public class RobotsPolicyService {
                     parser.parseContent(robotsUrl, result.body(), result.contentType(), List.of(ROBOT_NAME));
             return new CachedRules(rules, now.plus(CACHE_FOR));
         }
+
         BaseRobotRules failed = parser.failedFetch(result.status());
         return new CachedRules(failed, now.plus(failed.isDeferVisits() ? RETRY_UNREACHABLE_AFTER : CACHE_FOR));
     }

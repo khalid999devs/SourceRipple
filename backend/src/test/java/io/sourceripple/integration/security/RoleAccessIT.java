@@ -62,6 +62,7 @@ class RoleAccessIT extends AbstractIntegrationTest {
                 return new MockResponse.Builder().addHeader("Content-Type", "text/plain")
                         .body("User-agent: *\nDisallow: /private\n").build();
             }
+
             return new MockResponse.Builder().addHeader("Content-Type", "text/html")
                     .body("<html><body><main><h1>Vendor docs</h1><p>Payments</p></main></body></html>")
                     .build();

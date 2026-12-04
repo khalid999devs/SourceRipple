@@ -110,6 +110,7 @@ public class ImpactService {
         if (section.state() == MatchState.UNCERTAIN || section.state() == MatchState.MISSING) {
             return MatchConfidence.UNCERTAIN;
         }
+
         return section.type() == ChangeType.ADDED ? null : MatchConfidence.MATCHED;
     }
 
@@ -190,11 +191,13 @@ public class ImpactService {
         }
 
         Map<UUID, List<ExcerptResponse>> excerpts = new LinkedHashMap<>();
+
         for (var row : changeSections.excerpts(changeIds)) {
             ExcerptResponse excerpt =
                     new ExcerptResponse(row.getSectionKey(), row.getTitle(), row.getOldText(), row.getNewText());
             excerpts.computeIfAbsent(row.getChangeId(), id -> new ArrayList<>()).add(excerpt);
         }
+
         return excerpts;
     }
 

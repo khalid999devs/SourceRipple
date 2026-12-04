@@ -54,6 +54,7 @@ public class NotificationDispatcher {
             if (!watch.isNotifyOnChange() || relevant.isEmpty()) {
                 continue;
             }
+
             Target target = target(watch.getProject(), watch, sourceUrl);
             channels.forEach(channel ->
                     new SourceChangeNotification(channel, change, target, watch.getId(), relevant).send());
@@ -64,6 +65,7 @@ public class NotificationDispatcher {
         if (watch.getMode() != WatchMode.SECTIONS) {
             return changedSections.stream().sorted().toList();
         }
+
         return watch.getSectionKeys().stream().filter(changedSections::contains).sorted().toList();
     }
 

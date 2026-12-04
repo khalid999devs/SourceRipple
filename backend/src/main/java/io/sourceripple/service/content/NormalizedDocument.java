@@ -17,6 +17,7 @@ public record NormalizedDocument(
     public static NormalizedDocument of(
             SourceKind kind, String title, List<NormalizedSection> sections, boolean scriptMounted) {
         StringBuilder canonical = new StringBuilder();
+
         for (NormalizedSection section : sections) {
             canonical.append(section.key()).append('\t').append(section.sha256()).append('\n');
         }

@@ -45,6 +45,7 @@ public class SessionAuthenticator {
         if (request.getSession(false) != null) {
             request.changeSessionId();
         }
+
         SecurityContext context = contextHolder.createEmptyContext();
         context.setAuthentication(authentication);
         contextHolder.setContext(context);

@@ -31,8 +31,10 @@ final class WordDiffer {
         if (before == null || after == null || before.size() + after.size() > MAX_TOKENS) {
             return List.of(new DiffOp(Operation.DELETE, oldValue), new DiffOp(Operation.INSERT, newValue));
         }
+
         List<DiffOp> operations = new ArrayList<>();
         int position = 0;
+
         for (var delta : DiffUtils.diff(before, after).getDeltas()) {
             int changedAt = delta.getSource().getPosition();
             add(operations, Operation.EQUAL, before.subList(position, changedAt));
@@ -40,6 +42,7 @@ final class WordDiffer {
             add(operations, Operation.INSERT, delta.getTarget().getLines());
             position = changedAt + delta.getSource().size();
         }
+
         add(operations, Operation.EQUAL, before.subList(position, before.size()));
         return List.copyOf(operations);
     }
@@ -47,12 +50,15 @@ final class WordDiffer {
     private static List<String> tokenize(String text) {
         var matcher = TOKEN.matcher(text);
         List<String> tokens = new ArrayList<>();
+
         while (matcher.find()) {
             if (tokens.size() == MAX_TOKENS) {
                 return null;
             }
+
             tokens.add(matcher.group());
         }
+
         return tokens;
     }
 

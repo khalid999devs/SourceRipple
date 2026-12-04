@@ -26,6 +26,7 @@ public class RssFeedAdapter implements SourceAdapter {
         List<NormalizedSection> sections = new ArrayList<>();
         SectionKeys keys = new SectionKeys();
         List<Element> entries = feed.select(atom ? "entry" : "item");
+
         for (int index = 0; index < entries.size(); index++) {
             Element entry = entries.get(index);
             String key = keys.assign(key(entry, atom, index));
@@ -35,6 +36,7 @@ public class RssFeedAdapter implements SourceAdapter {
                     : firstText(entry, "description", "content|encoded", "encoded");
             sections.add(NormalizedSection.of(key, entryTitle, plainText(content)));
         }
+
         return NormalizedDocument.of(SourceKind.RSS, title, sections);
     }
 
@@ -43,6 +45,7 @@ public class RssFeedAdapter implements SourceAdapter {
         if (key.isEmpty()) {
             key = TextNormalizer.slugify(text(entry.selectFirst("title")));
         }
+
         return key.isEmpty() ? "item-" + (index + 1) : key;
     }
 
@@ -56,6 +59,7 @@ public class RssFeedAdapter implements SourceAdapter {
         if (!id.isEmpty()) {
             return id;
         }
+
         Element link = entry.selectFirst("link[href]");
         return link == null ? "" : link.attr("href").trim();
     }
@@ -67,10 +71,11 @@ public class RssFeedAdapter implements SourceAdapter {
                 return element.text();
             }
         }
+
         return "";
     }
 
-    // Feed descriptions often carry escaped HTML; only its text is kept.
+    // Feed descriptions often contain escaped HTML, so only the text is kept.
     private static String plainText(String content) {
         return TextNormalizer.normalize(Jsoup.parse(content).text());
     }

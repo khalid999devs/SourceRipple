@@ -42,6 +42,7 @@ public class BackoffPolicy {
         if (value == null || value.isBlank()) {
             return null;
         }
+
         try {
             return now.plus(Duration.ofSeconds(Math.clamp(Long.parseLong(value.trim()), 0, 86400)));
         } catch (NumberFormatException ignored) {

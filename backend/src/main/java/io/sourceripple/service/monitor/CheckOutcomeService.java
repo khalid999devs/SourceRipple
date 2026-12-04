@@ -29,6 +29,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -72,14 +73,18 @@ public class CheckOutcomeService {
         if (work.trigger() == RunTrigger.MANUAL) {
             capacity.lock();
         }
+
         Source source = sources.findByIdForUpdate(work.sourceId()).orElse(null);
         Instant now = clock.instant();
         if (source == null || !source.holdsLease(work.leaseUntil())) {
             return stale(work, now, durationMs);
         }
 
-        ChangeDetectionService.Result result = document == null ? null
+        // A 304 Not Modified response has no document, so there is nothing to compare.
+        ChangeDetectionService.Result result = document == null
+                ? null
                 : changes.record(source, document, now, response.bytes(), response.status());
+
         RunOutcome outcome = result == null
                 ? RunOutcome.NOT_MODIFIED
                 : switch (result.outcome()) {
@@ -87,27 +92,38 @@ public class CheckOutcomeService {
                     case UNCHANGED -> RunOutcome.UNCHANGED;
                     case CHANGED -> RunOutcome.CHANGED;
                 };
+
         if (result != null && result.changeEventId() != null) {
-            List<Impact> created = impacts.createImpacts(result.changeEventId(), source.getId(),
-                    result.changedSections());
+            List<Impact> created = impacts.createImpacts(
+                    result.changeEventId(), source.getId(), result.changedSections());
+
+            List<Watch> activeWatches =
+                    watches.findBySourceIdAndStatusAndProjectArchivedAtIsNull(source.getId(), WatchStatus.ACTIVE);
+            Set<String> changedKeys =
+                    result.changedSections().stream().map(ChangedSection::key).collect(Collectors.toSet());
+
             dispatcher.dispatchChange(new Change(result.changeEventId(), source.getId(), now),
-                    source.getCanonicalUrl(),
-                    watches.findBySourceIdAndStatusAndProjectArchivedAtIsNull(source.getId(), WatchStatus.ACTIVE),
-                    created,
-                    result.changedSections().stream().map(ChangedSection::key).collect(Collectors.toSet()));
+                    source.getCanonicalUrl(), activeWatches, created, changedKeys);
         }
+
         if (result != null && result.storedVersion()) {
             retention.prune(source.getId());
         }
         if (work.trigger() == RunTrigger.MANUAL) {
             recoverWatches(source, now);
         }
+
         Instant next = source.getCheckIntervalSeconds() == null
-                ? null : backoff.nextCheckAt(now, source.getCheckIntervalSeconds());
+                ? null
+                : backoff.nextCheckAt(now, source.getCheckIntervalSeconds());
+
+        // Keep the old cache headers when a 304 response did not send new ones.
         String etag = document == null && response.etag() == null ? source.getEtag() : response.etag();
         String lastModified = document == null && response.lastModified() == null
-                ? source.getLastModified() : response.lastModified();
+                ? source.getLastModified()
+                : response.lastModified();
         source.recordSuccess(document == null ? null : document.kind(), now, next, etag, lastModified);
+
         UUID changeEventId = result == null ? null : result.changeEventId();
         return finish(work, now, outcome, response.status(), null, durationMs, response.bytes(), changeEventId);
     }
@@ -125,6 +141,7 @@ public class CheckOutcomeService {
         Instant next = shouldRetry ? backoff.retryAt(now, failures, failure.retryAfter()) : null;
         String sourceError = potentialRemoval(work, failure.httpStatus()) ? "POTENTIAL_REMOVAL" : failure.code();
         source.recordFailure(now, next, sourceError);
+
         if (!shouldRetry) {
             watches.findBySourceIdAndStatus(source.getId(), WatchStatus.ACTIVE).forEach(watch -> {
                 watch.markCheckFailed(failure.unsupported());
@@ -148,6 +165,7 @@ public class CheckOutcomeService {
         if (errored.isEmpty() || source.getStatus() != SourceStatus.ACTIVE && !capacity.hasSlot()) {
             return;
         }
+
         errored.forEach(Watch::recoverAfterCheck);
         source.updateSchedule(watches.findMinimumInterval(source.getId(), WatchStatus.ACTIVE).orElseThrow(), now);
     }
@@ -156,6 +174,7 @@ public class CheckOutcomeService {
         if (httpStatus == null || httpStatus != 404) {
             return false;
         }
+
         List<MonitorRun> recent = runs.findTop2BySourceIdAndOutcomeIsNotNullOrderByStartedAtDescIdDesc(work.sourceId());
         return recent.size() == 2
                 && recent.stream().allMatch(run -> Integer.valueOf(404).equals(run.getHttpStatus()))

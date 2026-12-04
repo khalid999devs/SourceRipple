@@ -86,6 +86,7 @@ public class SourceRippleMetrics {
         if (counter == null) {
             throw new IllegalArgumentException("Unknown monitor check outcome/trigger: " + outcome + "/" + trigger);
         }
+
         counter.increment();
     }
 
@@ -131,6 +132,7 @@ public class SourceRippleMetrics {
 
     private static Map<CheckKey, Counter> registerCheckCounters(MeterRegistry registry) {
         Map<CheckKey, Counter> counters = new HashMap<>();
+
         for (String outcome : MONITOR_OUTCOMES) {
             for (String trigger : MONITOR_TRIGGERS) {
                 Counter counter = Counter.builder("sourceripple.monitor.checks")
@@ -141,12 +143,14 @@ public class SourceRippleMetrics {
                 counters.put(new CheckKey(outcome, trigger), counter);
             }
         }
+
         return Map.copyOf(counters);
     }
 
     private static Map<String, Counter> registerCounters(
             MeterRegistry registry, String name, String tagKey, String description, List<String> values) {
         Map<String, Counter> counters = new HashMap<>();
+
         for (String value : values) {
             Counter counter = Counter.builder(name)
                     .tag(tagKey, value)
@@ -154,6 +158,7 @@ public class SourceRippleMetrics {
                     .register(registry);
             counters.put(value, counter);
         }
+
         return Map.copyOf(counters);
     }
 
@@ -163,6 +168,7 @@ public class SourceRippleMetrics {
         if (counter == null) {
             throw new IllegalArgumentException("Unknown " + label + ": " + rawValue);
         }
+
         counter.increment();
     }
 
@@ -170,6 +176,7 @@ public class SourceRippleMetrics {
         if (rawValue == null || rawValue.isBlank()) {
             throw new IllegalArgumentException("Missing " + label);
         }
+
         return rawValue.trim().toUpperCase(Locale.ROOT);
     }
 

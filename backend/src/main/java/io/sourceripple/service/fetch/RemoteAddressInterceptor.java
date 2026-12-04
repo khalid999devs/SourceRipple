@@ -22,6 +22,7 @@ public class RemoteAddressInterceptor implements Interceptor {
         if (peer == null || !policy.isAllowed(peer)) {
             throw new GuardedDns.BlockedAddressException("Connected to a disallowed address");
         }
+
         return chain.proceed(chain.request());
     }
 }

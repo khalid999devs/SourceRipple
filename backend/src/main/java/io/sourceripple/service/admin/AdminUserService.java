@@ -69,6 +69,7 @@ public class AdminUserService {
         if (!enabled) {
             endSessions(user);
         }
+
         return AdminUserResponse.from(user);
     }
 
@@ -97,6 +98,7 @@ public class AdminUserService {
         } else {
             endSessions(user);
         }
+
         return AdminUserResponse.from(user);
     }
 

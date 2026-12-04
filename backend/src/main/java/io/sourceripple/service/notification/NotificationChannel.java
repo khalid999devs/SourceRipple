@@ -1,6 +1,6 @@
 package io.sourceripple.service.notification;
 
-/** Bridge implementor: how a notification travels, independent of what it says. */
+// Bridge pattern, implementor side. It decides how a notification travels, whatever it says.
 public interface NotificationChannel {
 
     void deliver(ChangeNotification notification);

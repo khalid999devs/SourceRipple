@@ -119,6 +119,7 @@ public class AccessPolicy {
         if (authentication == null || !(authentication.getPrincipal() instanceof AuthenticatedUser user)) {
             throw new InsufficientAuthenticationException("Authentication is required.");
         }
+
         return user;
     }
 

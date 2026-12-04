@@ -57,6 +57,7 @@ public class WatchCreationStore {
         if (project.getArchivedAt() != null) {
             throw new ConflictException(ErrorCode.INVALID_TRANSITION, "An archived project cannot add watches.");
         }
+
         capacity.lock();
 
         UUID organizationId = project.getOrganization().getId();
@@ -66,10 +67,12 @@ public class WatchCreationStore {
         if (source != null && watches.existsByProjectIdAndSourceId(projectId, source.getId())) {
             throw new ConflictException(ErrorCode.DUPLICATE_WATCH, "This project already watches the source.");
         }
+
         requireWatchQuota(projectId, organizationId);
         if (source == null || source.getStatus() != SourceStatus.ACTIVE) {
             capacity.requireSlot();
         }
+
         boolean newSource = source == null;
         if (newSource) {
             source = sources.save(new Source(project.getOrganization(), url, SourceKind.HTML,

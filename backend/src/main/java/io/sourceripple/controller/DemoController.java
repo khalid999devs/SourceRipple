@@ -84,6 +84,7 @@ public class DemoController {
         if (result != SignatureResult.VALID) {
             throw new InsufficientAuthenticationException("Invalid demo webhook signature.");
         }
+
         return ResponseEntity.noContent().build();
     }
 

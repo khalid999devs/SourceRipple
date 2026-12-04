@@ -101,6 +101,7 @@ public class OrganizationService {
             throw new ConflictException(
                     ErrorCode.ORG_NOT_EMPTY, "Archive every project before deleting the organization.");
         }
+
         projects.deleteByOrganizationId(organizationId);
         organizations.delete(organization);
     }

@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/** Writes outbox rows; delivery happens after the surrounding transaction commits. */
+// Only writes outbox rows. Sending happens after the surrounding transaction commits.
 @Component
 public class WebhookChannel implements NotificationChannel {
 
@@ -32,10 +32,12 @@ public class WebhookChannel implements NotificationChannel {
     @Override
     public void deliver(ChangeNotification notification) {
         Instant now = clock.instant();
+
         for (WebhookEndpoint endpoint : endpoints.findByProjectIdAndEnabledTrue(notification.target().projectId())) {
             if (!endpoint.subscribesTo(notification.eventType())) {
                 continue;
             }
+
             String eventId = newEventId();
             deliveries.save(new WebhookDelivery(endpoint, notification.change().changeEventId(), eventId,
                     notification.eventType(), payload(eventId, notification), now));

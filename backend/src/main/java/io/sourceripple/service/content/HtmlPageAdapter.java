@@ -47,6 +47,7 @@ public class HtmlPageAdapter implements SourceAdapter {
                     .findFirst()
                     .orElse("");
         }
+
         return NormalizedDocument.of(SourceKind.HTML, title, sections, scriptMounted);
     }
 
@@ -62,6 +63,7 @@ public class HtmlPageAdapter implements SourceAdapter {
                 return candidate;
             }
         }
+
         return document.body();
     }
 
@@ -119,6 +121,7 @@ public class HtmlPageAdapter implements SourceAdapter {
             } else if (element.isBlock()) {
                 flushInline();
             }
+
             return FilterResult.CONTINUE;
         }
 
@@ -127,6 +130,7 @@ public class HtmlPageAdapter implements SourceAdapter {
             if (node instanceof Element element && element.isBlock()) {
                 flushInline();
             }
+
             return FilterResult.CONTINUE;
         }
 
@@ -136,6 +140,7 @@ public class HtmlPageAdapter implements SourceAdapter {
                 int level = tag.charAt(1) - '0';
                 return level <= maxHeadingLevel ? level : 0;
             }
+
             return 0;
         }
 
@@ -143,9 +148,11 @@ public class HtmlPageAdapter implements SourceAdapter {
             finishSection();
 
             String title = TextNormalizer.normalize(heading.text());
+
             while (!path.isEmpty() && path.peekLast().level() >= level) {
                 path.removeLast();
             }
+
             String slug = TextNormalizer.slugify(title);
             path.addLast(new HeadingPart(level, slug.isEmpty() ? "section" : slug));
 
@@ -161,15 +168,18 @@ public class HtmlPageAdapter implements SourceAdapter {
             if (!heading.id().isBlank()) {
                 return heading.id().trim();
             }
+
             Element inner = heading.selectFirst("a[id], a[name]");
             if (inner != null) {
                 return inner.hasAttr("id") ? inner.id().trim() : inner.attr("name").trim();
             }
+
             Element previous = heading.previousElementSibling();
             if (previous != null && previous.nameIs("a") && previous.text().isBlank()) {
                 String name = previous.hasAttr("id") ? previous.id() : previous.attr("name");
                 return name.isBlank() ? null : name.trim();
             }
+
             return null;
         }
 
@@ -192,6 +202,7 @@ public class HtmlPageAdapter implements SourceAdapter {
             if (!emptyIntro) {
                 sections.add(NormalizedSection.of(currentKey, currentTitle, text));
             }
+
             currentText.clear();
         }
 

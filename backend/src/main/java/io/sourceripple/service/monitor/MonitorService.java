@@ -82,6 +82,7 @@ public class MonitorService {
         int processed = 0;
         int delivered = 0;
         int index = 0;
+
         try {
             while (index < claims.size() && deadline - System.nanoTime() > 0) {
                 Work work = claims.get(index++);
@@ -90,6 +91,7 @@ public class MonitorService {
                     scheduler.releaseUnstarted(work, deferred.get());
                     continue;
                 }
+
                 long started = System.nanoTime();
                 Duration available = Duration.ofNanos(Math.max(0, deadline - started));
                 delivered += dispatch(check(work, FetchPurpose.SCHEDULED, started, available));
@@ -99,10 +101,12 @@ public class MonitorService {
             for (; index < claims.size(); index++) {
                 scheduler.releaseUnstarted(claims.get(index), null);
             }
+
             delivered += dispatchDue(deadline);
             metrics.schedulerTickDuration().record(System.nanoTime() - tickStart, TimeUnit.NANOSECONDS);
             scheduler.refreshGauges();
         }
+
         return new DueWorkResult(processed, delivered, scheduler.remainingDue());
     }
 
@@ -115,6 +119,7 @@ public class MonitorService {
         if (claim.work() == null) {
             return awaitBaseline(sourceId, start);
         }
+
         CheckResult result = check(claim.work(), FetchPurpose.BASELINE, start, CHECK_BUDGET);
         scheduler.refreshGauges();
         return result.outcome() == RunOutcome.BASELINE ? BaselineStatus.READY : BaselineStatus.FAILED;
@@ -122,12 +127,15 @@ public class MonitorService {
 
     private BaselineStatus awaitBaseline(UUID sourceId, long start) {
         long deadline = start + CHECK_BUDGET.toNanos();
+
         while (deadline - System.nanoTime() > 0) {
             BaselineProgress progress = scheduler.baselineProgress(sourceId);
             if (progress != BaselineProgress.RUNNING) {
                 return progress == BaselineProgress.AVAILABLE ? BaselineStatus.ALREADY_AVAILABLE : BaselineStatus.FAILED;
             }
+
             long nanos = Math.clamp(deadline - System.nanoTime(), 0, Duration.ofMillis(250).toNanos());
+
             try {
                 Thread.sleep(Duration.ofNanos(nanos));
             } catch (InterruptedException interrupted) {
@@ -135,6 +143,7 @@ public class MonitorService {
                 return BaselineStatus.FAILED;
             }
         }
+
         return BaselineStatus.FAILED;
     }
 
@@ -151,6 +160,7 @@ public class MonitorService {
         if (result.changeEventId() == null) {
             return 0;
         }
+
         try {
             return deliveries.dispatchQueued(result.changeEventId());
         } catch (RuntimeException failure) {
@@ -170,15 +180,18 @@ public class MonitorService {
 
     private CheckResult check(Work work, FetchPurpose purpose, long start, Duration budget) {
         FetchResult response = null;
+
         try (var ignored = MDC.putCloseable("sourceId", work.sourceId().toString())) {
             Duration maximum = budget.compareTo(CHECK_BUDGET) < 0 ? budget : CHECK_BUDGET;
             Duration remaining = maximum.minusNanos(System.nanoTime() - start);
             if (remaining.isZero() || remaining.isNegative()) {
                 throw SourceFetchFailedException.retryable("The check ran out of time.");
             }
+
             FetchRequest request = FetchRequest.conditional(work.url(), work.etag(), work.lastModified(), purpose)
                     .withTimeout(remaining);
             long fetchStart = System.nanoTime();
+
             try {
                 response = fetcher.fetch(request);
             } finally {
@@ -197,6 +210,7 @@ public class MonitorService {
                 return outcomes.failure(work, new Failure("LIKELY_JS_RENDERED", response.status(), false, true,
                         null, response.bytes()), elapsedMs(start));
             }
+
             return recordSuccess(work, response, document, start);
         } catch (SourceFetchFailedException e) {
             return outcomes.failure(work, new Failure(e.code().name(), e.httpStatus(), e.retryable(), false,

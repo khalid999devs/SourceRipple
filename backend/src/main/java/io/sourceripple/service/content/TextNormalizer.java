@@ -20,6 +20,7 @@ public final class TextNormalizer {
         if (text == null) {
             return "";
         }
+
         String nfc = Normalizer.normalize(text, Normalizer.Form.NFC);
         String visible = ZERO_WIDTH.matcher(nfc).replaceAll("");
         return WHITESPACE.matcher(visible).replaceAll(" ").trim();

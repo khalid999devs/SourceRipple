@@ -22,6 +22,7 @@ public class GuardedDns implements Dns {
         if (allowed.isEmpty()) {
             throw new BlockedAddressException(hostname + " resolves only to disallowed addresses");
         }
+
         return allowed;
     }
 
