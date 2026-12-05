@@ -1,7 +1,11 @@
 @layer components {
   .m-body {
-    --fig: rgb(255 255 255 / 16%);
-    --fig-strong: rgb(255 255 255 / 30%);
+    --fig: color-mix(in srgb, var(--fg) 16%, transparent);
+    --fig-strong: color-mix(in srgb, var(--fg) 30%, transparent);
+    --glow: rgb(140 145 170 / 38%);
+    --lift: rgb(0 0 0 / 80%);
+    --code-key: #a5a8f8;
+    --code-string: #8fd6b0;
 
     .chip {
       display: inline-flex;
@@ -25,36 +29,6 @@
 
     .chip i.ok {
       background: var(--emerald);
-    }
-
-    .st-ring {
-      width: 14px;
-      height: 14px;
-      flex: none;
-    }
-
-    .st-ring.is-new {
-      color: var(--primary);
-    }
-
-    .st-ring.is-investigating {
-      color: var(--amber);
-    }
-
-    .st-ring.is-resolved {
-      color: var(--emerald);
-    }
-
-    .tile {
-      display: grid;
-      place-items: center;
-      width: 14px;
-      height: 14px;
-      flex: none;
-      border-radius: 4px;
-      font-size: 9px;
-      font-weight: 600;
-      color: var(--bg);
     }
 
     /* Hero */
@@ -136,7 +110,7 @@
       inset: 120px -80px -160px;
       background: radial-gradient(
         60% 55% at 50% 100%,
-        rgb(140 145 170 / 38%),
+        var(--glow),
         rgb(107 111 242 / 10%) 45%,
         transparent 75%
       );
@@ -145,282 +119,15 @@
     /* Drawn app window */
     .win {
       position: relative;
-      display: flex;
-      height: 560px;
+      height: 600px;
       margin: 0 -12px;
-      padding: 6px 6px 6px 0;
       overflow: hidden;
       border: 1px solid var(--border);
       border-radius: 14px;
       background: var(--bg);
-      box-shadow: 0 40px 120px -40px rgb(0 0 0 / 80%);
-      font-size: 13px;
+      box-shadow: 0 40px 120px -40px var(--lift);
+      font-size: 1rem;
       text-align: left;
-    }
-
-    .win .lucide {
-      width: 15px;
-      height: 15px;
-      color: var(--fg-muted);
-    }
-
-    .win-side {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      width: 210px;
-      flex: none;
-      padding: 8px 10px;
-    }
-
-    .win-item {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      height: 28px;
-      padding: 0 8px;
-      border-radius: 6px;
-      color: color-mix(in srgb, var(--fg) 82%, transparent);
-    }
-
-    .win-item.is-org {
-      margin-bottom: 6px;
-      font-weight: 510;
-      color: var(--fg);
-    }
-
-    .win-item.is-org .tile {
-      width: 18px;
-      height: 18px;
-      color: #fff;
-    }
-
-    .win-item.is-on {
-      background: var(--surface-3);
-      color: var(--fg);
-    }
-
-    .win-item .n {
-      margin-left: auto;
-      font-size: 11.5px;
-      color: var(--fg-muted);
-    }
-
-    .win-group {
-      margin: 14px 8px 3px;
-      font-size: 11.5px;
-      color: var(--fg-subtle);
-    }
-
-    .win-main {
-      display: flex;
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface-1);
-    }
-
-    .win-list {
-      width: 420px;
-      flex: none;
-      border-right: 1px solid var(--border);
-    }
-
-    .win-head {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      height: 44px;
-      padding: 0 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .win-head b,
-    .win-row b,
-    .win-detail h4 {
-      font-weight: 510;
-    }
-
-    .win-head .chip {
-      margin-left: auto;
-    }
-
-    .win-row {
-      display: flex;
-      gap: 10px;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--hairline);
-    }
-
-    .win-row.is-on {
-      background: var(--surface-3);
-    }
-
-    .win-row .st-ring {
-      margin-top: 2px;
-    }
-
-    .win-row .body {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .win-row .top {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .win-row .mono {
-      font-size: 11.5px;
-    }
-
-    .win-row .when {
-      margin-left: auto;
-      font-size: 12px;
-      color: var(--fg-subtle);
-    }
-
-    .win-row p {
-      margin-top: 3px;
-      font-size: 12.5px;
-      color: var(--fg-muted);
-    }
-
-    .win-detail {
-      flex: 1;
-      min-width: 0;
-      padding: 28px 34px;
-    }
-
-    .win-detail h3 {
-      font-size: 20px;
-      font-weight: 590;
-      letter-spacing: -0.02em;
-    }
-
-    .win-detail > p {
-      margin-top: 6px;
-    }
-
-    .win-detail h4 {
-      margin: 24px 0 10px;
-      font-size: 14px;
-    }
-
-    .win-diff {
-      margin-top: 20px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font: 400 12.5px/1 var(--font-mono);
-    }
-
-    .win-diff .h {
-      padding: 9px 12px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-2);
-      font: 400 12.5px/1 var(--font-sans);
-      color: var(--fg-muted);
-    }
-
-    .win-diff .l {
-      padding: 6px 12px;
-      white-space: pre;
-    }
-
-    .win-diff .ctx {
-      color: var(--fg-subtle);
-    }
-
-    .win-diff .del {
-      background: rgb(235 87 87 / 10%);
-      color: #f19a9a;
-    }
-
-    .win-diff .add {
-      background: rgb(76 183 130 / 10%);
-      color: #8fd6b0;
-    }
-
-    .ev {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 0;
-      font-size: 12.5px;
-      color: var(--fg-muted);
-      white-space: nowrap;
-    }
-
-    .ev b {
-      font-weight: 500;
-      color: var(--fg);
-    }
-
-    .ev .av {
-      display: grid;
-      place-items: center;
-      width: 18px;
-      height: 18px;
-      flex: none;
-      border-radius: 50%;
-      background: var(--surface-3);
-      font-size: 9px;
-      color: var(--fg);
-    }
-
-    .ev .av .lucide {
-      width: 11px;
-      height: 11px;
-    }
-
-    .note {
-      margin-top: 10px;
-      padding: 10px 14px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface-2);
-    }
-
-    .note p {
-      color: var(--fg);
-    }
-
-    .win-props {
-      width: 230px;
-      flex: none;
-      padding: 24px 20px;
-      border-left: 1px solid var(--hairline);
-      font-size: 12.5px;
-    }
-
-    .win-props .t {
-      margin: 0 0 10px;
-      color: var(--fg-subtle);
-    }
-
-    .win-props .t + .pills {
-      margin-top: 0;
-    }
-
-    .win-props .p {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 5px 0;
-    }
-
-    .win-props .p:last-of-type {
-      margin-bottom: 20px;
-    }
-
-    .win-props .pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
     }
 
     /* Statement */
@@ -542,11 +249,11 @@
     }
 
     .card .k {
-      color: #a5a8f8;
+      color: var(--code-key);
     }
 
     .card .s {
-      color: #8fd6b0;
+      color: var(--code-string);
     }
 
     .chat {
@@ -605,25 +312,7 @@
       margin-top: 36px;
     }
 
-    @media (max-width: 1100px) {
-      .win-props {
-        display: none;
-      }
-
-      .win-list {
-        width: 340px;
-      }
-    }
-
     @media (max-width: 900px) {
-      .win-side {
-        display: none;
-      }
-
-      .win {
-        padding-left: 6px;
-      }
-
       .pillars,
       .cards,
       .split-head {
@@ -655,17 +344,8 @@
       }
 
       .win {
-        height: 440px;
+        height: 480px;
         margin: 0;
-      }
-
-      .win-detail {
-        display: none;
-      }
-
-      .win-list {
-        width: 100%;
-        border: 0;
       }
 
       .statement {
@@ -703,5 +383,13 @@
         display: none;
       }
     }
+  }
+
+  /* On white a soft tint replaces the grey glow, and code needs darker colours to stay readable. */
+  .light .m-body {
+    --glow: rgb(80 85 222 / 14%);
+    --lift: rgb(16 17 20 / 18%);
+    --code-key: var(--violet);
+    --code-string: var(--emerald);
   }
 }

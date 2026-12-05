@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { BrandIcon } from '@/components/shared/BrandIcon';
+import { ThemePicker } from '@/components/shared/ThemePicker';
 import { Button } from '@/components/ui/form/button';
 import {
   Sheet,
@@ -64,6 +65,9 @@ export function MarketingMenu({ stars, signedIn }: { stars: number | null; signe
             GitHub
             <GitHubStarsBadge stars={stars} />
           </a>
+          <div className="py-5">
+            <ThemePicker />
+          </div>
           <div className="m-sheet-ctas">
             {signedIn ? (
               <Button asChild className="h-[48px] text-[15px]">

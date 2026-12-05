@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation } from 'react-router';
 
 import { features } from '@/app/features';
 import { BrandIcon } from '@/components/shared/BrandIcon';
+import { ThemeMenu } from '@/components/shared/ThemeMenu';
 import { Button } from '@/components/ui/form/button';
 import { useMe } from '@/features/auth/api';
 import { hasSessionHint } from '@/lib/session-hint';
@@ -98,6 +99,7 @@ export function MarketingShell() {
           </nav>
 
           <div className="m-actions">
+            <ThemeMenu className="max-[720px]:hidden" />
             <a
               href={REPO_URL}
               target="_blank"

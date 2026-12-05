@@ -34,13 +34,13 @@ API docs on the live site: [Swagger UI](https://sourceripple.onrender.com/swagge
 
 | Topic | Where it lives | Read more |
 |---|---|---|
-| Design patterns | Adapter, Factory, Proxy, Flyweight and Singleton in `source` and `content`; Bridge in `notify` | [Design patterns](#design-patterns) |
-| REST API | 11 controllers under `/api/v1`, JSON, Swagger UI | [API](#api) |
+| Design patterns | Proxy and Singleton in `service/fetch`; Adapter, Factory and Flyweight in `service/content`; Bridge in `service/notification` | [Design patterns](#design-patterns) |
+| REST API | 11 REST controllers under `/api/v1` (14 with the demo, tick and SPA controllers), JSON, Swagger UI | [API](#api) |
 | CRUD | Projects, sources (watches), dependencies, webhooks, members; impact review | [API](#api) |
-| Database and relationships | PostgreSQL 17, 8 Flyway migrations, Spring Data JPA, many-to-many users↔organizations and users↔roles | [Data model](#data-model) |
+| Database and relationships | PostgreSQL 17, 9 Flyway migrations, Spring Data JPA, many-to-many users↔organizations and users↔roles | [Data model](#data-model) |
 | Spring Security and roles | Session login with CSRF, tick token, metrics password; BCrypt; ADMIN, MAINTAINER and REVIEWER | [Features and roles](#features-and-roles) |
 | Exception handling | One error envelope with a code and request ID from a global handler | [API](#api) |
-| Testing | JUnit 5 and Mockito unit tests, MockMvc and Testcontainers integration tests | [Testing](#testing) |
+| Testing | 36 JUnit 6 and Mockito unit tests, 22 MockMvc and Testcontainers integration tests | [Testing](#testing) |
 | Docker and Compose | Multi-stage `Dockerfile`, non-root, health check; Compose with Postgres, Prometheus and Grafana | [Run locally](#run-locally) |
 | CI/CD | GitHub Actions: tests, Docker build, dependency review, deploy to Render | [CI/CD](#cicd) |
 | Observability | Actuator health and info, Prometheus metrics, Grafana dashboard | [Observability](#observability) |
@@ -58,6 +58,7 @@ review in the dashboard, by signed webhook, or over the REST API.**
 - **Workspace:** one organization per maintainer, projects inside it, and members added by email.
 - **Admin:** users and roles, plus the demo controls.
 - **Demo kit:** vendor pages whose version an admin can switch, and a receiver that checks webhook signatures.
+- **Themes:** light by default, dark, or follow the system. One choice covers every page, from the landing page to the app.
 
 | Role | Guideline role | Summary |
 |---|---|---|
@@ -67,7 +68,7 @@ review in the dashboard, by signed webhook, or over the REST API.**
 
 ## Architecture
 
-One Spring Boot modular monolith in one container serves the REST API, the bundled React SPA
+One layered Spring Boot monolith in one container serves the REST API, the bundled React SPA
 (including the marketing site), the demo kit and the monitoring engine.
 PostgreSQL is the only stateful dependency.
 
@@ -81,7 +82,7 @@ flowchart LR
   subgraph App[SourceRipple container - Spring Boot]
     SEC[Spring Security: session + CSRF / tick token]
     API[REST controllers + DTOs]
-    SVC[Application services]
+    SVC[Services]
     MON[Monitor engine: claim → fetch → extract → diff → impact]
     FETCH[SafeFetchProxy → OkHttp + DNS guard]
     OUT[Outbox dispatcher: webhooks]
@@ -180,9 +181,10 @@ REST under `/api/v1` (JSON, camelCase, UUID IDs, ISO-8601 UTC). Interactive docs
 | `ImpactController` | `/api/v1/projects/{id}/impacts`, `/api/v1/impacts/{id}` | List impacts and change their review status |
 | `NotificationController` | `/api/v1/notifications` | In-app notifications (hidden in the web app) |
 | `WebhookController` | `/api/v1/projects/{id}/webhooks`, `/api/v1/webhooks/{id}` | Webhook CRUD and delivery log |
-| `AdminController` | `/api/v1/admin/users` | Users and roles |
+| `AdminController` | `/api/v1/admin/users`, `/api/v1/admin/users/{userId}/roles` | Users and roles |
 | `SchedulerController` | `/internal/scheduler/tick` | External scheduler tick (tick token) |
 | `DemoController` | `/demo/vendor/*`, `/demo/receiver`, `/api/v1/admin/demo/fixture`, `/api/v1/admin/demo/receiver/events` | Demo kit, only when enabled |
+| `SpaController` | app pages such as `/login` and `/projects/...` | Sends the SPA's `index.html` |
 
 **CRUD at a glance:** `POST` creates (201 with a `Location` header), `GET` reads, `PATCH` or `PUT` updates, and `DELETE` removes (204).
 
@@ -215,12 +217,12 @@ API keys, the MCP server, the webhook test ping and the admin monitoring endpoin
 
 | Pattern | Where | Test | Diagram |
 |---|---|---|---|
-| Adapter | `SourceAdapter` ← `HtmlPageAdapter`, `RssFeedAdapter` | U15, U16 | [pattern-adapter.md](docs/diagrams/pattern-adapter.md) |
-| Factory | `SourceAdapterFactory` | U14 | [pattern-factory.md](docs/diagrams/pattern-factory.md) |
-| Proxy | `SafeFetchProxy` wrapping `OkHttpWebFetcher` | U12, U13 | [pattern-proxy.md](docs/diagrams/pattern-proxy.md) |
-| Bridge | `ChangeNotification` × `NotificationChannel` | U27 | [pattern-bridge.md](docs/diagrams/pattern-bridge.md) |
-| Flyweight | `ExtractionRuleSetPool` | U28 | [pattern-flyweight.md](docs/diagrams/pattern-flyweight.md) |
-| Singleton | `GlobalFetchLimits` | U12, U13 | [pattern-singleton.md](docs/diagrams/pattern-singleton.md) |
+| Adapter | `SourceAdapter` ← `HtmlPageAdapter`, `RssFeedAdapter` | `HtmlPageAdapterTest`, `RssFeedAdapterTest` | [pattern-adapter.md](docs/diagrams/pattern-adapter.md) |
+| Factory | `SourceAdapterFactory` | `SourceAdapterFactoryTest` | [pattern-factory.md](docs/diagrams/pattern-factory.md) |
+| Proxy | `SafeFetchProxy` wrapping `OkHttpWebFetcher` | `SafeFetchProxyTest`, `SsrfBlockIT` | [pattern-proxy.md](docs/diagrams/pattern-proxy.md) |
+| Bridge | `ChangeNotification` × `NotificationChannel` | `NotificationDispatcherTest` | [pattern-bridge.md](docs/diagrams/pattern-bridge.md) |
+| Flyweight | `ExtractionRuleSetPool` | `ExtractionRuleSetPoolTest` | [pattern-flyweight.md](docs/diagrams/pattern-flyweight.md) |
+| Singleton | `GlobalFetchLimits` | `GlobalFetchLimitsTest` | [pattern-singleton.md](docs/diagrams/pattern-singleton.md) |
 
 ## Run locally
 
@@ -254,23 +256,63 @@ Demo accounts: the seeder creates `maintainer@demo.local` and `reviewer@demo.loc
 
 | Suite | Naming | Runner | Command |
 |---|---|---|---|
-| Unit (`unit/`, JUnit 5 + Mockito) | `*Test` | Surefire | `cd backend && ./mvnw test` |
+| Unit (`unit/`, JUnit 6 + Mockito) | `*Test` | Surefire | `cd backend && ./mvnw test` |
 | Integration and repository (`integration/`, `repository/`, MockMvc + Testcontainers PostgreSQL) | `*IT` | Failsafe | `cd backend && ./mvnw verify` |
 | Frontend gate | — | — | `cd frontend && pnpm lint && pnpm typecheck && pnpm build` |
 
 Integration tests need a running Docker daemon. Reports: `backend/target/surefire-reports`,
 `backend/target/failsafe-reports`, coverage in `backend/target/site/jacoco` and `jacoco-it`.
 CI uploads all of them as the `backend-reports` artifact.
+Prettier formats the frontend code with `pnpm format` and checks it with `pnpm format:check`.
 
-The backend keeps a small showcase suite, above the course minimum of 20 unit and 10 integration tests: 36 unit tests in 14 classes and 18 integration tests in 13 classes. The SSRF unit test runs once for each of six blocked addresses, so CI reports 41 unit runs. Each class shows one course topic:
+The backend keeps a small showcase suite, above the course minimum of 20 unit and 10 integration tests: 36 unit tests in 14 classes and 22 integration tests in 14 classes. The SSRF unit test runs once for each of six blocked addresses, so CI reports 41 unit runs. Each class shows one course topic:
 
 | Topic | Unit tests (service layer) | Integration tests (controller layer) |
 |---|---|---|
-| Security and roles | `AuthServiceTest` (BCrypt, allowed roles), `AccessPolicyTest` (404 for outsiders, 403 for the wrong role) | `AuthFlowIT`, `CsrfProtectionIT`, `RoleAccessIT`, `AdminAccessIT`, `TenantIsolationIT` |
+| Security and roles | `AuthServiceTest` (BCrypt, allowed roles), `AccessPolicyTest` (404 for outsiders, 403 for the wrong role) | `AuthFlowIT`, `CsrfProtectionIT`, `RoleAccessIT`, `AdminAccessIT`, `TenantIsolationIT`, `MemberAccessIT` |
 | REST and errors | `ProjectServiceTest`, `WatchServiceTest`, `DependencyServiceTest`, `GlobalExceptionHandlerTest` | `ProjectCrudIT`, `WatchCrudIT`, `DependencyCrudIT`, `ErrorEnvelopeIT`, `SourceRippleApplicationIT` |
 | Database | | `UserRepositoryIT` (users and roles through the join table) |
 | Design patterns | `SafeFetchProxyTest` (Proxy), `GlobalFetchLimitsTest` (Singleton), `SourceAdapterFactoryTest` (Factory), `HtmlPageAdapterTest` and `RssFeedAdapterTest` (Adapter), `NotificationDispatcherTest` (Bridge), `ExtractionRuleSetPoolTest` (Flyweight) | `SsrfBlockIT` |
 | Core flow | `ImpactServiceTest` | `GoldenFlowIT` |
+
+<details>
+<summary>Every test by name</summary>
+
+**Unit tests** (36 in 14 classes)
+
+- `unit/auth/AuthServiceTest`: `registerStoresOnlyTheBcryptHashAndAssignsTheChosenRole`, `registerRejectsTheAdminAccountType`, `registerRejectsAnEmailThatDiffersOnlyInCase`
+- `unit/content/ExtractionRuleSetPoolTest`: `equalSignaturesShareOneInstance`, `differentSignaturesGetDifferentInstances`
+- `unit/content/HtmlPageAdapterTest`: `producesTheSameStableKeysOnEveryRun`, `navHeaderFooterAndScriptEditsLeaveEveryHashUnchanged`
+- `unit/content/RssFeedAdapterTest`: `mapsItemsToSectionsKeyedByGuidThenLink`
+- `unit/content/SourceAdapterFactoryTest`: `picksTheAdapterFromTheContentType`, `rejectsContentThatIsNeitherHtmlNorAFeed`
+- `unit/dependency/DependencyServiceTest`: `createNeedsAWatch`, `sectionMustExistInTheLatestVersion`, `sameDependencyCannotBeAddedTwice`, `metadataLargerThanFourKilobytesIsRejected`, `createTrimsTextAndIsActiveByDefault`, `dependencyCannotMoveToAnotherWatch`
+- `unit/exception/GlobalExceptionHandlerTest`: `aConstraintViolationIsAConflictWithTheEnvelope`
+- `unit/fetch/GlobalFetchLimitsTest`: `initializeReturnsTheSameInstanceForTheSameLimits`, `initializeRefusesDifferentLimitsOnceBuilt`
+- `unit/fetch/SafeFetchProxyTest`: `blocksLoopbackPrivateAndMetadataTargetsWithoutCallingTheDelegate`, `blocksARedirectToTheMetadataAddressAfterTheFirstHop`, `robotsDisallowStopsTheFetchBeforeTheDelegate`
+- `unit/impact/ImpactServiceTest`: `flagsOnlyDependenciesOnTheChangedSectionAcrossProjects`, `wholePageUsesAnyChangeAndSectionDependenciesUseTheirOwnEvidence`
+- `unit/notification/NotificationDispatcherTest`: `bothNotificationKindsReachBothChannels`, `sectionsWatchIsNotifiedOnlyWhenOneOfItsSectionsChanged`
+- `unit/project/ProjectServiceTest`: `firstProjectGetsThePlainSlugAndTheNextOneASuffix`, `archiveSetsArchivedAtAndPausesWatchesOnce`
+- `unit/security/AccessPolicyTest`: `nonMemberGetsNotFound`, `memberWithoutTheRoleGetsForbidden`, `memberWithTheRolePasses`
+- `unit/watch/WatchServiceTest`: `pausingAnActiveWatchRefreshesTheSchedule`, `onlyActiveAndPausedCanBeRequested`, `watchOfAnArchivedProjectCannotBeResumed`, `archivingAProjectPausesItsActiveWatches`, `deletingAWatchRefreshesItsSourceSchedule`
+
+**Integration tests** (22 in 14 classes)
+
+- `integration/SourceRippleApplicationIT`: `contextLoadsAndReportsHealthy`
+- `integration/admin/AdminAccessIT`: `maintainerIsForbiddenAndAdminCanListUsers`
+- `integration/auth/AuthFlowIT`: `registerLoginMeLogoutThenMeIsUnauthorized`, `storesTheSessionInPostgresAndOnlyABcryptHash`
+- `integration/dependency/DependencyCrudIT`: `createsReadsUpdatesAndDeletesProjectDependencies`
+- `integration/exception/ErrorEnvelopeIT`: `badRequestHasTheEnvelopeAndMatchingRequestId`
+- `integration/monitor/GoldenFlowIT`: `seededWorkspaceDetectsOnlyThePaymentsChangeAndFlagsTwoProjects`
+- `integration/organization/MemberAccessIT`: `addedMemberAndOwnerAreListedWithTheirRoles`, `unknownAndRepeatedEmailsAreRejected`, `onlyTheOwnerManagesMembers`, `ownerStaysAndRemovedMembersLoseAccess`
+- `integration/project/ProjectCrudIT`: `fullCycleWithTheRightCodes`, `reviewerMemberReadsButCannotWriteAndOutsidersSeeNotFound`
+- `integration/security/CsrfProtectionIT`: `writeWithoutTheXsrfHeaderIsForbidden`
+- `integration/security/RoleAccessIT`: `reviewerMemberCannotCreateAWatchButAMaintainerCan`
+- `integration/security/SsrfBlockIT`: `rejectsWatchOnLocalVendorWithoutSendingARequest`
+- `integration/security/TenantIsolationIT`: `anotherOrganizationsProjectLooksMissing`
+- `integration/watch/WatchCrudIT`: `listsReadsUpdatesAndDeletesAWatch`, `historyEndpointsAreEmptyBeforeTheFirstCheck`, `invalidInputAndUnknownStatusAreRejected`, `reviewerCanReadButNotDeleteAndOutsidersSeeNotFound`
+- `repository/auth/UserRepositoryIT`: `storesUserWithRolesAndFindsItByEmailInAnyCase`
+
+</details>
 
 The [test ID tracker](docs/development/PHASE_PLAN.md#test-id-ownership-tracker-prd-14) shows which PRD test IDs still have a test.
 

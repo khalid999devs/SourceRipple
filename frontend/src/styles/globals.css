@@ -138,8 +138,12 @@
   --destructive-foreground: #ffffff;
 }
 
-/* The workspace sits on the page colour; its content panel is one step lighter. */
-.dark[data-surface='workspace'] {
+/*
+ * The workspace sits on the page colour; its content panel is one step lighter.
+ * The drawn app on the landing page carries the same marker, so it matches the app.
+ */
+.dark[data-surface='workspace'],
+.dark [data-surface='workspace'] {
   --card: var(--bg);
 }
 
