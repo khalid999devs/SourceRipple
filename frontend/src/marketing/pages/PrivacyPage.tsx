@@ -1,11 +1,17 @@
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 
-import { Badge } from '@/components/ui/display/badge';
+import { LegalToc } from '@/marketing/components/legal/LegalToc';
 import { PageMeta } from '@/marketing/components/PageMeta';
 
-export function PrivacyPage() {
-  const { hash } = useLocation();
+const SECTIONS = [
+  { id: 'what-we-store', label: 'What we store' },
+  { id: 'what-we-dont-do', label: "What we don't do" },
+  { id: 'page-content', label: 'Page content we fetch' },
+  { id: 'retention-and-deletion', label: 'Retention and deletion' },
+  { id: 'contact', label: 'Contact' },
+];
 
+export function PrivacyPage() {
   return (
     <div className="m-wrap legal">
       <PageMeta
@@ -13,59 +19,11 @@ export function PrivacyPage() {
         description="What SourceRipple stores, and what it never collects."
         path="/privacy"
       />
-      <nav className="toc" aria-label="On this page">
-        <span className="toc-label">On this page</span>
-        <Link
-          to={{ pathname: '/privacy', hash: '#what-we-store' }}
-          className={hash === '#what-we-store' || !hash ? 'is-active' : undefined}
-          aria-current={hash === '#what-we-store' || !hash ? 'true' : undefined}
-        >
-          What we store
-        </Link>
-        <Link
-          to={{ pathname: '/privacy', hash: '#what-we-dont-do' }}
-          className={hash === '#what-we-dont-do' ? 'is-active' : undefined}
-          aria-current={hash === '#what-we-dont-do' ? 'true' : undefined}
-        >
-          What we don&apos;t do
-        </Link>
-        <Link
-          to={{ pathname: '/privacy', hash: '#page-content' }}
-          className={hash === '#page-content' ? 'is-active' : undefined}
-          aria-current={hash === '#page-content' ? 'true' : undefined}
-        >
-          Page content we fetch
-        </Link>
-        <Link
-          to={{ pathname: '/privacy', hash: '#retention-and-deletion' }}
-          className={hash === '#retention-and-deletion' ? 'is-active' : undefined}
-          aria-current={hash === '#retention-and-deletion' ? 'true' : undefined}
-        >
-          Retention and deletion
-        </Link>
-        <Link
-          to={{ pathname: '/privacy', hash: '#contact' }}
-          className={hash === '#contact' ? 'is-active' : undefined}
-          aria-current={hash === '#contact' ? 'true' : undefined}
-        >
-          Contact
-        </Link>
-        <div className="toc-switch">
-          <Link to="/privacy" className="is-on" aria-current="page">
-            Privacy
-          </Link>
-          <Link to="/terms">Terms</Link>
-        </div>
-      </nav>
+      <LegalToc path="/privacy" sections={SECTIONS} />
 
       <article className="doc">
         <h1>Privacy</h1>
-        <div className="draft">
-          <Badge variant="amber" className="before:content-none">
-            DRAFT
-          </Badge>
-          Last updated 29 Nov 2026
-        </div>
+        <div className="draft">Last updated 5 Dec 2026</div>
 
         <h2 id="what-we-store">What we store</h2>
         <p>We keep only what the product needs to work:</p>
@@ -104,7 +62,11 @@ export function PrivacyPage() {
 
         <h2 id="contact">Contact</h2>
         <p>
-          Open an issue on GitHub or use the security contact in SECURITY.md for anything sensitive.
+          Email us from the{' '}
+          <Link to="/contact" className="link">
+            contact page
+          </Link>{' '}
+          to ask about your data or to have your account deleted.
         </p>
       </article>
     </div>

@@ -3,4 +3,4 @@ Allow: /
 Disallow: /app/
 Disallow: /api/
 
-Sitemap: https://sourceripple.example/sitemap.xml
+Sitemap: https://sourceripple.onrender.com/sitemap.xml

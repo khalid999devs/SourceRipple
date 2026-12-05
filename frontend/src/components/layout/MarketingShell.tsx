@@ -44,17 +44,18 @@ const FOOTER_COLUMNS = [
       { label: 'Security', href: `${REPO_URL}/blob/develop/SECURITY.md` },
     ],
   },
-  ...(features.legalPages
-    ? [
-        {
-          title: 'Legal',
-          links: [
+  {
+    title: 'Legal',
+    links: [
+      ...(features.legalPages
+        ? [
             { label: 'Privacy', to: { pathname: '/privacy' } },
             { label: 'Terms', to: { pathname: '/terms' } },
-          ],
-        },
-      ]
-    : []),
+          ]
+        : []),
+      { label: 'Contact', to: { pathname: '/contact' } },
+    ],
+  },
 ];
 
 function useHashScroll() {
