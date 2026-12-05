@@ -206,7 +206,6 @@ Each delivery is a JSON `POST` with `X-SR-Event-Id`, `X-SR-Event-Type`, `X-SR-Ti
 Some built features are hidden from the interface by the flags in `frontend/src/app/features.ts`. Their code and endpoints stay in place, and setting a flag to `true` shows the feature again:
 
 - the notifications page, the sidebar bell and the **Notify on change** option on a new watch. In-app notifications are still recorded;
-- the privacy and terms pages;
 - creating and switching organizations. A new maintainer gets one workspace automatically, and members are still added in Settings;
 - the ⌘K command palette and every keyboard shortcut;
 - the Graph view of the dependency map. The table stays.
