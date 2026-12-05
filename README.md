@@ -15,7 +15,7 @@ paid AI.
 | Deployment | URL | Notes |
 |---|---|---|
 | Render (primary) | https://sourceripple.onrender.com | Free plan: sleeps after 15 minutes without visits, so the first visit after that takes about a minute |
-| Google Cloud Run | Not deployed | Optional second host; steps in [Deployment](#deployment) |
+| Google Cloud Run (second host) | https://sourceripple-579425175956.asia-southeast1.run.app | Same image on Cloud Run with a Neon database; scales to zero, so the first request after idle takes a few seconds |
 
 API docs on the live site: [Swagger UI](https://sourceripple.onrender.com/swagger-ui.html).
 
@@ -360,9 +360,9 @@ flowchart LR
 
 ## Deployment
 
-SourceRipple deploys the same Docker image to two free hosts. Only pushes to `main` deploy, through the `deploy-render` and `deploy-cloudrun` jobs in [`ci.yml`](.github/workflows/ci.yml).
+SourceRipple deploys the same Docker image to two free hosts. Only pushes to `main` deploy. After the tests and the Docker build pass, the `deploy-render` and `deploy-cloudrun` jobs in [`ci.yml`](.github/workflows/ci.yml) run in parallel, each against its own database.
 
-**Current status.** Render is live at https://sourceripple.onrender.com. The service follows `main` with Auto-Deploy off, and the GitHub secrets `RENDER_DEPLOY_HOOK_URL` and `TICK_TOKEN` and the variable `RENDER_APP_URL` are set, so `deploy-render` deploys each release merged into `main`. Cloud Run is not deployed.
+**Current status.** Render is live at https://sourceripple.onrender.com. The service follows `main` with Auto-Deploy off, and the GitHub secrets `RENDER_DEPLOY_HOOK_URL` and `TICK_TOKEN` and the variable `RENDER_APP_URL` are set, so `deploy-render` deploys each release merged into `main`. Cloud Run is live at https://sourceripple-579425175956.asia-southeast1.run.app (GCP project `sourceripple-khalid`, region `asia-southeast1`) with a Neon Postgres database in Singapore. Its secrets live in Secret Manager, an hourly Cloud Scheduler job calls the tick endpoint, and `deploy-cloudrun` deploys each release through Workload Identity Federation.
 
 Each job stays skipped until its repository variables exist. After a deploy, the job polls `/actuator/info` until `git.commit` equals the pushed SHA and fails if it never does.
 
