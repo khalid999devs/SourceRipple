@@ -1,9 +1,8 @@
 # Contributing to SourceRipple
 
 This is the team's collaboration rulebook. Every member follows it for every change; other
-documents link here instead of repeating it. The product requirements live in
-[`docs/product/MASTER_PRD.md`](docs/product/MASTER_PRD.md) and the task breakdown in
-[`docs/development/`](docs/development/).
+documents link here instead of repeating it. How the system fits together is described in
+[`docs/architecture.md`](docs/architecture.md).
 
 ## 1. Ground rules
 
@@ -25,7 +24,7 @@ cp .env.example .env            # local, ignored by Git
 
 | Branch | Purpose | Created from | Merges into |
 |---|---|---|---|
-| `main` | Production; every merge deploys | — | — |
+| `main` | Production; every merge deploys | - | - |
 | `develop` | Integration | `main` | `main` (release PR) |
 | `feature/p<N>-<slug>` | Planned work for phase N, e.g. `feature/p4-safe-fetch-proxy` | `develop` | `develop` |
 | `fix/<slug>` | Bug fix | `develop` | `develop` |
@@ -63,7 +62,7 @@ Branch names are lowercase, words separated by `-`. One branch covers one issue.
    ```sh
    git push -u origin feature/p4-safe-fetch-proxy
    ```
-7. Open a PR into `develop` using the template (Section 6).
+7. Open a PR into `develop` (Section 6).
 
 ## 4. Remote workflow
 
@@ -115,17 +114,8 @@ The **PR title** uses the same format, because it becomes the squash commit on `
 
 ## 6. Pull requests
 
-The template ([`.github/pull_request_template.md`](.github/pull_request_template.md)) has these
-sections, all required:
-
-| Section | Content |
-|---|---|
-| Summary | What changes and why, in one short paragraph |
-| Phase · PRD IDs | e.g. `Phase 4 · NFR-SEC-1 · U12, U13`, plus `Closes #<issue>` |
-| Changes | Bullet list of the notable changes |
-| Tests | Tests added or changed and how they were run |
-| Evidence | CI link, screenshots, curl output or logs |
-| Checklist | Conventions, rebase, scope, secrets, migrations, docs, reviewer |
+A PR description says what changed and why, lists the notable changes, and says how it was
+tested (CI link, screenshots or logs). Link the issue with `Closes #<issue>` when there is one.
 
 Keep PRs small: one issue, ideally under 400 changed lines excluding generated files and
 lockfiles. Draft PRs are welcome for early feedback.
@@ -134,7 +124,7 @@ lockfiles. Draft PRs are welcome for early feedback.
 
 - Review within one working day. If you cannot, say so and reassign.
 - Reviewers alternate so every member reviews regularly (target: at least 5 reviews each).
-- Check correctness against the PRD IDs, tests (the right layer, meaningful assertions), security
+- Check correctness, tests (the right layer, meaningful assertions), security
   (authorization on every endpoint, no secrets, no SSRF gaps), naming and layering
   (controllers → services → repositories), and that the evidence matches the claim.
 - Use **Request changes** for blocking issues and plain comments for suggestions. Prefix optional

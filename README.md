@@ -1,24 +1,82 @@
 # SourceRipple
 
-**When a webpage changes, SourceRipple shows what changed, which of your projects may depend on
-it, and how connected systems can respond.**
+Know when the pages your software depends on change.
 
-SourceRipple watches the public docs, policies and pages your software relies on, records
-section-level diffs, matches them against dependencies you declare per project, and flags the
-affected projects in a dashboard and by signed webhook. It is open source (Apache-2.0) and runs no
-paid AI.
+**[Live app](https://sourceripple.onrender.com)** ·
+[Cloud Run mirror](https://sourceripple-579425175956.asia-southeast1.run.app) ·
+[API docs](https://sourceripple.onrender.com/swagger-ui.html) ·
+[Docs](docs/) ·
+[Report a bug](https://github.com/khalid999devs/SourceRipple/issues/new)
 
-| Deployment | URL | Notes |
-|---|---|---|
-| Render (primary) | https://sourceripple.onrender.com | Free plan: sleeps after 15 minutes without visits, so the first visit after that takes about a minute |
-| Google Cloud Run | Not deployed | Optional second host; steps in [Deployment](#deployment) |
+Your product leans on pages you don't control: a payment provider's API reference, a partner's
+terms, a feed of platform changes. When one of them changes quietly, you usually find out from a
+failing build or an unhappy customer.
 
-API docs on the live site: [Swagger UI](https://sourceripple.onrender.com/swagger-ui.html).
+SourceRipple watches those pages for you. It keeps a version of every page, works out which section
+changed, matches that section against the parts of your projects that rely on it, and puts the
+impact in front of the right team. It can also tell your own systems through a signed webhook. It
+is open source under Apache-2.0.
+
+> The Render app sleeps after 15 minutes without visits, so the first load can take up to a minute.
+> The Cloud Run mirror wakes in a few seconds.
+
+## See it work
+
+<p align="center">
+  <img src="docs/media/sourceripple-demo.gif" alt="A vendor renames a payment field; SourceRipple detects it, flags two dependent services and sends a signed webhook" width="100%">
+</p>
+
+A vendor renames `customer_id` to `customer_reference` in its payments API docs. SourceRipple picks
+up the change, shows the section diff, flags the two services that rely on it, and delivers a signed
+webhook. Recorded on a local instance against the built-in demo vendor.
+
+## Features
+
+- Watch any public web page or RSS feed, either the whole page or only the sections you care about
+- Scheduled checks, plus a Check now button for an instant check
+- Version history for every source, with a section by section diff of what changed
+- Dependencies that record which service, code component or workflow relies on which section
+- An impact for every dependency on a changed section, with an inbox to investigate, resolve or dismiss it
+- In-app notifications, and signed webhooks (HMAC-SHA256) with retries and a delivery log
+- Organizations, projects and members, with three roles: admin, maintainer and reviewer
+- An admin page to manage users and their roles
+- Safe fetching that blocks private addresses, respects robots.txt and limits size and redirects
+- A REST API with Swagger UI
+- Light and dark themes
+- Prometheus metrics and a ready-made Grafana dashboard
+- A built-in demo vendor and webhook receiver to try the whole flow locally
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/screens/flow/1-dependency.png" alt="Project with a declared dependency"><br><sub><b>1.</b> A project declares that its payment service depends on one section of the vendor docs.</sub></td>
+    <td width="50%"><img src="docs/media/screens/flow/2-vendor-change.png" alt="Vendor docs after the change"><br><sub><b>2.</b> The vendor renames <code>customer_id</code> to <code>customer_reference</code>.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/screens/flow/3-change-detected.png" alt="Watch page showing a detected change"><br><sub><b>3.</b> A check fetches the page and records the run as Changed.</sub></td>
+    <td><img src="docs/media/screens/flow/4-diff-and-ripple.png" alt="Section diff and affected dependencies"><br><sub><b>4.</b> The section diff, and the two dependencies it affects.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/screens/flow/5-impact-triage.png" alt="Impact inbox with review panel"><br><sub><b>5.</b> The team triages the impact, with evidence, a note and history.</sub></td>
+    <td><img src="docs/media/screens/flow/6-webhook-delivery.png" alt="Webhook delivery detail"><br><sub><b>6.</b> The signed webhook delivery, its headers and payload.</sub></td>
+  </tr>
+</table>
+
+### What each role sees
+
+<table>
+  <tr>
+    <td width="33%"><img src="docs/media/screens/roles/admin.png" alt="Admin user management"><br><sub><b>Admin</b> manages every account, its role and whether it is active.</sub></td>
+    <td width="33%"><img src="docs/media/screens/roles/maintainer.png" alt="Maintainer integrations page"><br><sub><b>Maintainer</b> sets up sources, dependencies and webhooks.</sub></td>
+    <td width="33%"><img src="docs/media/screens/roles/reviewer.png" alt="Reviewer integrations page with locked controls"><br><sub><b>Reviewer</b> reads everything and triages impacts; setup controls are locked and say why.</sub></td>
+  </tr>
+</table>
 
 ## Contents
 
 1. [Course topics at a glance](#course-topics-at-a-glance)
-2. [Features and roles](#features-and-roles)
+2. [Roles](#roles)
 3. [Architecture](#architecture)
 4. [Data model](#data-model)
 5. [API](#api)
@@ -28,7 +86,8 @@ API docs on the live site: [Swagger UI](https://sourceripple.onrender.com/swagge
 9. [CI/CD](#cicd)
 10. [Deployment](#deployment)
 11. [Observability](#observability)
-12. [Team, license and notices](#team-license-and-notices)
+12. [Contributing](#contributing)
+13. [Team, license and notices](#team-license-and-notices)
 
 ## Course topics at a glance
 
@@ -38,28 +97,17 @@ API docs on the live site: [Swagger UI](https://sourceripple.onrender.com/swagge
 | REST API | 11 REST controllers under `/api/v1` (14 with the demo, tick and SPA controllers), JSON, Swagger UI | [API](#api) |
 | CRUD | Projects, sources (watches), dependencies, webhooks, members; impact review | [API](#api) |
 | Database and relationships | PostgreSQL 17, 9 Flyway migrations, Spring Data JPA, many-to-many users↔organizations and users↔roles | [Data model](#data-model) |
-| Spring Security and roles | Session login with CSRF, tick token, metrics password; BCrypt; ADMIN, MAINTAINER and REVIEWER | [Features and roles](#features-and-roles) |
+| Spring Security and roles | Session login with CSRF, tick token, metrics password; BCrypt; ADMIN, MAINTAINER and REVIEWER | [Roles](#roles) |
 | Exception handling | One error envelope with a code and request ID from a global handler | [API](#api) |
 | Testing | 36 JUnit 6 and Mockito unit tests, 22 MockMvc and Testcontainers integration tests | [Testing](#testing) |
 | Docker and Compose | Multi-stage `Dockerfile`, non-root, health check; Compose with Postgres, Prometheus and Grafana | [Run locally](#run-locally) |
-| CI/CD | GitHub Actions: tests, Docker build, deploy to Render | [CI/CD](#cicd) |
+| CI/CD | GitHub Actions: tests, Docker build, then parallel deploys to Render and Google Cloud Run | [CI/CD](#cicd) |
 | Observability | Actuator health and info, Prometheus metrics, Grafana dashboard | [Observability](#observability) |
 
-## Features and roles
+## Roles
 
-Core loop: **monitor a URL → version and section diff → match registered dependencies → impact →
-review in the dashboard, by signed webhook, or over the REST API.**
-
-- **Sources:** watch a public page or RSS feed, as a whole or by section. Checks run on a schedule or with **Check now**.
-- **Changes:** each check saves a version; a change shows the before and after of every changed section.
-- **Dependencies:** declare which part of your project (a service, a code component, a workflow) relies on which section.
-- **Impacts:** when a watched section changes, every dependency on it gets an impact in the inbox, to investigate, resolve or dismiss.
-- **Notifications:** signed webhooks with retries and a delivery log.
-- **Workspace:** one organization per maintainer, projects inside it, and members added by email.
-- **Admin:** users and roles, plus the demo controls.
-- **Demo kit:** vendor pages whose version an admin can switch, and a receiver that checks webhook signatures.
-- **Themes:** light by default, dark, or follow the system. One choice covers every page, from the landing page to the app.
-- **Public pages:** the landing page, privacy, terms, and a contact page with the team's email and GitHub profiles.
+Every account has one role. Access is checked on every request, first by organization membership
+and then by role.
 
 | Role | Guideline role | Summary |
 |---|---|---|
@@ -72,6 +120,7 @@ review in the dashboard, by signed webhook, or over the REST API.**
 One layered Spring Boot monolith in one container serves the REST API, the bundled React SPA
 (including the marketing site), the demo kit and the monitoring engine.
 PostgreSQL is the only stateful dependency.
+The full walkthrough, with the check pipeline step by step, is in [docs/architecture.md](docs/architecture.md).
 
 ```mermaid
 flowchart LR
@@ -215,14 +264,30 @@ API keys, the MCP server, the webhook test ping and the admin monitoring endpoin
 
 ## Design patterns
 
-| Pattern | Where | Test | Diagram |
+| Pattern | Where | Test | Class diagram |
 |---|---|---|---|
-| Adapter | `SourceAdapter` ← `HtmlPageAdapter`, `RssFeedAdapter` | `HtmlPageAdapterTest`, `RssFeedAdapterTest` | [pattern-adapter.md](docs/diagrams/pattern-adapter.md) |
-| Factory | `SourceAdapterFactory` | `SourceAdapterFactoryTest` | [pattern-factory.md](docs/diagrams/pattern-factory.md) |
-| Proxy | `SafeFetchProxy` wrapping `OkHttpWebFetcher` | `SafeFetchProxyTest`, `SsrfBlockIT` | [pattern-proxy.md](docs/diagrams/pattern-proxy.md) |
-| Bridge | `ChangeNotification` × `NotificationChannel` | `NotificationDispatcherTest` | [pattern-bridge.md](docs/diagrams/pattern-bridge.md) |
-| Flyweight | `ExtractionRuleSetPool` | `ExtractionRuleSetPoolTest` | [pattern-flyweight.md](docs/diagrams/pattern-flyweight.md) |
-| Singleton | `GlobalFetchLimits` | `GlobalFetchLimitsTest` | [pattern-singleton.md](docs/diagrams/pattern-singleton.md) |
+| Adapter | `SourceAdapter` ← `HtmlPageAdapter`, `RssFeedAdapter` | `HtmlPageAdapterTest`, `RssFeedAdapterTest` | [Adapter](docs/design-patterns.md#adapter) |
+| Factory | `SourceAdapterFactory` | `SourceAdapterFactoryTest` | [Factory](docs/design-patterns.md#factory) |
+| Proxy | `SafeFetchProxy` wrapping `OkHttpWebFetcher` | `SafeFetchProxyTest`, `SsrfBlockIT` | [Proxy](docs/design-patterns.md#proxy) |
+| Bridge | `ChangeNotification` × `NotificationChannel` | `NotificationDispatcherTest` | [Bridge](docs/design-patterns.md#bridge) |
+| Flyweight | `ExtractionRuleSetPool` | `ExtractionRuleSetPoolTest` | [Flyweight](docs/design-patterns.md#flyweight) |
+| Singleton | `GlobalFetchLimits` | `GlobalFetchLimitsTest` | [Singleton](docs/design-patterns.md#singleton) |
+
+Where each pattern sits in one check:
+
+```mermaid
+flowchart LR
+  T[Tick or Check now] --> P[SafeFetchProxy<br/><i>Proxy</i>]
+  P --> L[GlobalFetchLimits<br/><i>Singleton</i>]
+  P --> F[SourceAdapterFactory<br/><i>Factory</i>]
+  F --> A[HTML / RSS adapters<br/><i>Adapter</i>]
+  A --> R[ExtractionRuleSetPool<br/><i>Flyweight</i>]
+  A --> D[Diff and impact matching]
+  D --> N[Notification x channel<br/><i>Bridge</i>]
+  N --> W[Webhook outbox and inbox]
+```
+
+Why each one is there, with a class diagram per pattern: [docs/design-patterns.md](docs/design-patterns.md).
 
 ## Run locally
 
@@ -267,7 +332,7 @@ Demo accounts: the seeder creates `maintainer@demo.local` and `reviewer@demo.loc
 |---|---|---|---|
 | Unit (`unit/`, JUnit 6 + Mockito) | `*Test` | Surefire | `cd backend && ./mvnw test` |
 | Integration and repository (`integration/`, `repository/`, MockMvc + Testcontainers PostgreSQL) | `*IT` | Failsafe | `cd backend && ./mvnw verify` |
-| Frontend gate | — | — | `cd frontend && pnpm lint && pnpm typecheck && pnpm build` |
+| Frontend gate | - | - | `cd frontend && pnpm lint && pnpm typecheck && pnpm build` |
 
 Integration tests need a running Docker daemon. Reports: `backend/target/surefire-reports`,
 `backend/target/failsafe-reports`, coverage in `backend/target/site/jacoco` and `jacoco-it`.
@@ -323,8 +388,6 @@ The backend keeps a small showcase suite, above the course minimum of 20 unit an
 
 </details>
 
-The [test ID tracker](docs/development/PHASE_PLAN.md#test-id-ownership-tracker-prd-14) shows which PRD test IDs still have a test.
-
 **Security headers.** Every page and API response carries:
 - a Content-Security-Policy that allows only this origin and `https://api.github.com` (for the star count);
 - `Referrer-Policy: strict-origin-when-cross-origin`;
@@ -343,7 +406,8 @@ flowchart LR
   PR --> FE[frontend: lint, typecheck, build]
   BE --> DK[docker: build image, compose up, health check]
   FE --> DK
-  DK -->|push to main| DEP[deploy: Render, Cloud Run]
+  DK -->|push to main| R[deploy-render]
+  DK -->|push to main| C[deploy-cloudrun]
 ```
 
 - Branches: `main` (production), `develop` (integration), short-lived work branches.
@@ -351,14 +415,14 @@ flowchart LR
   `backend`, `frontend`, `docker`, conversation resolution, no force pushes, admins included.
   Work reaches `develop` through pull requests that run the same checks. Full rules:
   [CONTRIBUTING.md](CONTRIBUTING.md).
-- Deployment verification: the deploy job polls `/actuator/info` until `git.commit` equals the
-  released SHA.
+- Deploys run only on a push to `main`. After the checks pass, the Render and Cloud Run jobs start
+  together, and each polls `/actuator/info` until `git.commit` equals the released SHA.
 
 ## Deployment
 
-SourceRipple deploys the same Docker image to two free hosts. Only pushes to `main` deploy, through the `deploy-render` and `deploy-cloudrun` jobs in [`ci.yml`](.github/workflows/ci.yml).
+SourceRipple deploys the same Docker image to two free hosts ([full guide](docs/deployment.md)). Only pushes to `main` deploy. After the tests and the Docker build pass, the `deploy-render` and `deploy-cloudrun` jobs in [`ci.yml`](.github/workflows/ci.yml) run in parallel, each against its own database.
 
-**Current status.** Render is live at https://sourceripple.onrender.com. The service follows `main` with Auto-Deploy off, and the GitHub secrets `RENDER_DEPLOY_HOOK_URL` and `TICK_TOKEN` and the variable `RENDER_APP_URL` are set, so `deploy-render` deploys each release merged into `main`. Cloud Run is not deployed.
+**Current status.** Render is live at https://sourceripple.onrender.com. The service follows `main` with Auto-Deploy off, and the GitHub secrets `RENDER_DEPLOY_HOOK_URL` and `TICK_TOKEN` and the variable `RENDER_APP_URL` are set, so `deploy-render` deploys each release merged into `main`. Cloud Run is live at https://sourceripple-579425175956.asia-southeast1.run.app (GCP project `sourceripple-khalid`, region `asia-southeast1`) with a Neon Postgres database in Singapore. Its secrets live in Secret Manager, an hourly Cloud Scheduler job calls the tick endpoint, and `deploy-cloudrun` deploys each release through Workload Identity Federation.
 
 Each job stays skipped until its repository variables exist. After a deploy, the job polls `/actuator/info` until `git.commit` equals the pushed SHA and fails if it never does.
 
@@ -390,7 +454,7 @@ Each job stays skipped until its repository variables exist. After a deploy, the
 
 ### Cloud Run (step by step)
 
-The full commands, which need a GCP project with billing, are in the [deployment runbook](docs/development/guides/operations/deployment-runbook.md#3-cloud-run--neon-khalid--174).
+Every command, with the values used for the live service, is in [docs/deployment.md](docs/deployment.md#google-cloud-run).
 
 1. **Neon:** create a project (Postgres 17). Turn off connection pooling to get the direct host, and use `jdbc:postgresql://<host>/<db>?sslmode=require`.
 2. **GCP APIs:** enable Run, Artifact Registry, IAM Credentials and Cloud Scheduler.
@@ -443,6 +507,20 @@ Spring Boot Actuator exposes `/actuator/health`, `/actuator/info` and `/actuator
 with a provisioned **SourceRipple Overview** dashboard: checks by outcome, fetch latency, changes,
 impacts, reviews, webhook deliveries, due and failing sources, HTTP traffic, JVM and connection
 pool panels.
+
+## Contributing
+
+SourceRipple started as a university project, but it is a working tool and we would love to see it
+grow. Bug reports, small fixes and new ideas are all welcome.
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) for branch names, commit style and review rules.
+- For anything bigger than a small fix, open an issue first so we can agree on the approach.
+- Ideas we would be glad to get help with: more source types such as JSON APIs and PDFs, Slack and
+  email channels, smarter section matching, and translations of the web app.
+- Before opening a pull request, run `cd backend && ./mvnw verify` and
+  `cd frontend && pnpm lint && pnpm typecheck`.
+
+If SourceRipple saved you from a surprise breaking change, a star on the repository helps others find it.
 
 ## Team, license and notices
 

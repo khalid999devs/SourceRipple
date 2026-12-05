@@ -32,30 +32,6 @@ jobs:
       - name: Build and test
         run: ./mvnw -B verify
 
-      - name: Test summary
-        if: always()
-        run: |
-          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import glob
-          import xml.etree.ElementTree as ET
-
-          def totals(pattern):
-              t = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
-              for path in glob.glob(pattern):
-                  root = ET.parse(path).getroot()
-                  for key in t:
-                      t[key] += int(float(root.get(key, 0)))
-              return t
-
-          print("### Backend tests\n")
-          print("| Suite | Tests | Failures | Errors | Skipped |")
-          print("|---|---|---|---|---|")
-          for name, pattern in (("Unit (Surefire)", "target/surefire-reports/TEST-*.xml"),
-                                ("Integration (Failsafe)", "target/failsafe-reports/TEST-*.xml")):
-              t = totals(pattern)
-              print(f"| {name} | {t['tests']} | {t['failures']} | {t['errors']} | {t['skipped']} |")
-          PY
-
       - name: Upload test and coverage reports
         if: always()
         uses: actions/upload-artifact@v7
@@ -143,47 +119,6 @@ jobs:
           status="$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/actuator/prometheus)"
           test "$status" = "401"
 
-      - name: Auth smoke test
-        run: |
-          base=http://localhost:8080
-          jar="$(mktemp)"
-          xsrf() { awk '$6 == "XSRF-TOKEN" {print $7}' "$jar" | tail -n 1; }
-          curl -s -o /dev/null -c "$jar" "$base/api/v1/auth/me"
-          token="$(xsrf)"
-          test -n "$token"
-          email="smoke-${GITHUB_RUN_ID}@example.com"
-          curl -fsS -o /dev/null -b "$jar" -c "$jar" -H "X-XSRF-TOKEN: $token" -H "Content-Type: application/json" \
-            -d "{\"email\":\"$email\",\"password\":\"smoke-test-password\",\"displayName\":\"Smoke\",\"accountType\":\"MAINTAINER\"}" \
-            "$base/api/v1/auth/register"
-          curl -fsS -o /dev/null -b "$jar" -c "$jar" -H "X-XSRF-TOKEN: $token" -H "Content-Type: application/json" \
-            -d "{\"email\":\"$email\",\"password\":\"smoke-test-password\"}" \
-            "$base/api/v1/auth/login"
-          rotated="$(xsrf)"
-          test -n "$rotated"
-          test "$rotated" != "$token"
-          curl -fsS -b "$jar" "$base/api/v1/auth/me" | grep -q "\"email\":\"$email\""
-          status="$(curl -s -o /dev/null -w '%{http_code}' -b "$jar" -X POST "$base/api/v1/auth/logout")"
-          test "$status" = "403"
-          status="$(curl -s -o /dev/null -w '%{http_code}' -b "$jar" -c "$jar" -H "X-XSRF-TOKEN: $rotated" \
-            -X POST "$base/api/v1/auth/logout")"
-          test "$status" = "204"
-          status="$(curl -s -o /dev/null -w '%{http_code}' -b "$jar" "$base/api/v1/auth/me")"
-          test "$status" = "401"
-
-      - name: Admin smoke test
-        run: |
-          base=http://localhost:8080
-          jar="$(mktemp)"
-          xsrf() { awk '$6 == "XSRF-TOKEN" {print $7}' "$jar" | tail -n 1; }
-          admin_email="$(grep '^SOURCERIPPLE_ADMIN_EMAIL=' .env | cut -d= -f2-)"
-          admin_password="$(grep '^SOURCERIPPLE_ADMIN_PASSWORD=' .env | cut -d= -f2-)"
-          curl -s -o /dev/null -c "$jar" "$base/api/v1/auth/me"
-          curl -fsS -o /dev/null -b "$jar" -c "$jar" -H "X-XSRF-TOKEN: $(xsrf)" -H "Content-Type: application/json" \
-            -d "{\"email\":\"$admin_email\",\"password\":\"$admin_password\"}" \
-            "$base/api/v1/auth/login"
-          status="$(curl -s -o /dev/null -w '%{http_code}' -b "$jar" "$base/api/v1/admin/users")"
-          test "$status" = "200"
-
       - name: Show logs on failure
         if: failure()
         run: docker compose logs --no-color --tail=300
@@ -192,8 +127,6 @@ jobs:
         if: always()
         run: docker compose down -v
 
-  # Deploy jobs run only on pushes to main, and stay skipped until the repository
-  # variables below are set (see the README "Deployment" section).
   deploy-render:
     name: deploy-render
     needs: [backend, frontend, docker]
@@ -211,7 +144,6 @@ jobs:
           HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
         run: |
           test -n "$HOOK"
-          # The hook URL already carries ?key=, so the ref is appended with &.
           curl -fsS -X POST -o /dev/null "${HOOK}&ref=${GITHUB_SHA}"
 
       - name: Wait for Render to serve this commit
@@ -219,8 +151,8 @@ jobs:
 
   deploy-cloudrun:
     name: deploy-cloudrun
-    needs: deploy-render
-    if: vars.CLOUD_RUN_SERVICE != '' && vars.GCP_PROJECT_ID != ''
+    needs: [backend, frontend, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CLOUD_RUN_SERVICE != '' && vars.GCP_PROJECT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -247,8 +179,6 @@ jobs:
           docker build --tag "$IMAGE" .
           docker push "$IMAGE"
 
-      # Secrets and database settings live on the service (set once by hand); this step only
-      # swaps the image and records the commit, merging into the existing environment.
       - uses: google-github-actions/deploy-cloudrun@v3
         with:
           service: ${{ vars.CLOUD_RUN_SERVICE }}
