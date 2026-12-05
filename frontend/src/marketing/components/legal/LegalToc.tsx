@@ -1,4 +1,7 @@
-import { Link, useLocation } from 'react-router';
+import { useMemo } from 'react';
+import { Link } from 'react-router';
+
+import { useActiveSection } from '@/marketing/hooks/useActiveSection';
 
 export interface LegalSection {
   id: string;
@@ -16,8 +19,8 @@ interface LegalTocProps {
 }
 
 export function LegalToc({ path, sections }: LegalTocProps) {
-  const { hash } = useLocation();
-  const active = sections.find((section) => `#${section.id}` === hash)?.id ?? sections[0]?.id;
+  const ids = useMemo(() => sections.map((section) => section.id), [sections]);
+  const active = useActiveSection(ids);
 
   return (
     <nav className="toc" aria-label="On this page">
