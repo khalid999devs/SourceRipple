@@ -219,8 +219,8 @@ jobs:
 
   deploy-cloudrun:
     name: deploy-cloudrun
-    needs: deploy-render
-    if: vars.CLOUD_RUN_SERVICE != '' && vars.GCP_PROJECT_ID != ''
+    needs: [backend, frontend, docker]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CLOUD_RUN_SERVICE != '' && vars.GCP_PROJECT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
