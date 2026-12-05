@@ -27,3 +27,7 @@ pnpm-debug.log*
 
 *.log
 coverage/
+
+docs/product/
+test-results/
+playwright-report/
