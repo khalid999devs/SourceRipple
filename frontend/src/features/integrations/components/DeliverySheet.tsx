@@ -90,7 +90,13 @@ export function DeliverySheet({ delivery, webhook, close, previous, next }: Deli
                 <p className="mt-0.5 font-mono text-xs">{delivery.changeId}</p>
               </div>
               <Button asChild variant="secondary" size="sm">
-                <Link to={`/app/changes/${encodeURIComponent(delivery.changeId)}`}>
+                <Link
+                  to={
+                    webhook?.projectId
+                      ? `/app/changes/${encodeURIComponent(delivery.changeId)}?project=${encodeURIComponent(webhook.projectId)}`
+                      : `/app/changes/${encodeURIComponent(delivery.changeId)}`
+                  }
+                >
                   Open change
                   <ArrowUpRight aria-hidden="true" />
                 </Link>

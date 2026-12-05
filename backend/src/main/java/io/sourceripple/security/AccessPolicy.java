@@ -56,6 +56,7 @@ public class AccessPolicy {
     public void requireOwner(UUID organizationId) {
         AuthenticatedUser user = currentUser();
         requireMembership(organizationId, user);
+        requireRole(user, RoleName.MAINTAINER);
 
         if (!organizations.existsByIdAndOwnerId(organizationId, user.getId())) {
             throw new ForbiddenException("Only the organization owner can do this.");

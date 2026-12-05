@@ -130,6 +130,9 @@ sourceripple:
     login:
       requests: 10
       window: 15m
+    register:
+      requests: 5
+      window: 15m
     preview:
       requests: 10
       window: 1m

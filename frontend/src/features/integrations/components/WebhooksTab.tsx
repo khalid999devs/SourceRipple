@@ -85,7 +85,7 @@ export function WebhooksTab({
   onSelectDelivery,
 }: WebhooksTabProps) {
   const [chosenWebhookId, setChosenWebhookId] = useState<string>('');
-  const [deliveryPage, setDeliveryPage] = useState(0);
+  const [pagination, setPagination] = useState({ webhookId: '', page: 0 });
   const [createOpen, setCreateOpen] = useState(false);
   const [createdSecret, setCreatedSecret] = useState<WebhookEndpoint | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<WebhookEndpoint | null>(null);
@@ -95,8 +95,10 @@ export function WebhooksTab({
   const testWebhook = useTestWebhook();
 
   const activeWebhook = webhooks.find((item) => item.id === chosenWebhookId) ?? webhooks[0] ?? null;
+  const activeWebhookId = activeWebhook?.id ?? '';
+  const deliveryPage = pagination.webhookId === activeWebhookId ? pagination.page : 0;
 
-  const deliveries = useQuery(webhookDeliveriesQuery(activeWebhook?.id ?? '', deliveryPage, 20));
+  const deliveries = useQuery(webhookDeliveriesQuery(activeWebhookId, deliveryPage, 20));
   const deliveryRows = deliveries.data?.items ?? [];
   const selectedIndex = deliveryRows.findIndex((row) => row.id === selectedDeliveryId);
   const selectedDelivery = selectedIndex >= 0 ? deliveryRows[selectedIndex] : null;
@@ -256,7 +258,7 @@ export function WebhooksTab({
                     type="button"
                     onClick={() => {
                       setChosenWebhookId(hook.id);
-                      setDeliveryPage(0);
+                      setPagination({ webhookId: hook.id, page: 0 });
                       onSelectDelivery(undefined);
                     }}
                     className="min-w-0 flex-1 text-left"
@@ -362,7 +364,9 @@ export function WebhooksTab({
                   page={deliveryPage}
                   size={20}
                   totalItems={deliveries.data?.totalItems ?? 0}
-                  onPageChange={setDeliveryPage}
+                  onPageChange={(nextPage) =>
+                    setPagination({ webhookId: activeWebhookId, page: nextPage })
+                  }
                   label="Webhook deliveries"
                   selected={selectedDeliveryId ?? undefined}
                   empty={

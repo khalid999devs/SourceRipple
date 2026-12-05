@@ -14,6 +14,7 @@ import {
 import { projectsKeys } from '@/features/projects/api';
 import { api } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
+import { usePreferencesStore } from '@/stores/preferences-store';
 
 type Project = components['schemas']['ProjectResponse'];
 type EditorMode = 'create' | 'edit' | 'archive';
@@ -32,6 +33,8 @@ export function ProjectEditor({
   const [name, setName] = useState(project?.name ?? '');
   const [description, setDescription] = useState(project?.description ?? '');
   const client = useQueryClient();
+  const activeProjectId = usePreferencesStore((state) => state.activeProjectId);
+  const setActiveProject = usePreferencesStore((state) => state.setActiveProject);
   const archive = mode === 'archive';
   const label = archive ? 'Archive project' : mode === 'edit' ? 'Edit project' : 'New project';
   const save = useMutation({
@@ -49,6 +52,9 @@ export function ProjectEditor({
       }
     },
     async onSuccess() {
+      if (archive && project?.id && project.id === activeProjectId) {
+        setActiveProject(null);
+      }
       await client.invalidateQueries({ queryKey: projectsKeys.all });
       onClose();
     },

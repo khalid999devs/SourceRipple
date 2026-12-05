@@ -15,6 +15,7 @@ import io.sourceripple.repository.WatchRepository;
 import io.sourceripple.security.AccessPolicy;
 import io.sourceripple.service.watch.WatchHistoryService;
 import java.time.Clock;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
@@ -57,7 +58,7 @@ public class DependencyService {
         Watch watch = watches.findInProjectForUpdate(projectId, request.watchId())
                 .orElseThrow(() -> new NotFoundException("The watch was not found in this project."));
 
-        validate(watch, request, null);
+        validate(watch, request, null, true);
         Dependency dependency = new Dependency(watch, request.sectionKey(), request.objectType(), request.externalId().strip(),
                 request.displayName().strip(), trimmed(request.description()), request.metadata(),
                 !Boolean.FALSE.equals(request.active()), clock.instant());
@@ -89,7 +90,8 @@ public class DependencyService {
             throw new ConflictException(ErrorCode.INVALID_TRANSITION, "A dependency cannot be moved to another watch.");
         }
 
-        validate(watch, request, dependencyId);
+        boolean sectionChanged = !Objects.equals(dependency.getSectionKey(), request.sectionKey());
+        validate(watch, request, dependencyId, sectionChanged);
         boolean active = request.active() == null ? dependency.isActive() : request.active();
         dependency.update(request.sectionKey(), request.objectType(), request.externalId().strip(),
                 request.displayName().strip(), trimmed(request.description()), request.metadata(), active);
@@ -103,13 +105,13 @@ public class DependencyService {
         dependencies.delete(dependencies.findByIdForUpdate(dependencyId).orElseThrow(DependencyService::notFound));
     }
 
-    private void validate(Watch watch, DependencyRequest request, UUID excludedId) {
+    private void validate(Watch watch, DependencyRequest request, UUID excludedId, boolean checkSection) {
         if (request.metadata() != null && json.writeValueAsBytes(request.metadata()).length > MAX_METADATA_BYTES) {
             throw new BadRequestException(ErrorCode.VALIDATION_FAILED, "Metadata must fit in 4 KB.");
         }
 
         String section = request.sectionKey();
-        if (section != null && !history.hasLatestSection(watch.getSource().getId(), section)) {
+        if (checkSection && section != null && !history.hasLatestSection(watch.getSource().getId(), section)) {
             throw new UnprocessableException(ErrorCode.SECTION_NOT_FOUND, "The section was not found in the latest version.");
         }
         if (dependencies.duplicate(watch.getId(), section, request.externalId().strip(), excludedId)) {

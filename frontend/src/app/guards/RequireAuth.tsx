@@ -14,7 +14,7 @@ export function RequireAuth() {
   if (isPending) {
     return <RouteFallback />;
   }
-  if (isError) {
+  if (isError && !me) {
     throw error;
   }
   if (!me) {

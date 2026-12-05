@@ -1,15 +1,28 @@
 spring:
+  config:
+    import: optional:file:../.env[.properties]
   datasource:
-    url: jdbc:postgresql://localhost:5432/sourceripple
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:sourceripple}}
+    username: ${SPRING_DATASOURCE_USERNAME:${POSTGRES_USER:sourceripple}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${POSTGRES_PASSWORD:dev-db-password}}
 
 logging:
   level:
     io.sourceripple: DEBUG
 
 sourceripple:
+  tick-token: ${SOURCERIPPLE_TICK_TOKEN:dev-tick-token}
+  admin:
+    email: ${SOURCERIPPLE_ADMIN_EMAIL:admin@example.com}
+    password: ${SOURCERIPPLE_ADMIN_PASSWORD:dev-admin-password}
+  metrics:
+    username: ${SOURCERIPPLE_METRICS_USERNAME:metrics}
+    password: ${SOURCERIPPLE_METRICS_PASSWORD:dev-metrics-password}
   watches:
     min-interval-hours: ${SOURCERIPPLE_MIN_INTERVAL_HOURS:1}
   fetch:
     allow-private-targets: ${SOURCERIPPLE_FETCH_ALLOW_PRIVATE_TARGETS:true}
   demo:
     enabled: ${SOURCERIPPLE_DEMO_ENABLED:true}
+    webhook-secret: ${SOURCERIPPLE_DEMO_WEBHOOK_SECRET:dev-demo-webhook-secret}
+    user-password: ${SOURCERIPPLE_DEMO_USER_PASSWORD:dev-demo-user-password}

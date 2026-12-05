@@ -22,8 +22,9 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/overlay/dropdown-menu';
 import { useMe } from '@/features/auth/api';
+import { changesKeys } from '@/features/changes/api';
 import { impactsKeys, isOpenImpact, projectImpacts } from '@/features/impacts/api';
-import { projectWatches } from '@/features/projects/api';
+import { projectsKeys, projectWatches } from '@/features/projects/api';
 import { useProjectScope } from '@/features/projects/useProjectScope';
 import { hasRole } from '@/lib/roles';
 
@@ -187,6 +188,8 @@ function DependencyTable({ projectId, projects, setProject, canEdit, view }: Tab
       await Promise.all([
         client.invalidateQueries({ queryKey: dependenciesKeys.all }),
         client.invalidateQueries({ queryKey: impactsKeys.all }),
+        client.invalidateQueries({ queryKey: projectsKeys.all }),
+        client.invalidateQueries({ queryKey: changesKeys.all }),
       ]);
       setDeleting(undefined);
     },

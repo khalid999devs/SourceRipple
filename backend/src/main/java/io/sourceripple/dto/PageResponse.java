@@ -12,7 +12,10 @@ public record PageResponse<T>(List<T> items, int page, int size, long totalItems
     public static final int MAX_SIZE = 100;
 
     public static Pageable request(int page, int size, Sort sort) {
-        return PageRequest.of(Math.max(page, 0), Math.clamp(size, 1, MAX_SIZE), sort);
+        int clampedSize = Math.clamp(size, 1, MAX_SIZE);
+        int maxPage = Integer.MAX_VALUE / clampedSize;
+        int clampedPage = Math.clamp(page, 0, maxPage);
+        return PageRequest.of(clampedPage, clampedSize, sort);
     }
 
     public static <E, T> PageResponse<T> from(Page<E> page, Function<E, T> mapper) {

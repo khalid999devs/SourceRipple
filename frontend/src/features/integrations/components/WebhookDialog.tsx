@@ -82,17 +82,21 @@ export function WebhookCreateDialog({
     }
 
     setValidationError(null);
-    const created = await createWebhook.mutateAsync({
-      projectId: effectiveProjectId,
-      url: trimmedUrl,
-      eventTypes: events,
-      secret: trimmedSecret || undefined,
-    });
-    setUrl('');
-    setSecret('');
-    setEvents([...WEBHOOK_EVENTS]);
-    onOpenChange(false);
-    onCreated(created);
+    try {
+      const created = await createWebhook.mutateAsync({
+        projectId: effectiveProjectId,
+        url: trimmedUrl,
+        eventTypes: events,
+        secret: trimmedSecret || undefined,
+      });
+      setUrl('');
+      setSecret('');
+      setEvents([...WEBHOOK_EVENTS]);
+      onOpenChange(false);
+      onCreated(created);
+    } catch {
+      return;
+    }
   }
 
   return (
