@@ -13,7 +13,7 @@ const flags = {
    */
   adminMonitoring: false,
   /** The privacy and terms pages and every link to them. */
-  legalPages: false,
+  legalPages: true,
   /** Creating and switching organizations; a new maintainer gets one workspace automatically. */
   multipleOrganizations: false,
   /** The ⌘K command palette, the search box that opens it and every keyboard shortcut. */
