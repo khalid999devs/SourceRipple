@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 import { Badge } from '@/components/ui/display/badge';
 import { LegalToc } from '@/marketing/components/legal/LegalToc';
 import { PageMeta } from '@/marketing/components/PageMeta';
@@ -78,8 +80,11 @@ export function TermsPage() {
 
         <h2 id="contact">Contact</h2>
         <p>
-          For questions regarding these terms, open an issue on GitHub or use the security contact
-          in SECURITY.md for anything sensitive.
+          Questions about these terms? Reach us on the{' '}
+          <Link to="/contact" className="link">
+            contact page
+          </Link>
+          . Report security issues privately as described in SECURITY.md.
         </p>
       </article>
     </div>
