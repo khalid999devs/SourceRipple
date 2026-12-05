@@ -42,7 +42,7 @@ API docs on the live site: [Swagger UI](https://sourceripple.onrender.com/swagge
 | Exception handling | One error envelope with a code and request ID from a global handler | [API](#api) |
 | Testing | 36 JUnit 6 and Mockito unit tests, 22 MockMvc and Testcontainers integration tests | [Testing](#testing) |
 | Docker and Compose | Multi-stage `Dockerfile`, non-root, health check; Compose with Postgres, Prometheus and Grafana | [Run locally](#run-locally) |
-| CI/CD | GitHub Actions: tests, Docker build, dependency review, deploy to Render | [CI/CD](#cicd) |
+| CI/CD | GitHub Actions: tests, Docker build, deploy to Render | [CI/CD](#cicd) |
 | Observability | Actuator health and info, Prometheus metrics, Grafana dashboard | [Observability](#observability) |
 
 ## Features and roles
