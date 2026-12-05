@@ -1,11 +1,17 @@
-import { Link, useLocation } from 'react-router';
-
 import { Badge } from '@/components/ui/display/badge';
+import { LegalToc } from '@/marketing/components/legal/LegalToc';
 import { PageMeta } from '@/marketing/components/PageMeta';
 
-export function TermsPage() {
-  const { hash } = useLocation();
+const SECTIONS = [
+  { id: 'acceptance', label: 'Acceptance of terms' },
+  { id: 'acceptable-use', label: 'Acceptable use' },
+  { id: 'public-preview', label: 'Public preview & SLA' },
+  { id: 'intellectual-property', label: 'Intellectual property' },
+  { id: 'termination', label: 'Termination' },
+  { id: 'contact', label: 'Contact' },
+];
 
+export function TermsPage() {
   return (
     <div className="m-wrap legal">
       <PageMeta
@@ -13,57 +19,7 @@ export function TermsPage() {
         description="Acceptable use and public preview terms for SourceRipple."
         path="/terms"
       />
-      <nav className="toc" aria-label="On this page">
-        <span className="toc-label">On this page</span>
-        <Link
-          to={{ pathname: '/terms', hash: '#acceptance' }}
-          className={hash === '#acceptance' || !hash ? 'is-active' : undefined}
-          aria-current={hash === '#acceptance' || !hash ? 'true' : undefined}
-        >
-          Acceptance of terms
-        </Link>
-        <Link
-          to={{ pathname: '/terms', hash: '#acceptable-use' }}
-          className={hash === '#acceptable-use' ? 'is-active' : undefined}
-          aria-current={hash === '#acceptable-use' ? 'true' : undefined}
-        >
-          Acceptable use
-        </Link>
-        <Link
-          to={{ pathname: '/terms', hash: '#public-preview' }}
-          className={hash === '#public-preview' ? 'is-active' : undefined}
-          aria-current={hash === '#public-preview' ? 'true' : undefined}
-        >
-          Public preview &amp; SLA
-        </Link>
-        <Link
-          to={{ pathname: '/terms', hash: '#intellectual-property' }}
-          className={hash === '#intellectual-property' ? 'is-active' : undefined}
-          aria-current={hash === '#intellectual-property' ? 'true' : undefined}
-        >
-          Intellectual property
-        </Link>
-        <Link
-          to={{ pathname: '/terms', hash: '#termination' }}
-          className={hash === '#termination' ? 'is-active' : undefined}
-          aria-current={hash === '#termination' ? 'true' : undefined}
-        >
-          Termination
-        </Link>
-        <Link
-          to={{ pathname: '/terms', hash: '#contact' }}
-          className={hash === '#contact' ? 'is-active' : undefined}
-          aria-current={hash === '#contact' ? 'true' : undefined}
-        >
-          Contact
-        </Link>
-        <div className="toc-switch">
-          <Link to="/privacy">Privacy</Link>
-          <Link to="/terms" className="is-on" aria-current="page">
-            Terms
-          </Link>
-        </div>
-      </nav>
+      <LegalToc path="/terms" sections={SECTIONS} />
 
       <article className="doc">
         <h1>Terms</h1>
