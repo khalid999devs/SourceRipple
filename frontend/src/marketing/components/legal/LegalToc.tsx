@@ -11,6 +11,7 @@ export interface LegalSection {
 const LEGAL_PAGES = [
   { label: 'Privacy', path: '/privacy' },
   { label: 'Terms', path: '/terms' },
+  { label: 'Contact', path: '/contact' },
 ] as const;
 
 interface LegalTocProps {
