@@ -60,6 +60,7 @@ export function MarketingMenu({ stars, signedIn }: { stars: number | null; signe
           <a href={`${REPO_URL}#readme`} target="_blank" rel="noreferrer">
             Docs
           </a>
+          <Link to="/contact">Contact</Link>
           <a href={REPO_URL} target="_blank" rel="noreferrer">
             <GitHubIcon />
             GitHub
