@@ -1,12 +1,17 @@
 import { Mail } from 'lucide-react';
 
 import { CopyButton } from '@/components/shared/data/CopyButton';
+import { GitHubIcon } from '@/marketing/components/GitHubStars';
 import { LegalToc } from '@/marketing/components/legal/LegalToc';
+import { TEAM } from '@/marketing/components/legal/team';
 import { PageMeta } from '@/marketing/components/PageMeta';
 
 const CONTACT_EMAIL = 'khalidahammeduzzal@gmail.com';
 
-const SECTIONS = [{ id: 'email', label: 'Email' }];
+const SECTIONS = [
+  { id: 'email', label: 'Email' },
+  { id: 'team', label: 'Team' },
+];
 
 export function ContactPage() {
   return (
@@ -34,6 +39,30 @@ export function ContactPage() {
           </a>
           <CopyButton value={CONTACT_EMAIL} />
         </div>
+
+        <h2 id="team">Team</h2>
+        <p>Three of us build SourceRipple. Find each of us on GitHub.</p>
+        <ul className="team-grid">
+          {TEAM.map((member) => (
+            <li key={member.github}>
+              <span className="team-avatar" aria-hidden="true">
+                {member.name
+                  .split(' ')
+                  .map((part) => part[0])
+                  .join('')}
+              </span>
+              <div className="team-name">
+                <strong>{member.name}</strong>
+                <span>{member.role}</span>
+              </div>
+              <p>{member.focus}</p>
+              <a href={`https://github.com/${member.github}`} target="_blank" rel="noreferrer">
+                <GitHubIcon />
+                <span className="mono">{member.github}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </article>
     </div>
   );
