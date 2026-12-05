@@ -72,7 +72,7 @@ Branch names are lowercase, words separated by `-`. One branch covers one issue.
 2. CI runs `backend`, `frontend` and `docker`. All three must pass.
 3. At least one approving review from another member. New commits dismiss earlier approvals.
 4. Resolve every conversation.
-5. **Squash-merge.** The squash commit title is the PR title. The branch is deleted automatically.
+5. **Squash-merge.** The squash commit title is the PR title. Delete the branch after the merge.
 
 **Release PR (`develop` → `main`)**
 
@@ -134,23 +134,26 @@ lockfiles. Draft PRs are welcome for early feedback.
 
 ## 8. Branch protection (GitHub settings)
 
-Applied to both `main` and `develop` under **Settings → Branches** (or an equivalent ruleset):
+`main` is protected under **Settings → Branches**:
 
-| Setting | `main` | `develop` |
-|---|---|---|
-| Require a pull request before merging | on | on |
-| Required approvals | 1 | 1 |
-| Dismiss stale approvals when new commits are pushed | on | on |
-| Require status checks: `backend`, `frontend`, `docker` | on | on |
-| Require branches to be up to date before merging | on | off |
-| Require conversation resolution | on | on |
-| Require linear history | off (release merge commits) | on |
-| Allow force pushes | off | off |
-| Allow deletions | off | off |
-| Do not allow bypassing the above settings (admins included) | on | on |
+| Setting | `main` |
+|---|---|
+| Require a pull request before merging | on |
+| Required approvals | 1 |
+| Dismiss stale approvals when new commits are pushed | on |
+| Require status checks: `backend`, `frontend`, `docker` | on |
+| Require branches to be up to date before merging | off |
+| Require conversation resolution | on |
+| Require linear history | off (release merge commits) |
+| Allow force pushes | off |
+| Allow deletions | off |
+| Do not allow bypassing the above settings (admins included) | on |
 
-Repository settings: allow squash merging and merge commits, disable rebase merging, and enable
-**Automatically delete head branches**.
+`develop` has no GitHub protection rule. It is guarded by the pre-push hook and the ground rules
+in Section 1, and its pull requests run the same checks.
+
+Repository settings: squash merging and merge commits are allowed, rebase merging is disabled.
+Merged head branches are deleted by hand.
 
 ## 9. When something goes wrong
 
@@ -172,5 +175,5 @@ Repository settings: allow squash merging and merge commits, disable rebase merg
 
 **A mistake reached `develop` or `main`**
 
-Open a `fix:` PR (for example a `git revert` of the commit) through the normal process. History on protected branches is never
+Open a `fix:` PR (for example a `git revert` of the commit) through the normal process. History on `main` and `develop` is never
 rewritten.
