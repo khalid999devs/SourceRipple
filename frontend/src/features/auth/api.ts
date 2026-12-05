@@ -5,6 +5,7 @@ import { api } from '@/lib/api/client';
 import { CSRF_HEADER, csrfToken } from '@/lib/api/csrf';
 import type { components } from '@/lib/api/schema';
 import { setSessionHint } from '@/lib/session-hint';
+import { usePreferencesStore } from '@/stores/preferences-store';
 
 export type Me = components['schemas']['MeResponse'];
 export type LoginRequest = components['schemas']['LoginRequest'];
@@ -83,6 +84,11 @@ export function useLogout() {
     mutationFn: logout,
     onSuccess: () => {
       setSessionHint(false);
+      usePreferencesStore.setState({
+        activeOrganizationId: null,
+        activeProjectId: null,
+        inboxFilters: {},
+      });
       // A full reload drops every cached query and in-memory state from the old session.
       window.location.replace('/login');
     },
