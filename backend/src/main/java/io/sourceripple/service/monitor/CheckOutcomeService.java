@@ -93,6 +93,10 @@ public class CheckOutcomeService {
                     case CHANGED -> RunOutcome.CHANGED;
                 };
 
+        if (work.trigger() == RunTrigger.MANUAL) {
+            recoverWatches(source, now);
+        }
+
         if (result != null && result.changeEventId() != null) {
             List<Impact> created = impacts.createImpacts(
                     result.changeEventId(), source.getId(), result.changedSections());
@@ -108,9 +112,6 @@ public class CheckOutcomeService {
 
         if (result != null && result.storedVersion()) {
             retention.prune(source.getId());
-        }
-        if (work.trigger() == RunTrigger.MANUAL) {
-            recoverWatches(source, now);
         }
 
         Instant next = source.getCheckIntervalSeconds() == null
