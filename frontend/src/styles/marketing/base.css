@@ -584,6 +584,33 @@
       font-weight: 500;
     }
 
+    .contact-mail {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 20px;
+      padding: 14px 14px 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-1);
+      color: var(--fg-muted);
+    }
+
+    .contact-mail a {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      font-size: 14px;
+      color: var(--fg);
+      text-overflow: ellipsis;
+      text-decoration: none;
+    }
+
+    .contact-mail a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
     @media (max-width: 720px) {
       .legal {
         grid-template-columns: 1fr;
