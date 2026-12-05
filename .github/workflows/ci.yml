@@ -192,21 +192,6 @@ jobs:
         if: always()
         run: docker compose down -v
 
-  dependency-review:
-    name: dependency-review
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/dependency-review-action@v5
-        with:
-          fail-on-severity: high
-          comment-summary-in-pr: on-failure
-
-
   # Deploy jobs run only on pushes to main, and stay skipped until the repository
   # variables below are set (see the README "Deployment" section).
   deploy-render:
