@@ -8,6 +8,10 @@ section-level diffs, matches them against dependencies you declare per project, 
 affected projects in a dashboard and by signed webhook. It is open source (Apache-2.0) and runs no
 paid AI.
 
+![A vendor renames a payment field, SourceRipple detects it, flags the affected services and sends a signed webhook](docs/media/sourceripple-demo.gif)
+
+<sub>Recorded on a local instance against the built-in demo vendor.</sub>
+
 | Deployment | URL | Notes |
 |---|---|---|
 | Render (primary) | https://sourceripple.onrender.com | Free plan: sleeps after 15 minutes without visits, so the first visit after that takes about a minute |
