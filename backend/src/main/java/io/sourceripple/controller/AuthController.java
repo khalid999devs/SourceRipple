@@ -1,11 +1,15 @@
 package io.sourceripple.controller;
 
+import io.sourceripple.config.SourceRippleProperties;
 import io.sourceripple.dto.auth.LoginRequest;
 import io.sourceripple.dto.auth.MeOrganization;
 import io.sourceripple.dto.auth.MeResponse;
 import io.sourceripple.dto.auth.RegisterRequest;
 import io.sourceripple.dto.auth.UserResponse;
+import io.sourceripple.exception.ErrorCode;
+import io.sourceripple.exception.RateLimitedException;
 import io.sourceripple.security.AuthenticatedUser;
+import io.sourceripple.security.RateLimiter;
 import io.sourceripple.security.SessionAuthenticator;
 import io.sourceripple.service.auth.AuthService;
 import io.sourceripple.service.organization.OrganizationService;
@@ -28,18 +32,37 @@ public class AuthController {
     private final AuthService authService;
     private final SessionAuthenticator sessionAuthenticator;
     private final OrganizationService organizations;
+    private final RateLimiter rateLimiter;
+    private final SourceRippleProperties.Limit registerLimit;
 
     public AuthController(
-            AuthService authService, SessionAuthenticator sessionAuthenticator, OrganizationService organizations) {
+            AuthService authService,
+            SessionAuthenticator sessionAuthenticator,
+            OrganizationService organizations,
+            RateLimiter rateLimiter,
+            SourceRippleProperties properties) {
         this.authService = authService;
         this.sessionAuthenticator = sessionAuthenticator;
         this.organizations = organizations;
+        this.rateLimiter = rateLimiter;
+        this.registerLimit = properties.rateLimit().register();
     }
 
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
+    public ResponseEntity<UserResponse> register(
+            @Valid @RequestBody RegisterRequest request, HttpServletRequest httpRequest) {
+        limitRegistrations(httpRequest.getRemoteAddr());
         UserResponse user = authService.register(request);
         return ResponseEntity.created(URI.create("/api/v1/auth/me")).body(user);
+    }
+
+    private void limitRegistrations(String clientAddress) {
+        rateLimiter
+                .tryAcquire("register:ip:" + clientAddress, registerLimit.requests(), registerLimit.window())
+                .ifPresent(wait -> {
+                    throw new RateLimitedException(
+                            ErrorCode.RATE_LIMITED, "Too many registration attempts. Try again later.", wait);
+                });
     }
 
     @PostMapping("/login")

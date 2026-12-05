@@ -83,6 +83,10 @@ public abstract class AbstractIntegrationTest {
     protected ResultActions register(String email, String password, String accountType) throws Exception {
         return mvc.perform(post("/api/v1/auth/register")
                 .with(xsrf())
+                .with(request -> {
+                    request.setRemoteAddr(randomAddress());
+                    return request;
+                })
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
                         {"email": "%s", "password": "%s", "displayName": "Test User", "accountType": "%s"}
