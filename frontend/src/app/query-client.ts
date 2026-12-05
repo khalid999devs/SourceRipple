@@ -15,12 +15,12 @@ function shouldRetry(failureCount: number, error: Error): boolean {
 }
 
 function handleExpiredSession(client: QueryClient, error: Error): boolean {
-  if (error instanceof ApiError && error.status === 401) {
-    client.setQueryData(authKeys.me(), null);
-    setSessionHint(false);
-    return true;
-  }
-  return false;
+  if (!(error instanceof ApiError) || error.status !== 401) return false;
+  if (!client.getQueryData(authKeys.me())) return false;
+
+  client.setQueryData(authKeys.me(), null);
+  setSessionHint(false);
+  return true;
 }
 
 export function createQueryClient(): QueryClient {
