@@ -273,7 +273,7 @@ export function ProjectDetailPage() {
                         >
                           <Link
                             className="truncate hover:text-primary"
-                            to={`/app/changes/${item.changeId}`}
+                            to={`/app/changes/${item.changeId}?project=${projectId}`}
                           >
                             {item.canonicalUrl}
                           </Link>
