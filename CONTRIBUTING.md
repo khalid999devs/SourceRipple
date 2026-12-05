@@ -72,7 +72,7 @@ Branch names are lowercase, words separated by `-`. One branch covers one issue.
 2. CI runs `backend`, `frontend` and `docker`. All three must pass.
 3. At least one approving review from another member. New commits dismiss earlier approvals.
 4. Resolve every conversation.
-5. **Squash-merge.** The squash commit title is the PR title. The branch is deleted automatically.
+5. **Squash-merge.** The squash commit title is the PR title. Delete the branch after the merge.
 
 **Release PR (`develop` → `main`)**
 
