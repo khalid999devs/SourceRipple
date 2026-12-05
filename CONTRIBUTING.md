@@ -1,9 +1,8 @@
 # Contributing to SourceRipple
 
 This is the team's collaboration rulebook. Every member follows it for every change; other
-documents link here instead of repeating it. The product requirements live in
-[`docs/product/MASTER_PRD.md`](docs/product/MASTER_PRD.md) and the task breakdown in
-[`docs/development/`](docs/development/).
+documents link here instead of repeating it. How the system fits together is described in
+[`docs/architecture.md`](docs/architecture.md).
 
 ## 1. Ground rules
 
@@ -25,7 +24,7 @@ cp .env.example .env            # local, ignored by Git
 
 | Branch | Purpose | Created from | Merges into |
 |---|---|---|---|
-| `main` | Production; every merge deploys | — | — |
+| `main` | Production; every merge deploys | - | - |
 | `develop` | Integration | `main` | `main` (release PR) |
 | `feature/p<N>-<slug>` | Planned work for phase N, e.g. `feature/p4-safe-fetch-proxy` | `develop` | `develop` |
 | `fix/<slug>` | Bug fix | `develop` | `develop` |
