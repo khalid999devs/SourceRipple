@@ -2,6 +2,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 import { toast } from 'sonner';
 
 import { features } from '@/app/features';
+import { authKeys } from '@/features/auth/api';
 import { ApiError, networkError, toApiError } from '@/lib/api/api-error';
 import { api } from '@/lib/api/client';
 import { CSRF_HEADER, csrfToken, needsCsrfToken } from '@/lib/api/csrf';
@@ -216,7 +217,10 @@ export function useReplaceUserRoles() {
         })
       ).data,
     onSuccess: async () => {
-      await client.invalidateQueries({ queryKey: adminKeys.all });
+      await Promise.all([
+        client.invalidateQueries({ queryKey: adminKeys.all }),
+        client.invalidateQueries({ queryKey: authKeys.me() }),
+      ]);
       toast.success('Roles updated');
     },
   });
