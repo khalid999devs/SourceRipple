@@ -8,7 +8,7 @@ Strict rules for every member. Derived from PRD §15.2–§15.3, §19.3 and §21
 3. Create `develop` from `main` and push it.
 4. Apply the protection settings below to `main` and `develop`.
 5. Settings → General → Pull Requests: allow **squash merging** and **merge commits**; disable rebase merging; enable **Automatically delete head branches**.
-6. Settings → Code security: secret scanning + push protection, Dependabot alerts and security updates (NFR-SEC-9).
+6. Settings → Code security: secret scanning + push protection (NFR-SEC-9).
 7. Every member clones the repo, runs `scripts/setup-git-hooks.sh` (installs `scripts/hooks/pre-push`, which rejects pushes to `main` and `develop`) and starts the stack locally (Phase 1 exit). `git push --no-verify` is forbidden (§15.2).
 
 From step 4 on, every change by anyone (Ajoy, Imrul, Lead) goes through a PR with ≥ 1 approving review from **another** member. No exceptions, admins included.
@@ -125,7 +125,7 @@ Reviewers check, in order:
 - **Accidental local commit on `develop`/`main`:** `git branch feature/p<N>-<slug>` then `git reset --hard origin/develop` (or `origin/main`); the hook blocks the push anyway.
 
 ## CI jobs
-`.github/workflows/ci.yml` triggers on every `pull_request` (including stacked PRs) and on `push` to `develop`/`main`. Dependabot ignores major updates and Spring Boot minor updates, because the stack versions are pinned in Phase 1. Third-party actions pinned to a major version (§15.3).
+`.github/workflows/ci.yml` triggers on every `pull_request` (including stacked PRs) and on `push` to `develop`/`main`. Third-party actions pinned to a major version (§15.3).
 
 | Job | Since | When | Steps |
 |---|---|---|---|
