@@ -132,7 +132,6 @@ Reviewers check, in order:
 | `backend` | Phase 1 | always | `actions/setup-java` (Temurin 21, Maven cache) → `./mvnw -B verify` → upload Surefire, Failsafe and JaCoCo reports → test summary with unit and IT counts |
 | `frontend` | Phase 1 | always | corepack/pnpm → `pnpm install --frozen-lockfile` → `lint` → `typecheck` → `build` |
 | `docker` | Phase 1 | needs backend, frontend | write a CI `.env` from `.env.example` → `docker build` → `docker compose up -d --build` → wait for `/actuator/health` UP → curl smoke (register + login from Phase 2) → `docker compose down -v` |
-| `dependency-review` | Phase 1 | PRs only | `actions/dependency-review-action` (NFR-SEC-9) |
 | `deploy-render` | Phase 11 | push to `main` only; needs the three | `curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL&ref=$GITHUB_SHA"` → poll `$RENDER_APP_URL/actuator/info` until `git.commit == $GITHUB_SHA` (15 min, retries for cold start) → fail if never matched |
 | `deploy-cloudrun` (P1) | Phase 11 | push to `main` only; needs `deploy-render` | `google-github-actions/auth` (WIF) → build/push image tagged SHA to Artifact Registry → `google-github-actions/deploy-cloudrun` (`GIT_COMMIT=$GITHUB_SHA`) → poll `$CLOUD_RUN_URL/actuator/info` |
 
