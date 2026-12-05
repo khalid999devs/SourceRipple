@@ -568,6 +568,11 @@
     .doc ul {
       margin-top: 12px;
       padding-left: 20px;
+      list-style: disc;
+    }
+
+    .doc li::marker {
+      color: var(--fg-subtle);
     }
 
     .doc li + li {
