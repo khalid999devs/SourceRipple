@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 
-import { Badge } from '@/components/ui/display/badge';
 import { LegalToc } from '@/marketing/components/legal/LegalToc';
 import { PageMeta } from '@/marketing/components/PageMeta';
 
@@ -25,12 +24,7 @@ export function TermsPage() {
 
       <article className="doc">
         <h1>Terms</h1>
-        <div className="draft">
-          <Badge variant="amber" className="before:content-none">
-            DRAFT
-          </Badge>
-          Last updated 29 Nov 2026
-        </div>
+        <div className="draft">Last updated 5 Dec 2026</div>
 
         <h2 id="acceptance">Acceptance of terms</h2>
         <p>
