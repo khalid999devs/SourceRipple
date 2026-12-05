@@ -30,10 +30,11 @@ export function OverviewPage() {
     me?.organizations?.[0]?.id ??
     '';
   const projects = useQuery(organizationProjects(organizationId));
-  const selected = projects.data?.some((entry) => entry.id === project) ? project : null;
-  const visible = (projects.data ?? []).filter(
-    (entry) => entry.id && !entry.archivedAt && (!selected || entry.id === selected),
-  );
+  const activeProjects = (projects.data ?? []).filter((entry) => entry.id && !entry.archivedAt);
+  const selected = activeProjects.some((entry) => entry.id === project) ? project : null;
+  const visible = selected
+    ? activeProjects.filter((entry) => entry.id === selected)
+    : activeProjects;
   const ids = visible.map((entry) => entry.id ?? '');
   const summaries = useQueries({ queries: ids.map(projectSummary) });
   const watches = useQueries({ queries: ids.map(projectWatches) });
