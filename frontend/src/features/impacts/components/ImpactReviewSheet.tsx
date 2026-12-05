@@ -109,6 +109,7 @@ function ImpactReview({
   const listKey = impactsKeys.project(impact.projectId ?? '');
   const mutation = useMutation({
     mutationFn: (request: ReviewImpact) => reviewImpact(id, request),
+    meta: { errorShownInline: true },
     onMutate: async (request) => {
       await Promise.all([
         client.cancelQueries({ queryKey: detailKey }),

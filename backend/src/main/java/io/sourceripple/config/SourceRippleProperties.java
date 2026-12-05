@@ -59,7 +59,7 @@ public record SourceRippleProperties(
 
     public record Webhooks(Duration timeout, int maxAttempts) {}
 
-    public record RateLimit(Limit login, Limit preview) {}
+    public record RateLimit(Limit login, Limit register, Limit preview) {}
 
     public record Limit(int requests, Duration window) {}
 

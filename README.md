@@ -42,7 +42,7 @@ API docs on the live site: [Swagger UI](https://sourceripple.onrender.com/swagge
 | Exception handling | One error envelope with a code and request ID from a global handler | [API](#api) |
 | Testing | 36 JUnit 6 and Mockito unit tests, 22 MockMvc and Testcontainers integration tests | [Testing](#testing) |
 | Docker and Compose | Multi-stage `Dockerfile`, non-root, health check; Compose with Postgres, Prometheus and Grafana | [Run locally](#run-locally) |
-| CI/CD | GitHub Actions: tests, Docker build, dependency review, deploy to Render | [CI/CD](#cicd) |
+| CI/CD | GitHub Actions: tests, Docker build, deploy to Render | [CI/CD](#cicd) |
 | Observability | Actuator health and info, Prometheus metrics, Grafana dashboard | [Observability](#observability) |
 
 ## Features and roles
@@ -246,11 +246,20 @@ Stop and remove data with `docker compose down -v`.
 **Development servers**
 
 ```sh
-cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local   # needs PostgreSQL and SPRING_DATASOURCE_* set
+docker compose up -d db                                                 # starts PostgreSQL on localhost:5432
+cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=local   # uses dev defaults from application-local.yml
 cd frontend && pnpm install && pnpm dev                                 # http://localhost:5173, proxies /api to :8080
 ```
 
-Demo accounts: the seeder creates `maintainer@demo.local` and `reviewer@demo.local` (password from `SOURCERIPPLE_DEMO_USER_PASSWORD`) in Demo Org. Sign in with them on the normal login page to try the working version.
+Demo accounts: the seeder creates `maintainer@demo.local` and `reviewer@demo.local` (password from `SOURCERIPPLE_DEMO_USER_PASSWORD`, default `dev-demo-user-password`) in Demo Org. Sign in with them on the normal login page to try the working version.
+
+**IntelliJ IDEA**
+
+1. Open the repository folder in IntelliJ IDEA and import `backend/pom.xml` as a Maven project (right-click `backend/pom.xml` -> **Add as Maven Project** if not detected automatically).
+2. Set the project SDK to Java 21 in **Project Structure**.
+3. Copy `.env.example` to `.env` (once; the `local` profile reads it) and start PostgreSQL with `docker compose up -d db`.
+4. Run the shared **SourceRippleApplication** configuration (`.run/SourceRippleApplication.run.xml`, active profile `local`).
+5. Sign in with `admin@example.com` / `dev-admin-password` or one of the demo accounts from `.env.example`.
 
 ## Testing
 
