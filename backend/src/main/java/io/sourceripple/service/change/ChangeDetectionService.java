@@ -83,7 +83,7 @@ public class ChangeDetectionService {
         }
 
         String fingerprint = TextNormalizer.sha256(
-                source.getId() + "|" + before.getContentSha256() + "|" + after.getContentSha256());
+                source.getId() + "|" + before.getId() + "|" + after.getId());
         if (events.existsByFingerprint(fingerprint)) {
             return new Result(Outcome.CHANGED, null, true);
         }
