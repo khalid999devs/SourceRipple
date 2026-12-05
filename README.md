@@ -1,27 +1,19 @@
-<p align="center">
-  <img src="docs/media/banner.png" alt="SourceRipple: know when the pages your software depends on change" width="100%">
-</p>
+# SourceRipple
 
-<p align="center">
-  <a href="https://github.com/khalid999devs/SourceRipple/actions/workflows/ci.yml"><img src="https://github.com/khalid999devs/SourceRipple/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-5055de" alt="License: Apache-2.0"></a>
-  <img src="https://img.shields.io/badge/Java-21-e76f00" alt="Java 21">
-  <img src="https://img.shields.io/badge/Spring%20Boot-4-6db33f" alt="Spring Boot 4">
-  <img src="https://img.shields.io/badge/React-19-58c4dc" alt="React 19">
-  <img src="https://img.shields.io/badge/PostgreSQL-17-336791" alt="PostgreSQL 17">
-</p>
+Know when the pages your software depends on change.
 
-<p align="center">
-  <a href="https://sourceripple.onrender.com"><b>Open the live app</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://sourceripple-579425175956.asia-southeast1.run.app">Cloud Run mirror</a>
-  &nbsp;·&nbsp;
-  <a href="https://sourceripple.onrender.com/swagger-ui.html">API docs</a>
-  &nbsp;·&nbsp;
-  <a href="docs/">Docs</a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/khalid999devs/SourceRipple/issues/new">Report a bug</a>
-</p>
+[![CI](https://github.com/khalid999devs/SourceRipple/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/khalid999devs/SourceRipple/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+![Java 21](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4-green)
+![React 19](https://img.shields.io/badge/React-19-blue)
+![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-blue)
+
+**[Live app](https://sourceripple.onrender.com)** ·
+[Cloud Run mirror](https://sourceripple-579425175956.asia-southeast1.run.app) ·
+[API docs](https://sourceripple.onrender.com/swagger-ui.html) ·
+[Docs](docs/) ·
+[Report a bug](https://github.com/khalid999devs/SourceRipple/issues/new)
 
 Your product leans on pages you don't control: a payment provider's API reference, a partner's
 terms, a feed of platform changes. When one of them changes quietly, you usually find out from a
@@ -30,7 +22,7 @@ failing build or an unhappy customer.
 SourceRipple watches those pages for you. It keeps a version of every page, works out which section
 changed, matches that section against the parts of your projects that rely on it, and puts the
 impact in front of the right team. It can also tell your own systems through a signed webhook. It
-is open source under Apache-2.0 and needs no paid AI service.
+is open source under Apache-2.0.
 
 > The Render app sleeps after 15 minutes without visits, so the first load can take up to a minute.
 > The Cloud Run mirror wakes in a few seconds.
@@ -44,15 +36,22 @@ is open source under Apache-2.0 and needs no paid AI service.
 A vendor renames `customer_id` to `customer_reference` in its payments API docs. SourceRipple picks
 up the change, shows the section diff, flags the two services that rely on it, and delivers a signed
 webhook. Recorded on a local instance against the built-in demo vendor.
-[Download the video (MP4)](docs/media/sourceripple-demo.mp4).
 
-## How it works
+## Features
 
-1. **Watch** a public page or RSS feed, as a whole or section by section.
-2. **Map** which service, code component or workflow depends on which section.
-3. **Detect.** Every check stores a version. When a section changes you get a readable before and after.
-4. **Ripple.** Each dependency on that section gets an impact to investigate, resolve or dismiss.
-5. **Notify** the team in the app, and your systems with an HMAC-signed `impact.detected` webhook.
+- Watch any public web page or RSS feed, either the whole page or only the sections you care about
+- Scheduled checks, plus a Check now button for an instant check
+- Version history for every source, with a section by section diff of what changed
+- Dependencies that record which service, code component or workflow relies on which section
+- An impact for every dependency on a changed section, with an inbox to investigate, resolve or dismiss it
+- In-app notifications, and signed webhooks (HMAC-SHA256) with retries and a delivery log
+- Organizations, projects and members, with three roles: admin, maintainer and reviewer
+- An admin page to manage users and their roles
+- Safe fetching that blocks private addresses, respects robots.txt and limits size and redirects
+- A REST API with Swagger UI
+- Light and dark themes
+- Prometheus metrics and a ready-made Grafana dashboard
+- A built-in demo vendor and webhook receiver to try the whole flow locally
 
 ## Screenshots
 
@@ -84,7 +83,7 @@ webhook. Recorded on a local instance against the built-in demo vendor.
 ## Contents
 
 1. [Course topics at a glance](#course-topics-at-a-glance)
-2. [Features and roles](#features-and-roles)
+2. [Roles](#roles)
 3. [Architecture](#architecture)
 4. [Data model](#data-model)
 5. [API](#api)
@@ -105,28 +104,17 @@ webhook. Recorded on a local instance against the built-in demo vendor.
 | REST API | 11 REST controllers under `/api/v1` (14 with the demo, tick and SPA controllers), JSON, Swagger UI | [API](#api) |
 | CRUD | Projects, sources (watches), dependencies, webhooks, members; impact review | [API](#api) |
 | Database and relationships | PostgreSQL 17, 9 Flyway migrations, Spring Data JPA, many-to-many users↔organizations and users↔roles | [Data model](#data-model) |
-| Spring Security and roles | Session login with CSRF, tick token, metrics password; BCrypt; ADMIN, MAINTAINER and REVIEWER | [Features and roles](#features-and-roles) |
+| Spring Security and roles | Session login with CSRF, tick token, metrics password; BCrypt; ADMIN, MAINTAINER and REVIEWER | [Roles](#roles) |
 | Exception handling | One error envelope with a code and request ID from a global handler | [API](#api) |
 | Testing | 36 JUnit 6 and Mockito unit tests, 22 MockMvc and Testcontainers integration tests | [Testing](#testing) |
 | Docker and Compose | Multi-stage `Dockerfile`, non-root, health check; Compose with Postgres, Prometheus and Grafana | [Run locally](#run-locally) |
 | CI/CD | GitHub Actions: tests, Docker build, then parallel deploys to Render and Google Cloud Run | [CI/CD](#cicd) |
 | Observability | Actuator health and info, Prometheus metrics, Grafana dashboard | [Observability](#observability) |
 
-## Features and roles
+## Roles
 
-Core loop: **monitor a URL → version and section diff → match registered dependencies → impact →
-review in the dashboard, by signed webhook, or over the REST API.**
-
-- **Sources:** watch a public page or RSS feed, as a whole or by section. Checks run on a schedule or with **Check now**.
-- **Changes:** each check saves a version; a change shows the before and after of every changed section.
-- **Dependencies:** declare which part of your project (a service, a code component, a workflow) relies on which section.
-- **Impacts:** when a watched section changes, every dependency on it gets an impact in the inbox, to investigate, resolve or dismiss.
-- **Notifications:** signed webhooks with retries and a delivery log.
-- **Workspace:** one organization per maintainer, projects inside it, and members added by email.
-- **Admin:** users and roles, plus the demo controls.
-- **Demo kit:** vendor pages whose version an admin can switch, and a receiver that checks webhook signatures.
-- **Themes:** light by default, dark, or follow the system. One choice covers every page, from the landing page to the app.
-- **Public pages:** the landing page, privacy, terms, and a contact page with the team's email and GitHub profiles.
+Every account has one role. Access is checked on every request, first by organization membership
+and then by role.
 
 | Role | Guideline role | Summary |
 |---|---|---|
