@@ -1,15 +1,16 @@
 spring:
+  config:
+    import: optional:file:../.env[.properties]
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/sourceripple}
-    username: ${SPRING_DATASOURCE_USERNAME:sourceripple}
-    password: ${SPRING_DATASOURCE_PASSWORD:dev-db-password}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:${POSTGRES_PORT:5432}/${POSTGRES_DB:sourceripple}}
+    username: ${SPRING_DATASOURCE_USERNAME:${POSTGRES_USER:sourceripple}}
+    password: ${SPRING_DATASOURCE_PASSWORD:${POSTGRES_PASSWORD:dev-db-password}}
 
 logging:
   level:
     io.sourceripple: DEBUG
 
 sourceripple:
-  encryption-key: ${SOURCERIPPLE_ENCRYPTION_KEY:ZGV2LW9ubHkta2V5LWRvLW5vdC11c2UtaW4tcHJvZCE=}
   tick-token: ${SOURCERIPPLE_TICK_TOKEN:dev-tick-token}
   admin:
     email: ${SOURCERIPPLE_ADMIN_EMAIL:admin@example.com}
