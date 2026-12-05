@@ -2,13 +2,6 @@
 
 Know when the pages your software depends on change.
 
-[![CI](https://github.com/khalid999devs/SourceRipple/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/khalid999devs/SourceRipple/actions/workflows/ci.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-![Java 21](https://img.shields.io/badge/Java-21-orange)
-![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4-green)
-![React 19](https://img.shields.io/badge/React-19-blue)
-![PostgreSQL 17](https://img.shields.io/badge/PostgreSQL-17-blue)
-
 **[Live app](https://sourceripple.onrender.com)** ·
 [Cloud Run mirror](https://sourceripple-579425175956.asia-southeast1.run.app) ·
 [API docs](https://sourceripple.onrender.com/swagger-ui.html) ·
