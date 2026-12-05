@@ -36,7 +36,6 @@ is open source under Apache-2.0.
 A vendor renames `customer_id` to `customer_reference` in its payments API docs. SourceRipple picks
 up the change, shows the section diff, flags the two services that rely on it, and delivers a signed
 webhook. Recorded on a local instance against the built-in demo vendor.
-[Download the video (MP4)](docs/media/sourceripple-demo.mp4).
 
 ## Features
 
