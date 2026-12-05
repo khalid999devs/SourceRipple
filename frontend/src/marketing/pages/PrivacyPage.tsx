@@ -1,3 +1,5 @@
+import { Link } from 'react-router';
+
 import { Badge } from '@/components/ui/display/badge';
 import { LegalToc } from '@/marketing/components/legal/LegalToc';
 import { PageMeta } from '@/marketing/components/PageMeta';
@@ -66,7 +68,11 @@ export function PrivacyPage() {
 
         <h2 id="contact">Contact</h2>
         <p>
-          Open an issue on GitHub or use the security contact in SECURITY.md for anything sensitive.
+          Email us from the{' '}
+          <Link to="/contact" className="link">
+            contact page
+          </Link>{' '}
+          to ask about your data or to have your account deleted.
         </p>
       </article>
     </div>
