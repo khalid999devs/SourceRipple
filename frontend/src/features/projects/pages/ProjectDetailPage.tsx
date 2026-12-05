@@ -13,9 +13,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/displa
 import { Button } from '@/components/ui/form/button';
 import { Input } from '@/components/ui/form/input';
 import { useMe } from '@/features/auth/api';
+import { projectChanges } from '@/features/changes/api';
+import { projectDependencies } from '@/features/dependencies/api';
+import { projectImpacts } from '@/features/impacts/api';
 import { projectDetail, projectSummary, projectWatches } from '@/features/projects/api';
 import { ProjectEditor } from '@/features/projects/components/ProjectEditor';
-import { api } from '@/lib/api/client';
 import type { components } from '@/lib/api/schema';
 import { hasRole } from '@/lib/roles';
 
@@ -71,24 +73,17 @@ export function ProjectDetailPage() {
   const [mode, setMode] = useState('');
   const [tab, setTab] = useState('watches');
   const [editor, setEditor] = useState<'edit' | 'archive'>();
-  const params = { path: { projectId }, query: { page: 0, size: 100 } };
   const dependencies = useQuery({
-    queryKey: ['projects', projectId, 'dependencies'],
-    enabled: tab === 'dependencies',
-    queryFn: async () =>
-      (await api.GET('/api/v1/projects/{projectId}/dependencies', { params })).data?.items ?? [],
+    ...projectDependencies(projectId),
+    enabled: Boolean(projectId) && tab === 'dependencies',
   });
   const changes = useQuery({
-    queryKey: ['projects', projectId, 'changes'],
-    enabled: tab === 'changes',
-    queryFn: async () =>
-      (await api.GET('/api/v1/projects/{projectId}/changes', { params })).data?.items ?? [],
+    ...projectChanges(projectId),
+    enabled: Boolean(projectId) && tab === 'changes',
   });
   const impacts = useQuery({
-    queryKey: ['projects', projectId, 'impacts'],
-    enabled: tab === 'impacts',
-    queryFn: async () =>
-      (await api.GET('/api/v1/projects/{projectId}/impacts', { params })).data?.items ?? [],
+    ...projectImpacts(projectId),
+    enabled: Boolean(projectId) && tab === 'impacts',
   });
 
   if (project.isPending) return <DataState kind="loading" />;
