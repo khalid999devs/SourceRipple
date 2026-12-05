@@ -463,131 +463,238 @@
     }
   }
 
-  .legal {
-    display: grid;
-    grid-template-columns: 240px minmax(0, 680px);
-    gap: 96px;
-    padding-top: 72px;
-    padding-bottom: 96px;
-  }
-
-  .toc {
-    position: sticky;
-    top: 112px;
-    align-self: start;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .toc-label {
-    margin-bottom: 12px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--fg-subtle);
-  }
-
-  .toc a {
-    padding: 6px 0 6px 14px;
-    border-left: 1px solid var(--border);
-    font-size: 14px;
-    color: var(--fg-muted);
-    text-decoration: none;
-  }
-
-  .toc a:hover {
-    color: var(--fg);
-  }
-
-  .toc a.is-active {
-    border-left-color: var(--primary);
-    color: var(--fg);
-  }
-
-  .toc-switch {
-    display: flex;
-    gap: 16px;
-    margin-top: 28px;
-    padding-top: 20px;
-    border-top: 1px solid var(--border);
-    font-size: 14px;
-    color: var(--fg-muted);
-  }
-
-  .toc-switch a {
-    padding: 0;
-    border: 0;
-  }
-
-  .toc-switch a:hover {
-    color: var(--fg);
-  }
-
-  .toc-switch .is-on {
-    color: var(--fg);
-    font-weight: 500;
-  }
-
-  .doc h1 {
-    font-size: 44px;
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-  }
-
-  .draft {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 16px;
-    padding-bottom: 32px;
-    border-bottom: 1px solid var(--border);
-    font: 400 13px/1.5 var(--font-mono);
-    color: var(--fg-subtle);
-  }
-
-  .doc h2 {
-    margin-top: 40px;
-    font-size: 20px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  .doc p,
-  .doc li {
-    font-size: 16px;
-    line-height: 1.7;
-    color: var(--fg-muted);
-  }
-
-  .doc p {
-    margin-top: 12px;
-  }
-
-  .doc ul {
-    margin-top: 12px;
-    padding-left: 20px;
-  }
-
-  .doc li + li {
-    margin-top: 6px;
-  }
-
-  .doc strong {
-    color: var(--fg);
-    font-weight: 500;
-  }
-
-  @media (max-width: 720px) {
+  .m-body {
     .legal {
-      grid-template-columns: 1fr;
-      gap: 32px;
-      padding-top: 40px;
-      padding-bottom: 64px;
+      display: grid;
+      grid-template-columns: 240px minmax(0, 680px);
+      gap: 96px;
+      padding-top: 72px;
+      padding-bottom: 96px;
     }
 
     .toc {
-      position: static;
+      position: sticky;
+      top: 112px;
+      align-self: start;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toc-label {
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--fg-subtle);
+    }
+
+    .toc a {
+      padding: 6px 0 6px 14px;
+      border-left: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--fg-muted);
+      text-decoration: none;
+    }
+
+    .toc a:hover {
+      color: var(--fg);
+    }
+
+    .toc a.is-active {
+      border-left-color: var(--primary);
+      color: var(--fg);
+    }
+
+    .toc-switch {
+      display: flex;
+      gap: 16px;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--fg-muted);
+    }
+
+    .toc-switch a {
+      padding: 0;
+      border: 0;
+    }
+
+    .toc-switch a:hover {
+      color: var(--fg);
+    }
+
+    .toc-switch .is-on {
+      color: var(--fg);
+      font-weight: 500;
+    }
+
+    .doc h1 {
+      font-size: 44px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .draft {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+      font: 400 13px/1.5 var(--font-mono);
+      color: var(--fg-subtle);
+    }
+
+    .doc h2 {
+      margin-top: 40px;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .doc p,
+    .doc li {
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--fg-muted);
+    }
+
+    .doc p {
+      margin-top: 12px;
+    }
+
+    .doc ul {
+      margin-top: 12px;
+      padding-left: 20px;
+      list-style: disc;
+    }
+
+    .doc li::marker {
+      color: var(--fg-subtle);
+    }
+
+    .doc li + li {
+      margin-top: 6px;
+    }
+
+    .doc strong {
+      color: var(--fg);
+      font-weight: 500;
+    }
+
+    .contact-mail {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 20px;
+      padding: 14px 14px 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-1);
+      color: var(--fg-muted);
+    }
+
+    .contact-mail a {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      font-size: 14px;
+      color: var(--fg);
+      text-overflow: ellipsis;
+      text-decoration: none;
+    }
+
+    .contact-mail a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .doc .team-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .doc .team-grid > li {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 0;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface-1);
+    }
+
+    .team-avatar {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: color-mix(in oklab, var(--primary) 14%, transparent);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .team-name {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .team-name strong {
+      font-size: 15px;
+    }
+
+    .team-name span {
+      font-size: 13px;
+      color: var(--fg-subtle);
+    }
+
+    .doc .team-grid p {
+      flex: 1;
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .team-grid a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--fg-muted);
+      text-decoration: none;
+    }
+
+    .team-grid a:hover {
+      color: var(--fg);
+    }
+
+    @media (max-width: 720px) {
+      .legal {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        padding-top: 40px;
+        padding-bottom: 64px;
+      }
+
+      .toc {
+        position: static;
+      }
+
+      .doc .team-grid {
+        grid-template-columns: 1fr;
+      }
     }
   }
 }

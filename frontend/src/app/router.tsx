@@ -10,6 +10,7 @@ import { RouteFallback } from '@/components/shared/RouteFallback';
 // Public pages ship in the entry chunk: a lazy hop would hold back their first paint on slow phones.
 import { MarketingShell } from '@/components/layout/MarketingShell';
 import { LandingPage } from '@/marketing/pages/LandingPage';
+import { ContactPage } from '@/marketing/pages/ContactPage';
 import { PrivacyPage } from '@/marketing/pages/PrivacyPage';
 import { TermsPage } from '@/marketing/pages/TermsPage';
 
@@ -33,6 +34,7 @@ export const router = createBrowserRouter([
                 { path: 'terms', Component: TermsPage },
               ]
             : []),
+          { path: 'contact', Component: ContactPage },
         ],
       },
       {

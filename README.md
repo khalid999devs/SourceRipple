@@ -59,6 +59,7 @@ review in the dashboard, by signed webhook, or over the REST API.**
 - **Admin:** users and roles, plus the demo controls.
 - **Demo kit:** vendor pages whose version an admin can switch, and a receiver that checks webhook signatures.
 - **Themes:** light by default, dark, or follow the system. One choice covers every page, from the landing page to the app.
+- **Public pages:** the landing page, privacy, terms, and a contact page with the team's email and GitHub profiles.
 
 | Role | Guideline role | Summary |
 |---|---|---|
@@ -206,7 +207,6 @@ Each delivery is a JSON `POST` with `X-SR-Event-Id`, `X-SR-Event-Type`, `X-SR-Ti
 Some built features are hidden from the interface by the flags in `frontend/src/app/features.ts`. Their code and endpoints stay in place, and setting a flag to `true` shows the feature again:
 
 - the notifications page, the sidebar bell and the **Notify on change** option on a new watch. In-app notifications are still recorded;
-- the privacy and terms pages;
 - creating and switching organizations. A new maintainer gets one workspace automatically, and members are still added in Settings;
 - the ⌘K command palette and every keyboard shortcut;
 - the Graph view of the dependency map. The table stays.
