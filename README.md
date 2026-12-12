@@ -122,35 +122,11 @@ One layered Spring Boot monolith in one container serves the REST API, the bundl
 PostgreSQL is the only stateful dependency.
 The full walkthrough, with the check pipeline step by step, is in [docs/architecture.md](docs/architecture.md).
 
-```mermaid
-flowchart LR
-  subgraph Clients
-    B[Browser SPA]
-    R[Customer webhook receiver]
-    T[Tick: GitHub Actions cron / Cloud Scheduler]
-  end
-  subgraph App[SourceRipple container - Spring Boot]
-    SEC[Spring Security: session + CSRF / tick token]
-    API[REST controllers + DTOs]
-    SVC[Services]
-    MON[Monitor engine: claim → fetch → extract → diff → impact]
-    FETCH[SafeFetchProxy → OkHttp + DNS guard]
-    OUT[Outbox dispatcher: webhooks]
-    SPA[Static SPA]
-  end
-  DB[(PostgreSQL: Render / Neon / compose)]
-  WEB[(Public web pages)]
-  B --> SEC --> API --> SVC
-  T --> SEC --> MON
-  SVC --> MON --> FETCH --> WEB
-  SVC --> DB
-  MON --> DB
-  OUT --> R
-  SVC --> OUT
-  B --> SPA
-  PROM[Prometheus] -->|/actuator/prometheus| App
-  GRAF[Grafana] --> PROM
-```
+<!-- Redraw with: node scripts/architecture-map.mjs -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/architecture-map-dark.svg">
+  <img src="docs/media/architecture-map-light.svg" width="100%" alt="SourceRipple architecture map. A browser, Prometheus and a scheduler tick enter one Spring Boot container through Spring Security filter chains. Requests pass through twelve controllers and their services, AccessPolicy and the JPA repositories. The monitor engine claims a due source, fetches the public page, extracts sections, diffs them, flags impacts, notifies and delivers signed webhooks. Everything is stored in PostgreSQL 17.">
+</picture>
 
 **Execution model.** No business work runs after a response is sent. Checks run inside a request
 or on the internal scheduler thread:
@@ -169,7 +145,7 @@ or on the internal scheduler thread:
 | `frontend/` | React 19 + TypeScript + Vite SPA (pnpm) |
 | `infra/` | Prometheus, Grafana provisioning, Cloud Run notes |
 | `docs/` | Product requirements, development plan, diagrams |
-| `scripts/` | Git hooks |
+| `scripts/` | Git hooks and the script that draws the architecture map |
 
 **Backend packages**
 

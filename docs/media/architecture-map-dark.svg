@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1078" width="1100" height="1078" font-family="Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">SourceRipple architecture</title>
+<desc id="d">A browser, Prometheus and a scheduler tick enter one Spring Boot container through Spring Security filter chains. Requests pass through twelve controllers and their services, AccessPolicy and the JPA repositories. The monitor engine claims a due source, fetches the public page, extracts sections, diffs them, flags impacts, notifies and delivers signed webhooks. Everything is stored in PostgreSQL 17.</desc>
+<style>
+    .line{fill:none;stroke:#62666e;stroke-width:1.5}
+    .flow{fill:none;stroke:#7d81f5;stroke-width:2;stroke-dasharray:5 5;animation:run 1s linear infinite}
+    @keyframes run{to{stroke-dashoffset:-10}}
+    @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+  </style>
+<defs>
+    <marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#62666e"/></marker>
+    <marker id="f" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7d81f5"/></marker>
+  </defs>
+<rect x="0.5" y="0.5" width="1099" height="1077" rx="16" fill="#08090a" stroke="#1d1e21"/>
+<text x="28" y="58" font-size="28" fill="#f7f8f8" font-weight="600">SourceRipple architecture</text>
+<text x="28" y="88" font-size="16" fill="#8a8f98">One Spring Boot container serves the API, the React app and the monitor engine. PostgreSQL holds all of the state.</text>
+<rect x="244" y="124" width="616" height="926" rx="14" fill="#0f1011" stroke="#2a2b2f"/>
+<text x="260" y="162" font-size="16" fill="#f7f8f8" font-weight="600">SourceRipple container</text>
+<text x="844" y="162" font-size="13" fill="#8a8f98" text-anchor="end">Spring Boot 4.1 · Java 21 · one image</text>
+<text x="260" y="202" font-size="14" fill="#f7f8f8" font-weight="600">Spring Security filter chains</text>
+<rect x="260" y="214" width="316" height="30" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="272" y="234" font-size="13.5" fill="#f7f8f8" font-weight="600">App</text>
+<text x="378" y="234" font-size="13" fill="#8a8f98">session cookie, CSRF</text>
+<rect x="260" y="250" width="316" height="30" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="272" y="270" font-size="13.5" fill="#f7f8f8" font-weight="600">Metrics</text>
+<text x="378" y="270" font-size="13" fill="#8a8f98">Basic auth</text>
+<rect x="260" y="286" width="316" height="30" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="272" y="306" font-size="13.5" fill="#f7f8f8" font-weight="600">Tick</text>
+<text x="378" y="306" font-size="13" fill="#8a8f98">shared token</text>
+<rect x="260" y="322" width="316" height="30" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="272" y="342" font-size="13.5" fill="#f7f8f8" font-weight="600">Demo receiver</text>
+<text x="378" y="342" font-size="13" fill="#8a8f98">demo mode only</text>
+<path d="M418,354 V386" class="line" marker-end="url(#a)"/>
+<text x="428" y="376" font-size="12.5" fill="#8a8f98">signed-in requests</text>
+<text x="260" y="412" font-size="14" fill="#f7f8f8" font-weight="600">Controllers and the service each calls</text>
+<rect x="260" y="426" width="154" height="46" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="270" y="445" font-size="13.5" fill="#f7f8f8" font-weight="600">Auth</text>
+<text x="270" y="462" font-size="12" fill="#8a8f98">AuthService</text>
+<rect x="422" y="426" width="154" height="46" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="432" y="445" font-size="13.5" fill="#f7f8f8" font-weight="600">Organizations</text>
+<text x="432" y="462" font-size="12" fill="#8a8f98">OrganizationService</text>
+<rect x="260" y="480" width="154" height="46" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="270" y="499" font-size="13.5" fill="#f7f8f8" font-weight="600">Members</text>
+<text x="270" y="516" font-size="12" fill="#8a8f98">MembershipService</text>
+<rect x="422" y="480" width="154" height="46" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="432" y="499" font-size="13.5" fill="#f7f8f8" font-weight="600">Projects</text>
+<text x="432" y="516" font-size="12" fill="#8a8f98">ProjectService</text>
+<rect x="260" y="534" width="154" height="46" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="270" y="553" font-size="13.5" fill="#f7f8f8" font-weight="600">Dependencies</text>
+<text x="270" y="570" font-size="12" fill="#8a8f98">DependencyService</text>
+<rect x="422" y="534" width="154" height="46" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="432" y="553" font-size="13.5" fill="#f7f8f8" font-weight="600">Watches</text>
+<text x="432" y="570" font-size="12" fill="#8a8f98">WatchService</text>
+<rect x="260" y="588" width="154" height="46" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="270" y="607" font-size="13.5" fill="#f7f8f8" font-weight="600">Changes</text>
+<text x="270" y="624" font-size="12" fill="#8a8f98">ChangeService</text>
+<rect x="422" y="588" width="154" height="46" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="432" y="607" font-size="13.5" fill="#f7f8f8" font-weight="600">Impacts</text>
+<text x="432" y="624" font-size="12" fill="#8a8f98">ImpactService</text>
+<rect x="260" y="642" width="154" height="46" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="270" y="661" font-size="13.5" fill="#f7f8f8" font-weight="600">Notifications</text>
+<text x="270" y="678" font-size="12" fill="#8a8f98">NotificationService</text>
+<rect x="422" y="642" width="154" height="46" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="432" y="661" font-size="13.5" fill="#f7f8f8" font-weight="600">Webhooks</text>
+<text x="432" y="678" font-size="12" fill="#8a8f98">WebhookService</text>
+<rect x="260" y="696" width="154" height="46" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="270" y="715" font-size="13.5" fill="#f7f8f8" font-weight="600">Admin</text>
+<text x="270" y="732" font-size="12" fill="#8a8f98">AdminUserService</text>
+<rect x="422" y="696" width="154" height="46" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="432" y="715" font-size="13.5" fill="#f7f8f8" font-weight="600">Demo kit</text>
+<text x="432" y="732" font-size="12" fill="#8a8f98">DemoFixtureService</text>
+<path d="M418,744 V780" class="line" marker-end="url(#a)"/>
+<text x="428" y="766" font-size="12.5" fill="#8a8f98">every read and write</text>
+<rect x="260" y="782" width="316" height="52" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="272" y="804" font-size="14" fill="#f7f8f8" font-weight="600">AccessPolicy</text>
+<text x="272" y="822" font-size="13" fill="#8a8f98">organization membership first, then role</text>
+<path d="M418,836 V864" class="line" marker-end="url(#a)"/>
+<rect x="260" y="866" width="316" height="40" rx="8" fill="#161718" stroke="#25262a"/>
+<text x="272" y="891" font-size="13.5" fill="#f7f8f8" font-weight="600">16 Spring Data JPA repositories</text>
+<path d="M418,908 V948" class="line" marker-end="url(#a)"/>
+<text x="596" y="202" font-size="14" fill="#f7f8f8" font-weight="600">Monitor engine</text>
+<rect x="596" y="214" width="248" height="36" rx="18" fill="#14152a" stroke="#363870"/>
+<text x="720" y="237" font-size="13" fill="#aeacff" text-anchor="middle" font-weight="600">Loop every 60 s, or a tick</text>
+<path d="M720,252 V273" class="flow" marker-end="url(#f)"/>
+<rect x="596" y="276" width="248" height="68" rx="10" fill="#14152a" stroke="#363870"/>
+<text x="610" y="298" font-size="15" fill="#f7f8f8" font-weight="600">Claim</text>
+<text x="610" y="316" font-size="13" fill="#aeacff" font-weight="600">MonitorScheduler</text>
+<text x="610" y="334" font-size="13" fill="#8a8f98">Leases each due source</text>
+<path d="M720,346 V366" class="flow" marker-end="url(#f)"/>
+<rect x="596" y="369" width="248" height="68" rx="10" fill="#14152a" stroke="#363870"/>
+<text x="610" y="391" font-size="15" fill="#f7f8f8" font-weight="600">Fetch</text>
+<text x="610" y="409" font-size="13" fill="#aeacff" font-weight="600">SafeFetchProxy</text>
+<text x="610" y="427" font-size="13" fill="#8a8f98">SSRF guard, robots, size caps</text>
+<path d="M720,439 V459" class="flow" marker-end="url(#f)"/>
+<rect x="888" y="357" width="184" height="92" rx="10" fill="#0b0c0d" stroke="#62666e" stroke-dasharray="4 4"/>
+<text x="902" y="382" font-size="15" fill="#f7f8f8" font-weight="600">Public pages</text>
+<text x="902" y="402" font-size="13" fill="#8a8f98">HTML pages and RSS</text>
+<text x="902" y="420" font-size="13" fill="#8a8f98">feeds, fetched with</text>
+<text x="902" y="438" font-size="13" fill="#8a8f98">ETag and robots.txt</text>
+<path d="M846,403 H885" class="flow" marker-end="url(#f)"/>
+<text x="866" y="395" font-size="12" fill="#8a8f98" text-anchor="middle">GET</text>
+<rect x="596" y="462" width="248" height="68" rx="10" fill="#14152a" stroke="#363870"/>
+<text x="610" y="484" font-size="15" fill="#f7f8f8" font-weight="600">Extract</text>
+<text x="610" y="502" font-size="13" fill="#aeacff" font-weight="600">SourceAdapterFactory</text>
+<text x="610" y="520" font-size="13" fill="#8a8f98">HTML or RSS into sections</text>
+<path d="M720,532 V552" class="flow" marker-end="url(#f)"/>
+<rect x="596" y="555" width="248" height="68" rx="10" fill="#14152a" stroke="#363870"/>
+<text x="610" y="577" font-size="15" fill="#f7f8f8" font-weight="600">Diff</text>
+<text x="610" y="595" font-size="13" fill="#aeacff" font-weight="600">ChangeDetectionService</text>
+<text x="610" y="613" font-size="13" fill="#8a8f98">Hash, then section diff</text>
+<path d="M720,625 V645" class="flow" marker-end="url(#f)"/>
+<rect x="596" y="648" width="248" height="68" rx="10" fill="#14152a" stroke="#363870"/>
+<text x="610" y="670" font-size="15" fill="#f7f8f8" font-weight="600">Ripple</text>
+<text x="610" y="688" font-size="13" fill="#aeacff" font-weight="600">ImpactService</text>
+<text x="610" y="706" font-size="13" fill="#8a8f98">Flags dependent sections</text>
+<path d="M720,718 V738" class="flow" marker-end="url(#f)"/>
+<rect x="596" y="741" width="248" height="68" rx="10" fill="#14152a" stroke="#363870"/>
+<text x="610" y="763" font-size="15" fill="#f7f8f8" font-weight="600">Notify</text>
+<text x="610" y="781" font-size="13" fill="#aeacff" font-weight="600">NotificationDispatcher</text>
+<text x="610" y="799" font-size="13" fill="#8a8f98">Inbox and webhook outbox</text>
+<path d="M720,811 V831" class="flow" marker-end="url(#f)"/>
+<rect x="596" y="834" width="248" height="68" rx="10" fill="#14152a" stroke="#363870"/>
+<text x="610" y="856" font-size="15" fill="#f7f8f8" font-weight="600">Deliver</text>
+<text x="610" y="874" font-size="13" fill="#aeacff" font-weight="600">WebhookDeliveryService</text>
+<text x="610" y="892" font-size="13" fill="#8a8f98">HMAC signed, with retries</text>
+<rect x="888" y="822" width="184" height="92" rx="10" fill="#0b0c0d" stroke="#62666e" stroke-dasharray="4 4"/>
+<text x="902" y="847" font-size="15" fill="#f7f8f8" font-weight="600">Webhook receivers</text>
+<text x="902" y="867" font-size="13" fill="#8a8f98">One signed POST per</text>
+<text x="902" y="885" font-size="13" fill="#8a8f98">change, retried up to</text>
+<text x="902" y="903" font-size="13" fill="#8a8f98">five times</text>
+<path d="M846,868 H885" class="flow" marker-end="url(#f)"/>
+<text x="866" y="860" font-size="12" fill="#8a8f98" text-anchor="middle">POST</text>
+<path d="M720,904 V948" class="line" marker-end="url(#a)"/>
+<text x="730" y="932" font-size="12.5" fill="#8a8f98">stores each result</text>
+<rect x="28" y="200" width="188" height="74" rx="10" fill="#0b0c0d" stroke="#62666e" stroke-dasharray="4 4"/>
+<text x="42" y="225" font-size="15" fill="#f7f8f8" font-weight="600">Browser</text>
+<text x="42" y="245" font-size="13" fill="#8a8f98">React 19 SPA, served</text>
+<text x="42" y="263" font-size="13" fill="#8a8f98">by this container</text>
+<path d="M216,237 H226 V229 H257" class="line" marker-end="url(#a)"/>
+<rect x="28" y="288" width="188" height="74" rx="10" fill="#0b0c0d" stroke="#62666e" stroke-dasharray="4 4"/>
+<text x="42" y="313" font-size="15" fill="#f7f8f8" font-weight="600">Prometheus</text>
+<text x="42" y="333" font-size="13" fill="#8a8f98">Scrapes metrics every</text>
+<text x="42" y="351" font-size="13" fill="#8a8f98">15 s for Grafana</text>
+<path d="M216,325 H237 V265 H257" class="line" marker-end="url(#a)"/>
+<rect x="28" y="376" width="188" height="92" rx="10" fill="#0b0c0d" stroke="#62666e" stroke-dasharray="4 4"/>
+<text x="42" y="401" font-size="15" fill="#f7f8f8" font-weight="600">Scheduler tick</text>
+<text x="42" y="421" font-size="13" fill="#8a8f98">Every 3 h from GitHub</text>
+<text x="42" y="439" font-size="13" fill="#8a8f98">Actions, hourly from</text>
+<text x="42" y="457" font-size="13" fill="#8a8f98">Cloud Scheduler</text>
+<path d="M216,422 H248 V301 H257" class="line" marker-end="url(#a)"/>
+<path d="M576,301 H583 V232 H593" class="line" marker-end="url(#a)"/>
+<path d="M576,557 H590 V310 H593" class="line" marker-end="url(#a)"/>
+<text x="587" y="433.5" font-size="12" fill="#8a8f98" text-anchor="middle" transform="rotate(-90 587 433.5)">Check now</text>
+<path d="M260,952 V1028 A292,10 0 0 0 844,1028 V952" fill="#161718" stroke="#25262a"/>
+<ellipse cx="552" cy="952" rx="292" ry="10" fill="#161718" stroke="#25262a"/>
+<text x="552" y="990" font-size="16" fill="#f7f8f8" text-anchor="middle" font-weight="600">PostgreSQL 17</text>
+<text x="552" y="1012" font-size="13" fill="#8a8f98" text-anchor="middle">21 tables from Flyway V1 to V9 · Render Postgres, Neon or Compose</text>
+</svg>
