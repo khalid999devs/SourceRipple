@@ -80,8 +80,7 @@ public class ImpactService {
             return List.of();
         }
 
-        Map<String, ChangedSection> bySection = new HashMap<>();
-        changes.forEach(change -> bySection.put(change.key(), change));
+        Map<String, ChangedSection> bySection = bySection(changes);
 
         ChangeEvent event = entities.getReference(ChangeEvent.class, eventId);
         Instant now = clock.instant();
@@ -97,6 +96,21 @@ public class ImpactService {
         List<Impact> saved = impacts.saveAll(matched);
         saved.forEach(impact -> metrics.recordImpactCreated(impact.getMatchConfidence().name()));
         return saved;
+    }
+
+    // A renamed section is found under its new key and under the key it had, so a dependency that still points at
+    // the old key is told about the rename.
+    public static Map<String, ChangedSection> bySection(List<ChangedSection> changes) {
+        Map<String, ChangedSection> bySection = new HashMap<>();
+
+        for (ChangedSection change : changes) {
+            bySection.put(change.key(), change);
+            if (change.previousKey() != null) {
+                bySection.putIfAbsent(change.previousKey(), change);
+            }
+        }
+
+        return bySection;
     }
 
     public static MatchConfidence classify(String key, Map<String, ChangedSection> bySection) {

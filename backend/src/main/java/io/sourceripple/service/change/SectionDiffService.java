@@ -34,6 +34,14 @@ public class SectionDiffService {
         boolean titleChanged = !before.title().equals(after.title());
         String oldText = titleChanged ? withHeading(before) : bodyOrTitle(before);
         String newText = titleChanged ? withHeading(after) : bodyOrTitle(after);
+
+        // A section found under a new key, because its heading or anchor was renamed, is reported under the new
+        // key and remembers the old one, so dependencies on the old key can be moved across.
+        if (match.state() == MatchState.UNCERTAIN && !before.key().equals(after.key())) {
+            return new ChangedSection(after.key(), after.title(), ChangeType.MODIFIED, match.state(), oldText, newText,
+                    words.diff(oldText, newText), before.key());
+        }
+
         return changed(before.key(), after.title(), ChangeType.MODIFIED, match.state(), oldText, newText);
     }
 
@@ -49,6 +57,20 @@ public class SectionDiffService {
         return section.text().isBlank() ? section.title() : section.text();
     }
 
+    // previousKey is set only when the section was found under a new key.
     public record ChangedSection(
-            String key, String title, ChangeType type, MatchState state, String oldText, String newText, List<DiffOp> ops) {}
+            String key,
+            String title,
+            ChangeType type,
+            MatchState state,
+            String oldText,
+            String newText,
+            List<DiffOp> ops,
+            String previousKey) {
+
+        public ChangedSection(String key, String title, ChangeType type, MatchState state, String oldText,
+                String newText, List<DiffOp> ops) {
+            this(key, title, type, state, oldText, newText, ops, null);
+        }
+    }
 }

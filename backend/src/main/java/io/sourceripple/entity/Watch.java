@@ -14,6 +14,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UuidGenerator;
@@ -134,6 +135,14 @@ public class Watch {
         this.intervalHours = intervalHours;
         this.notifyOnChange = notifyOnChange;
         this.status = status;
+    }
+
+    // Replaces renamed section keys with their new keys, keeping the order and dropping repeats.
+    public void followSections(Map<String, String> renames) {
+        List<String> next = sectionKeys.stream().map(key -> renames.getOrDefault(key, key)).distinct().toList();
+        if (!next.equals(sectionKeys)) {
+            this.sectionKeys = next;
+        }
     }
 
     public void pauseForProjectArchive() {

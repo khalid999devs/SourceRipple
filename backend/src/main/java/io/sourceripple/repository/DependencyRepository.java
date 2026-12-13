@@ -2,6 +2,7 @@ package io.sourceripple.repository;
 
 import io.sourceripple.entity.Dependency;
 import jakarta.persistence.LockModeType;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,4 +40,7 @@ public interface DependencyRepository extends JpaRepository<Dependency, UUID> {
             order by d.id
             """)
     List<Dependency> findActiveTargets(UUID sourceId);
+
+    @Query("select d from Dependency d where d.watch.source.id = :sourceId and d.sectionKey in :keys order by d.id")
+    List<Dependency> findBySourceIdAndSectionKeyIn(UUID sourceId, Collection<String> keys);
 }

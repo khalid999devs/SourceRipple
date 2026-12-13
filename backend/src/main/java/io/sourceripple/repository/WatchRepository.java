@@ -1,6 +1,7 @@
 package io.sourceripple.repository;
 
 import io.sourceripple.entity.Watch;
+import io.sourceripple.entity.enums.WatchMode;
 import io.sourceripple.entity.enums.WatchStatus;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
@@ -31,6 +32,8 @@ public interface WatchRepository extends JpaRepository<Watch, UUID> {
     List<Watch> findBySourceIdAndStatus(UUID sourceId, WatchStatus status);
 
     List<Watch> findBySourceIdAndStatusAndProjectArchivedAtIsNull(UUID sourceId, WatchStatus status);
+
+    List<Watch> findBySourceIdAndMode(UUID sourceId, WatchMode mode);
 
     @EntityGraph(attributePaths = "source")
     Page<Watch> findByProjectId(UUID projectId, Pageable pageable);
