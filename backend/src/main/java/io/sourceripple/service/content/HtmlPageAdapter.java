@@ -4,7 +4,9 @@ import io.sourceripple.entity.enums.SourceKind;
 import java.nio.charset.Charset;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -37,8 +39,8 @@ public class HtmlPageAdapter implements SourceAdapter {
         boolean scriptMounted = isScriptMounted(document);
 
         rules.removedElements().ifPresent(removed -> document.select(removed).remove());
-        Element main = mainContent(document, rules);
-        List<NormalizedSection> sections = new SectionBuilder(main, rules.maxHeadingLevel()).build();
+        List<Element> roots = mainContent(document, rules);
+        List<NormalizedSection> sections = new SectionBuilder(roots, rules.maxHeadingLevel()).build();
 
         if (title.isEmpty()) {
             title = sections.stream()
@@ -56,20 +58,35 @@ public class HtmlPageAdapter implements SourceAdapter {
         return hasScripts && document.select(SCRIPT_ROOTS).stream().anyMatch(root -> root.text().isBlank());
     }
 
-    private static Element mainContent(Document document, ExtractionRuleSet rules) {
+    // The first selector that matches wins. When it matches several elements, such as one <article> per changelog
+    // entry, every one that is not inside another is read in page order.
+    private static List<Element> mainContent(Document document, ExtractionRuleSet rules) {
         for (Evaluator selector : rules.mainContent()) {
-            Element candidate = document.selectFirst(selector);
-            if (candidate != null) {
-                return candidate;
+            List<Element> candidates = document.select(selector);
+            if (!candidates.isEmpty()) {
+                return outermost(candidates);
             }
         }
 
-        return document.body();
+        return List.of(document.body());
+    }
+
+    private static List<Element> outermost(List<Element> candidates) {
+        if (candidates.size() == 1) {
+            return candidates;
+        }
+
+        Set<Element> all = Collections.newSetFromMap(new IdentityHashMap<>());
+        all.addAll(candidates);
+        return candidates.stream()
+                .filter(candidate -> candidate.parents().stream().noneMatch(all::contains))
+                .toList();
     }
 
     private static class SectionBuilder implements NodeFilter {
 
-        private final Element main;
+        private final List<Element> roots;
+        private final Set<Element> rootSet = Collections.newSetFromMap(new IdentityHashMap<>());
         private final int maxHeadingLevel;
         private final List<NormalizedSection> sections = new ArrayList<>();
         private final SectionKeys keys = new SectionKeys();
@@ -80,13 +97,14 @@ public class HtmlPageAdapter implements SourceAdapter {
         private String currentKey = keys.assign(INTRO_KEY);
         private String currentTitle = "";
 
-        SectionBuilder(Element main, int maxHeadingLevel) {
-            this.main = main;
+        SectionBuilder(List<Element> roots, int maxHeadingLevel) {
+            this.roots = roots;
+            this.rootSet.addAll(roots);
             this.maxHeadingLevel = maxHeadingLevel;
         }
 
         List<NormalizedSection> build() {
-            NodeTraversor.filter(this, main);
+            roots.forEach(root -> NodeTraversor.filter(this, root));
             finishSection();
             return sections;
         }
@@ -97,7 +115,7 @@ public class HtmlPageAdapter implements SourceAdapter {
                 inlineText.append(text.getWholeText());
                 return FilterResult.CONTINUE;
             }
-            if (!(node instanceof Element element) || element == main) {
+            if (!(node instanceof Element element) || isRoot(element)) {
                 return FilterResult.CONTINUE;
             }
 
@@ -132,6 +150,10 @@ public class HtmlPageAdapter implements SourceAdapter {
             }
 
             return FilterResult.CONTINUE;
+        }
+
+        private boolean isRoot(Element element) {
+            return rootSet.contains(element);
         }
 
         private int headingLevel(Element element) {
