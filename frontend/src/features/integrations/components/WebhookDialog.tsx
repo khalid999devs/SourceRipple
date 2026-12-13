@@ -15,11 +15,32 @@ import {
 } from '@/components/ui/overlay/dialog';
 
 import {
+  kindLabel,
   WEBHOOK_EVENTS,
+  WEBHOOK_KINDS,
   useCreateWebhook,
   type WebhookEndpoint,
   type WebhookEventType,
+  type WebhookKind,
 } from '../api';
+
+const URL_HINTS: Record<WebhookKind, { label: string; placeholder: string; prefix: string }> = {
+  WEBHOOK: {
+    label: 'Payload URL',
+    placeholder: 'https://hooks.example.com/sourceripple',
+    prefix: 'http',
+  },
+  SLACK: {
+    label: 'Slack incoming webhook URL',
+    placeholder: 'https://hooks.slack.com/services/…',
+    prefix: 'https://hooks.slack.com/services/',
+  },
+  DISCORD: {
+    label: 'Discord webhook URL',
+    placeholder: 'https://discord.com/api/webhooks/…',
+    prefix: 'https://',
+  },
+};
 
 interface ProjectOption {
   id: string;
@@ -43,6 +64,7 @@ export function WebhookCreateDialog({
 }: WebhookCreateDialogProps) {
   const createWebhook = useCreateWebhook();
   const [projectId, setProjectId] = useState(defaultProjectId);
+  const [kind, setKind] = useState<WebhookKind>('WEBHOOK');
   const [url, setUrl] = useState('');
   const [secret, setSecret] = useState('');
   const [events, setEvents] = useState<WebhookEventType[]>([...WEBHOOK_EVENTS]);
@@ -68,15 +90,23 @@ export function WebhookCreateDialog({
       setValidationError('Select a project first.');
       return;
     }
-    if (!trimmedUrl.startsWith('https://') && !trimmedUrl.startsWith('http://')) {
-      setValidationError('Enter a valid http:// or https:// webhook URL.');
+    if (!trimmedUrl.startsWith(URL_HINTS[kind].prefix)) {
+      setValidationError(
+        kind === 'WEBHOOK'
+          ? 'Enter a valid http:// or https:// webhook URL.'
+          : `Paste the ${URL_HINTS[kind].label} from ${kindLabel(kind)}.`,
+      );
       return;
     }
     if (events.length === 0) {
       setValidationError('Select at least one event type.');
       return;
     }
-    if (trimmedSecret && (trimmedSecret.length < 32 || trimmedSecret.length > 100)) {
+    if (
+      kind === 'WEBHOOK' &&
+      trimmedSecret &&
+      (trimmedSecret.length < 32 || trimmedSecret.length > 100)
+    ) {
       setValidationError('Custom signing secret must be 32–100 characters, or leave blank.');
       return;
     }
@@ -85,10 +115,12 @@ export function WebhookCreateDialog({
     try {
       const created = await createWebhook.mutateAsync({
         projectId: effectiveProjectId,
+        kind,
         url: trimmedUrl,
         eventTypes: events,
-        secret: trimmedSecret || undefined,
+        secret: kind === 'WEBHOOK' ? trimmedSecret || undefined : undefined,
       });
+      setKind('WEBHOOK');
       setUrl('');
       setSecret('');
       setEvents([...WEBHOOK_EVENTS]);
@@ -105,8 +137,9 @@ export function WebhookCreateDialog({
         <DialogHeader>
           <DialogTitle>Add webhook</DialogTitle>
           <DialogDescription>
-            Receive signed HTTP POST requests when monitored documentation changes or affects a
-            dependency.
+            {kind === 'WEBHOOK'
+              ? 'Receive signed HTTP POST requests when monitored documentation changes or affects a dependency.'
+              : `Post a short message to a ${kindLabel(kind)} channel for each impact, with the source, the section, the services affected and a link to the change.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -129,17 +162,45 @@ export function WebhookCreateDialog({
             </div>
           )}
 
+          <fieldset className="grid gap-2">
+            <legend className="text-sm font-medium">Send to</legend>
+            <div className="grid grid-cols-3 gap-1 rounded-lg border bg-card p-1">
+              {WEBHOOK_KINDS.map((option) => (
+                <label
+                  key={option}
+                  className="flex cursor-pointer items-center justify-center rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground has-[:checked]:bg-surface-2 has-[:checked]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary"
+                >
+                  <input
+                    type="radio"
+                    name="webhook-kind"
+                    value={option}
+                    checked={kind === option}
+                    onChange={() => setKind(option)}
+                    className="sr-only"
+                  />
+                  {kindLabel(option)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
           <div className="grid gap-1.5">
-            <Label htmlFor="webhook-url">Payload URL</Label>
+            <Label htmlFor="webhook-url">{URL_HINTS[kind].label}</Label>
             <Input
               id="webhook-url"
               type="url"
               required
               value={url}
               onChange={(event) => setUrl(event.target.value)}
-              placeholder="https://hooks.example.com/sourceripple"
+              placeholder={URL_HINTS[kind].placeholder}
               className="font-mono text-xs"
             />
+            {kind !== 'WEBHOOK' && (
+              <p className="text-xs text-muted-foreground">
+                The address is stored encrypted and only its end is shown later. Messages never
+                mention @everyone or anyone else.
+              </p>
+            )}
           </div>
 
           <fieldset className="grid gap-2">
@@ -159,17 +220,19 @@ export function WebhookCreateDialog({
             </div>
           </fieldset>
 
-          <div className="grid gap-1.5">
-            <Label htmlFor="webhook-secret">Signing secret (optional)</Label>
-            <Input
-              id="webhook-secret"
-              type="text"
-              value={secret}
-              onChange={(event) => setSecret(event.target.value)}
-              placeholder="Leave blank to auto-generate a secret"
-              className="font-mono text-xs"
-            />
-          </div>
+          {kind === 'WEBHOOK' && (
+            <div className="grid gap-1.5">
+              <Label htmlFor="webhook-secret">Signing secret (optional)</Label>
+              <Input
+                id="webhook-secret"
+                type="text"
+                value={secret}
+                onChange={(event) => setSecret(event.target.value)}
+                placeholder="Leave blank to auto-generate a secret"
+                className="font-mono text-xs"
+              />
+            </div>
+          )}
 
           {validationError && <p className="text-xs text-rose">{validationError}</p>}
 
@@ -178,7 +241,11 @@ export function WebhookCreateDialog({
               Cancel
             </Button>
             <Button type="submit" disabled={createWebhook.isPending}>
-              {createWebhook.isPending ? 'Creating…' : 'Create webhook'}
+              {createWebhook.isPending
+                ? 'Creating…'
+                : kind === 'WEBHOOK'
+                  ? 'Create webhook'
+                  : `Connect ${kindLabel(kind)}`}
             </Button>
           </DialogFooter>
         </form>

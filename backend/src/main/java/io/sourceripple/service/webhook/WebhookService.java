@@ -8,6 +8,7 @@ import io.sourceripple.dto.webhook.WebhookDeliveryResponse;
 import io.sourceripple.dto.webhook.WebhookResponse;
 import io.sourceripple.entity.Project;
 import io.sourceripple.entity.WebhookEndpoint;
+import io.sourceripple.entity.enums.WebhookKind;
 import io.sourceripple.exception.BadRequestException;
 import io.sourceripple.exception.ErrorCode;
 import io.sourceripple.exception.NotFoundException;
@@ -63,9 +64,26 @@ public class WebhookService {
     @Transactional
     public WebhookResponse create(UUID projectId, CreateWebhookRequest request) {
         access.requireProjectMember(projectId);
+        WebhookKind kind = request.kind() == null ? WebhookKind.WEBHOOK : request.kind();
+        Project project = entities.getReference(Project.class, projectId);
+
+        if (kind.isChat()) {
+            if (request.secret() != null) {
+                throw new BadRequestException(ErrorCode.VALIDATION_FAILED,
+                        "Slack and Discord messages are not signed, so leave the secret out.");
+            }
+
+            String url = chatUrl(kind, request.url());
+            // The secret column is required, but nothing is signed for a chat, so it holds an unused random value.
+            WebhookEndpoint endpoint = endpoints.save(new WebhookEndpoint(project, kind, shortened(url),
+                    cipher.encrypt(url), cipher.encrypt(newSecret()), eventTypes(request.eventTypes()),
+                    clock.instant()));
+            return WebhookResponse.from(endpoint);
+        }
+
         String secret = request.secret() == null ? newSecret() : request.secret();
-        WebhookEndpoint endpoint = endpoints.save(new WebhookEndpoint(entities.getReference(Project.class, projectId),
-                url(request.url()), cipher.encrypt(secret), eventTypes(request.eventTypes()), clock.instant()));
+        WebhookEndpoint endpoint = endpoints.save(new WebhookEndpoint(project, url(request.url()),
+                cipher.encrypt(secret), eventTypes(request.eventTypes()), clock.instant()));
         return WebhookResponse.from(endpoint, secret);
     }
 
@@ -86,7 +104,14 @@ public class WebhookService {
     public WebhookResponse update(UUID id, UpdateWebhookRequest request) {
         access.requireWebhookMember(id);
         WebhookEndpoint endpoint = endpoints.findByIdForUpdate(id).orElseThrow(WebhookService::notFound);
-        endpoint.update(request.url() == null ? null : url(request.url()),
+        boolean chat = endpoint.getKind().isChat();
+
+        if (chat && request.url() != null) {
+            String url = chatUrl(endpoint.getKind(), request.url());
+            endpoint.changeChatUrl(shortened(url), cipher.encrypt(url));
+        }
+
+        endpoint.update(request.url() == null || chat ? null : url(request.url()),
                 request.eventTypes() == null ? null : eventTypes(request.eventTypes()), request.enabled());
         return WebhookResponse.from(endpoint);
     }
@@ -113,6 +138,34 @@ public class WebhookService {
         }
 
         return url.value();
+    }
+
+    // Only the official incoming webhook addresses are accepted, so a chat endpoint cannot be pointed elsewhere.
+    private String chatUrl(WebhookKind kind, String raw) {
+        CanonicalUrl url = urls.canonicalize(raw);
+        String path = url.value().substring(url.origin().length());
+        boolean valid = "https".equals(url.scheme()) && url.port() == 443 && switch (kind) {
+            case SLACK -> url.host().equals("hooks.slack.com") && path.startsWith("/services/");
+            case DISCORD -> (url.host().equals("discord.com") || url.host().equals("discordapp.com"))
+                    && path.startsWith("/api/webhooks/");
+            case WEBHOOK -> false;
+        };
+
+        if (!valid) {
+            throw new BadRequestException(ErrorCode.VALIDATION_FAILED, kind == WebhookKind.SLACK
+                    ? "Use a Slack incoming webhook URL that starts with https://hooks.slack.com/services/."
+                    : "Use a Discord webhook URL that starts with https://discord.com/api/webhooks/.");
+        }
+
+        return url.value();
+    }
+
+    // Keeps the host and the last four characters, which is enough to tell two channels apart.
+    static String shortened(String url) {
+        int pathStart = url.indexOf('/', url.indexOf("://") + 3);
+        String origin = pathStart < 0 ? url : url.substring(0, pathStart);
+        String tail = url.length() > 4 ? url.substring(url.length() - 4) : url;
+        return origin + "/..." + tail;
     }
 
     private static List<String> eventTypes(List<String> requested) {

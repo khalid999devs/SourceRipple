@@ -3,6 +3,7 @@ package io.sourceripple.service.notification;
 import io.sourceripple.entity.enums.NotificationKind;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -41,6 +42,15 @@ public final class ImpactNotification extends ChangeNotification {
     @Override
     public Map<String, Object> details() {
         return Map.of("impacts", impacts.stream().map(Item::asMap).toList());
+    }
+
+    @Override
+    public List<String> lines() {
+        return impacts.stream()
+                .map(item -> (item.externalId() == null ? "Dependency" : item.externalId()) + " · "
+                        + (item.sectionKey() == null ? "whole page" : item.sectionKey()) + " · "
+                        + item.confidence().toLowerCase(Locale.ROOT))
+                .toList();
     }
 
     public List<Item> impacts() {

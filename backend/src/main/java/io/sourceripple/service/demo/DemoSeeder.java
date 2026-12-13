@@ -270,7 +270,7 @@ public class DemoSeeder {
         String canonical = urls.canonicalize(url).value();
         boolean exists = webhooks.list(projectId).stream().anyMatch(endpoint -> endpoint.url().equals(canonical));
         if (!exists) {
-            webhooks.create(projectId, new CreateWebhookRequest(url, List.of(ImpactNotification.EVENT_TYPE), secret));
+            webhooks.create(projectId, new CreateWebhookRequest(url, List.of(ImpactNotification.EVENT_TYPE), secret, null));
         }
     }
 

@@ -1,7 +1,10 @@
 package io.sourceripple.entity;
 
+import io.sourceripple.entity.enums.WebhookKind;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
@@ -49,6 +52,14 @@ public class WebhookEndpoint {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 16)
+    private WebhookKind kind = WebhookKind.WEBHOOK;
+
+    // Slack and Discord only. The url column then holds a shortened form that is safe to show.
+    @Column(name = "encrypted_url", columnDefinition = "text")
+    private String encryptedUrl;
+
     protected WebhookEndpoint() {}
 
     public WebhookEndpoint(Project project, String url, String encryptedSecret, List<String> eventTypes,
@@ -58,6 +69,13 @@ public class WebhookEndpoint {
         this.encryptedSecret = encryptedSecret;
         this.eventTypes = List.copyOf(eventTypes);
         this.createdAt = createdAt;
+    }
+
+    public WebhookEndpoint(Project project, WebhookKind kind, String displayUrl, String encryptedUrl,
+            String encryptedSecret, List<String> eventTypes, Instant createdAt) {
+        this(project, displayUrl, encryptedSecret, eventTypes, createdAt);
+        this.kind = kind;
+        this.encryptedUrl = encryptedUrl;
     }
 
     public boolean subscribesTo(String eventType) {
@@ -77,6 +95,11 @@ public class WebhookEndpoint {
                 consecutiveFailures = 0;
             }
         }
+    }
+
+    public void changeChatUrl(String displayUrl, String encryptedUrl) {
+        this.url = displayUrl;
+        this.encryptedUrl = encryptedUrl;
     }
 
     public void recordDelivered() {
@@ -120,6 +143,14 @@ public class WebhookEndpoint {
 
     public int getConsecutiveFailures() {
         return consecutiveFailures;
+    }
+
+    public WebhookKind getKind() {
+        return kind;
+    }
+
+    public String getEncryptedUrl() {
+        return encryptedUrl;
     }
 
     public Instant getCreatedAt() {
