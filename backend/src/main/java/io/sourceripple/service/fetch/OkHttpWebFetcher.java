@@ -29,7 +29,9 @@ import okio.BufferedSource;
 public class OkHttpWebFetcher implements WebFetcher {
 
     private static final String PAGE_ACCEPT = "text/html,application/xhtml+xml,application/rss+xml,"
-            + "application/atom+xml,application/xml;q=0.9,text/xml;q=0.9";
+            + "application/atom+xml,application/vnd.oai.openapi+json,application/vnd.oai.openapi,"
+            + "application/xml;q=0.9,text/xml;q=0.9,application/json;q=0.8,application/yaml;q=0.8,text/yaml;q=0.8,"
+            + "text/plain;q=0.5";
     private static final int READ_CHUNK = 8 * 1024;
 
     private static final MediaType JSON = MediaType.get("application/json");
@@ -105,9 +107,12 @@ public class OkHttpWebFetcher implements WebFetcher {
         long wireBytes = 0;
         if (response.isSuccessful()) {
             requireAllowedType(request.purpose(), contentType);
-            Buffer wire = readCapped(response.body());
+            String mediaType = request.purpose() == FetchPurpose.ROBOTS || contentType == null
+                    ? null
+                    : contentType.split(";", 2)[0].trim();
+            Buffer wire = readCapped(response.body(), limits.compressedCap(mediaType));
             wireBytes = wire.size();
-            body = decode(wire, response.header("Content-Encoding"));
+            body = decode(wire, response.header("Content-Encoding"), limits.decodedCap(mediaType));
         }
 
         return new FetchResult(
@@ -135,8 +140,7 @@ public class OkHttpWebFetcher implements WebFetcher {
         }
     }
 
-    private Buffer readCapped(ResponseBody body) throws IOException {
-        long cap = limits.maxCompressedBytes();
+    private Buffer readCapped(ResponseBody body, long cap) throws IOException {
         if (body.contentLength() > cap) {
             throw tooLarge(cap);
         }
@@ -153,8 +157,7 @@ public class OkHttpWebFetcher implements WebFetcher {
         return buffer;
     }
 
-    private byte[] decode(Buffer wire, String contentEncoding) throws IOException {
-        long cap = limits.maxDecodedBytes();
+    private byte[] decode(Buffer wire, String contentEncoding, long cap) throws IOException {
         if (contentEncoding == null || contentEncoding.equalsIgnoreCase("identity")) {
             if (wire.size() > cap) {
                 throw tooLarge(cap);

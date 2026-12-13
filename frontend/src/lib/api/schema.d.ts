@@ -556,7 +556,7 @@ export interface components {
         WatchPreviewResponse: {
             canonicalUrl?: string;
             /** @enum {string} */
-            kind?: "HTML" | "RSS";
+            kind?: "HTML" | "RSS" | "OPENAPI";
             title?: string;
             sections?: components["schemas"]["SectionPreview"][];
             warnings?: ("LIKELY_JS_RENDERED" | "ROBOTS_DISALLOWED" | "LARGE_PAGE")[];
@@ -659,7 +659,7 @@ export interface components {
             sourceId?: string;
             canonicalUrl?: string;
             /** @enum {string} */
-            kind?: "HTML" | "RSS";
+            kind?: "HTML" | "RSS" | "OPENAPI";
             name?: string;
             /** @enum {string} */
             mode?: "WHOLE_PAGE" | "SECTIONS";

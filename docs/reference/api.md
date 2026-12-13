@@ -24,6 +24,19 @@ The API lives under `/api/v1` (JSON, camelCase, UUID IDs, ISO-8601 UTC). Interac
 
 **Errors.** Every error has the same JSON shape from one global handler: `error` (a code such as `VALIDATION_FAILED`, `NOT_FOUND` or `SOURCE_FETCH_BLOCKED`), `message`, `requestId`, `retryable` and, for validation, `fieldErrors`. The request ID is also in the logs, so one error can be traced end to end.
 
+## Watching an OpenAPI document
+
+A watch can point at an OpenAPI 3 file in JSON or YAML, including a raw file on GitHub. SourceRipple writes one
+section per operation, keyed by method and path such as `POST /v1/charges`, with the operation’s parameters,
+request body and responses as indented text. A dependency on that key hears only about changes to that endpoint.
+
+- Object keys are sorted and spacing is collapsed, so reordering or reformatting the file is not a change.
+- `$ref` values inside the document are followed up to three named schemas deep. A `$ref` to another file or URL is
+  written down as it is and never fetched.
+- An operation longer than 20,000 characters is written again with fewer nested schemas, and then cut.
+- OpenAPI files may be up to 16 MB (`max-api-document-bytes`). Web pages keep their smaller limits.
+- Swagger 2.0 files are refused with a message. Convert them to OpenAPI 3 first.
+
 ## Receiving webhooks
 
 Each delivery is a JSON `POST` with `X-SR-Event-Id`, `X-SR-Event-Type`, `X-SR-Timestamp` (unix seconds) and

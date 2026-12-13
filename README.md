@@ -61,7 +61,7 @@ and find out who is affected. SourceRipple does those steps too.
 ## Features
 
 **Detect**
-- Watch any public web page, RSS feed or Atom feed, on a schedule or with **Check now**
+- Watch any public web page, RSS or Atom feed or OpenAPI 3 document, on a schedule or with **Check now**
 - Follow a whole page or only the sections you care about
 - Keep a version history with a word-level diff of each section
 

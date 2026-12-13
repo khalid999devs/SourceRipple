@@ -57,7 +57,8 @@ public record SourceRippleProperties(
             Duration perHostGap,
             List<Integer> allowedPorts,
             List<String> allowedContentTypes,
-            DataSize largePageBytes) {}
+            DataSize largePageBytes,
+            DataSize maxApiDocumentBytes) {}
 
     public record Webhooks(Duration timeout, int maxAttempts) {}
 

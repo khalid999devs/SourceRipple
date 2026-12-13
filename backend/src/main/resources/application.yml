@@ -132,7 +132,17 @@ sourceripple:
       - application/atom+xml
       - application/xml
       - text/xml
+      - application/json
+      - application/yaml
+      - application/x-yaml
+      - text/yaml
+      - text/x-yaml
+      - application/vnd.oai.openapi
+      - application/vnd.oai.openapi+json
+      - text/plain
     large-page-bytes: 1MB
+    # OpenAPI documents in JSON, YAML or plain text may be this large, compressed or not. Pages keep the caps above.
+    max-api-document-bytes: 16MB
   webhooks:
     timeout: 5s
     max-attempts: 6
