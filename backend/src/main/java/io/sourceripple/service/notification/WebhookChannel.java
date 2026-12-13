@@ -55,6 +55,9 @@ public class WebhookChannel implements NotificationChannel {
         body.put("occurredAt", change.occurredAt().toString());
         body.putAll(notification.details());
         body.put("evidenceUrl", publicBaseUrl + "/api/v1/changes/" + change.changeEventId());
+        // The same change in the web app, for a person who clicks the link in a chat message or a ticket.
+        body.put("changeUrl", publicBaseUrl + "/app/changes/" + change.changeEventId()
+                + "?project=" + notification.target().projectId());
         return body;
     }
 
