@@ -68,16 +68,16 @@ public class ChangeDetectionService {
             return new Result(Outcome.BASELINE, null, true);
         }
 
-        return recordChange(source, latest, saved, values, fetchedAt);
+        return recordChange(source, latest, saved, document, fetchedAt);
     }
 
     private Result recordChange(Source source, SourceVersion before, SourceVersion after,
-            List<NormalizedSection> nextSections, Instant fetchedAt) {
+            NormalizedDocument next, Instant fetchedAt) {
         List<NormalizedSection> previous = sections.findByVersionIdOrderByPosition(before.getId()).stream()
                 .map(section -> new NormalizedSection(
                         section.getStableKey(), section.getTitle(), section.getBodyText(), section.getSectionSha256()))
                 .toList();
-        List<ChangedSection> changes = diffs.compare(previous, nextSections);
+        List<ChangedSection> changes = diffs.compare(next.kind(), previous, next.sections());
         if (changes.isEmpty()) {
             return new Result(Outcome.UNCHANGED, null, true);
         }
