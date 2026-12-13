@@ -36,7 +36,11 @@ export function RelativeTime({ at, absolute = false }: { at?: string | null; abs
     amount === 0 ? 'now' : seconds < 0 ? `in ${amount}${unit}` : `${amount}${unit} ago`;
 
   return (
-    <time dateTime={date.toISOString()} title={exact} className="font-mono text-muted-foreground">
+    <time
+      dateTime={date.toISOString()}
+      title={exact}
+      className="font-mono text-[0.92em] text-muted-foreground"
+    >
       {absolute ? exact : relative}
     </time>
   );

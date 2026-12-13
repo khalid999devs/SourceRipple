@@ -33,7 +33,10 @@ export function NotificationBell({ collapsed, onNavigate }: NotificationBellProp
           <button
             type="button"
             aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
-            className="relative flex h-[30px] w-full items-center gap-2.5 rounded-md px-2 text-[13px] text-foreground/80 transition-colors duration-150 hover:bg-surface-2 hover:text-foreground"
+            className={cn(
+              'relative flex h-[30px] w-full items-center gap-2.5 rounded-md px-2 text-[13px] text-foreground/80 transition-colors duration-150 hover:bg-surface-2 hover:text-foreground',
+              collapsed && 'justify-center px-0',
+            )}
           >
             <Bell
               aria-hidden="true"

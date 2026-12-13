@@ -8,6 +8,9 @@ import { cn } from '@/lib/utils';
 const ITEM_CLASSES =
   'flex h-[30px] items-center gap-2.5 rounded-md px-2 text-[13px] text-foreground/80 transition-colors duration-150 hover:bg-surface-2 hover:text-foreground [&_svg]:text-muted-foreground';
 
+const ACTIVE_CLASSES =
+  'aria-[current=page]:bg-surface-3 aria-[current=page]:text-foreground aria-[current=page]:[&_svg]:text-foreground';
+
 interface SidebarTooltipProps {
   label: string;
   collapsed: boolean;
@@ -46,6 +49,8 @@ export function SidebarItem({
   end,
   onNavigate,
 }: SidebarItemProps) {
+  // A string, because the tooltip trigger joins class names and would break a className function.
+  const className = cn(ITEM_CLASSES, ACTIVE_CLASSES, collapsed && 'justify-center px-0');
   const content = (
     <>
       <Icon aria-hidden strokeWidth={1.75} className="size-4 shrink-0" />
@@ -56,18 +61,11 @@ export function SidebarItem({
   return (
     <SidebarTooltip label={label} collapsed={collapsed}>
       {external ? (
-        <a href={to} target="_blank" rel="noreferrer" className={ITEM_CLASSES}>
+        <a href={to} target="_blank" rel="noreferrer" className={className}>
           {content}
         </a>
       ) : (
-        <NavLink
-          to={to}
-          end={end}
-          onClick={onNavigate}
-          className={({ isActive }) =>
-            cn(ITEM_CLASSES, isActive && 'bg-surface-3 text-foreground [&_svg]:text-foreground')
-          }
-        >
+        <NavLink to={to} end={end} onClick={onNavigate} className={className}>
           {content}
         </NavLink>
       )}

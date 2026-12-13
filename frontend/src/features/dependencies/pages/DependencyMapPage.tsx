@@ -27,6 +27,7 @@ import { impactsKeys, isOpenImpact, projectImpacts } from '@/features/impacts/ap
 import { projectsKeys, projectWatches } from '@/features/projects/api';
 import { useProjectScope } from '@/features/projects/useProjectScope';
 import { hasRole } from '@/lib/roles';
+import { cn } from '@/lib/utils';
 
 import {
   dependenciesKeys,
@@ -327,7 +328,14 @@ function DependencyTable({ projectId, projects, setProject, canEdit, view }: Tab
               <tr>
                 {['Dependency', 'Project', 'Source', 'Section key', 'Open impacts', 'Actions'].map(
                   (label) => (
-                    <th key={label} scope="col" className="h-9 px-4 font-medium">
+                    <th
+                      key={label}
+                      scope="col"
+                      className={cn(
+                        'h-9 px-4 font-medium',
+                        label === 'Open impacts' && 'text-right',
+                      )}
+                    >
                       {label === 'Actions' ? <span className="sr-only">{label}</span> : label}
                     </th>
                   ),
@@ -364,7 +372,7 @@ function DependencyTable({ projectId, projects, setProject, canEdit, view }: Tab
                     <td className="px-4 py-3 text-right font-mono">
                       {impactCountsReady ? count : '—'}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
+                    <td className="px-4 py-3 text-right whitespace-nowrap">
                       {canEdit && item.dependencyId && (
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>

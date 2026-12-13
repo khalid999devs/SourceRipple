@@ -109,7 +109,9 @@ export function WatchesPage() {
                   : 'Whole page'}
               </Badge>
               {watch.status && <StatusBadge status={watch.status} />}
-              <RelativeTime at={watch.lastCheckedAt} />
+              <span className="w-16 shrink-0 text-right text-xs">
+                <RelativeTime at={watch.lastCheckedAt} />
+              </span>
             </li>
           ))}
         </ul>
