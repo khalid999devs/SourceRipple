@@ -42,7 +42,8 @@ const SAMPLE_PAYLOAD = `{
   "sourceId": "<source-uuid>",
   "changeId": "<change-uuid>",
   "occurredAt": "2026-12-03T12:00:00Z",
-  "evidenceUrl": "https://app.sourceripple.io/api/v1/changes/<change-uuid>"
+  "evidenceUrl": "https://app.sourceripple.io/api/v1/changes/<change-uuid>",
+  "changeUrl": "https://app.sourceripple.io/app/changes/<change-uuid>?project=<project-uuid>"
 }`;
 
 const VERIFY_SNIPPET = `import crypto from 'node:crypto';
