@@ -14,7 +14,8 @@ anywhere. This page explains how a change gets from your machine into a release.
    feedback.
 
 A maintainer reviews it, usually within a few days. If you get stuck, ask in the issue. Questions
-are welcome, and English does not need to be perfect.
+are welcome, and English does not need to be perfect. Everyone follows the
+[code of conduct](CODE_OF_CONDUCT.md).
 
 How the system fits together is described in [`docs/architecture.md`](docs/architecture.md). The
 rest of this page has the details, and maintainers follow the same rules.
@@ -129,7 +130,7 @@ The **PR title** uses the same format, because it becomes the squash commit on `
 
 ## 6. Pull requests
 
-A PR description says what changed and why, lists the notable changes, and says how it was
+The pull request template asks for what a reviewer needs. A description says what changed and why, lists the notable changes, and says how it was
 tested (CI link, screenshots or logs). Link the issue with `Closes #<issue>` when there is one.
 
 Keep PRs small: one issue, ideally under 400 changed lines excluding generated files and

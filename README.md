@@ -185,8 +185,10 @@ SourceRipple on a page you depend on and telling us what it got wrong is just as
 
 - **Start small:** pick a [good first issue](https://github.com/khalid999devs/SourceRipple/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and leave a comment to claim it.
 - **Take on more:** see what needs [help](https://github.com/khalid999devs/SourceRipple/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
-- **Report or suggest:** [open an issue](https://github.com/khalid999devs/SourceRipple/issues/new). A link to the page and what you expected is enough.
+- **Report or suggest:** [open an issue](https://github.com/khalid999devs/SourceRipple/issues/new/choose). A link to the page and what you expected is enough.
 - **Set up:** [CONTRIBUTING.md](CONTRIBUTING.md) explains the workflow, and the [development guide](docs/development.md) gets the code running.
+
+Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 Found a security problem? Please report it privately, as described in [SECURITY.md](SECURITY.md).
 
