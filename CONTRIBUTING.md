@@ -70,7 +70,7 @@ Branch names are lowercase, words separated by `-`. One branch covers one issue.
 5. Run the same checks as CI:
    ```sh
    (cd backend && ./mvnw verify)                                   # needs Docker for Testcontainers
-   (cd frontend && pnpm lint && pnpm typecheck && pnpm build)
+   (cd frontend && pnpm lint && pnpm typecheck && pnpm test && pnpm build)
    ```
    For Docker, Compose or configuration changes, also run `docker compose up --build` and check
    `http://localhost:8080/actuator/health`.
@@ -176,7 +176,7 @@ Merged head branches are deleted by hand.
 
 1. Open the failing job and read the first error, not the last one.
 2. Reproduce locally with the same command (`./mvnw verify`, `pnpm lint`, `pnpm typecheck`,
-   `pnpm build`, or `docker compose up --build`).
+   `pnpm test`, `pnpm build`, or `docker compose up --build`).
 3. Push a fix commit to the same branch. Never merge with a red check, and never disable or skip
    a test to make CI pass.
 4. If `develop` itself is red, fixing it takes priority over new work; tell the team.
