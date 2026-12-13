@@ -395,10 +395,12 @@ export function WatchDetailPage() {
                 {versions.data.map((version) => (
                   <li
                     key={version.versionId}
-                    className="flex justify-between gap-2 px-4 py-2 text-sm"
+                    className="flex items-center justify-between gap-2 px-4 py-2 text-sm"
                   >
                     <span className="truncate">{version.title ?? 'Untitled version'}</span>
-                    <RelativeTime at={version.fetchedAt} />
+                    <span className="shrink-0 text-xs">
+                      <RelativeTime at={version.fetchedAt} />
+                    </span>
                   </li>
                 ))}
               </ul>
