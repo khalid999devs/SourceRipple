@@ -18,6 +18,7 @@ import io.sourceripple.service.SourceRippleMetrics;
 import io.sourceripple.service.change.ChangeDetectionService;
 import io.sourceripple.service.change.SectionDiffService.ChangedSection;
 import io.sourceripple.service.content.NormalizedDocument;
+import io.sourceripple.service.dependency.SectionRenameService;
 import io.sourceripple.service.fetch.FetchResult;
 import io.sourceripple.service.impact.ImpactService;
 import io.sourceripple.service.monitor.MonitorScheduler.Work;
@@ -46,6 +47,7 @@ public class CheckOutcomeService {
     private final SourceCapacity capacity;
     private final RetentionService retention;
     private final ImpactService impacts;
+    private final SectionRenameService renames;
     private final NotificationDispatcher dispatcher;
     private final NotificationService notifications;
     private final SourceRippleMetrics metrics;
@@ -53,8 +55,8 @@ public class CheckOutcomeService {
 
     public CheckOutcomeService(SourceRepository sources, WatchRepository watches, MonitorRunRepository runs,
             ChangeDetectionService changes, Clock clock, SourceCapacity capacity, RetentionService retention,
-            ImpactService impacts, NotificationDispatcher dispatcher, NotificationService notifications,
-            SourceRippleMetrics metrics) {
+            ImpactService impacts, SectionRenameService renames, NotificationDispatcher dispatcher,
+            NotificationService notifications, SourceRippleMetrics metrics) {
         this.sources = sources;
         this.watches = watches;
         this.runs = runs;
@@ -63,6 +65,7 @@ public class CheckOutcomeService {
         this.capacity = capacity;
         this.retention = retention;
         this.impacts = impacts;
+        this.renames = renames;
         this.dispatcher = dispatcher;
         this.notifications = notifications;
         this.metrics = metrics;
@@ -100,6 +103,8 @@ public class CheckOutcomeService {
         if (result != null && result.changeEventId() != null) {
             List<Impact> created = impacts.createImpacts(
                     result.changeEventId(), source.getId(), result.changedSections());
+            // After the impacts, so a dependency on a renamed section is told once under its old key.
+            renames.follow(source.getId(), result.changedSections());
 
             List<Watch> activeWatches =
                     watches.findBySourceIdAndStatusAndProjectArchivedAtIsNull(source.getId(), WatchStatus.ACTIVE);

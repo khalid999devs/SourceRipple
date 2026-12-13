@@ -87,6 +87,11 @@ public class Dependency {
         this.active = active;
     }
 
+    // Moves the dependency to the new key of a section whose heading or anchor was renamed.
+    public void followSection(String newKey) {
+        this.sectionKey = newKey;
+    }
+
     public UUID getId() {
         return id;
     }
