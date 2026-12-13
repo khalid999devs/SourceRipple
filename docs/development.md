@@ -57,7 +57,8 @@ Tests follow the same features and are grouped by type first, in `unit/`, `integ
 |---|---|---|
 | Unit tests (`*Test`, JUnit and Mockito) | `cd backend && ./mvnw test` | 50 tests, no Docker needed |
 | Unit and integration tests (`*IT`, MockMvc and Testcontainers) | `cd backend && ./mvnw verify` | 81 tests against a real PostgreSQL 17, needs Docker |
-| Frontend checks | `cd frontend && pnpm lint && pnpm typecheck && pnpm build` | Format with `pnpm format` |
+| Frontend component and function tests (Vitest and Testing Library) | `cd frontend && pnpm test` | Next to the code as `*.test.ts(x)`. `pnpm test:watch` reruns on save |
+| Frontend checks | `cd frontend && pnpm lint && pnpm typecheck && pnpm test && pnpm build` | Format with `pnpm format` |
 | Load test (k6) | `./loadtest/run.sh` | See [loadtest/README.md](../loadtest/README.md) |
 
 Test reports land in `backend/target/surefire-reports` and `backend/target/failsafe-reports`, and

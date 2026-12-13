@@ -13,7 +13,7 @@ Closes #
 ## Checklist
 
 - [ ] `cd backend && ./mvnw verify` passes, if the backend changed
-- [ ] `cd frontend && pnpm lint && pnpm typecheck && pnpm build` passes, if the frontend changed
+- [ ] `cd frontend && pnpm lint && pnpm typecheck && pnpm test && pnpm build` passes, if the frontend changed
 - [ ] New behaviour has a test
 - [ ] Docs are updated where needed
 - [ ] No secrets or personal data in the code, tests or logs
