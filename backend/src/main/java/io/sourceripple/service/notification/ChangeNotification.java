@@ -2,6 +2,7 @@ package io.sourceripple.service.notification;
 
 import io.sourceripple.entity.enums.NotificationKind;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -41,6 +42,11 @@ public abstract class ChangeNotification {
 
     /** Event-specific fields added to the webhook body. */
     public abstract Map<String, Object> details();
+
+    /** One line for each thing that changed, shown under the message in a chat. Plain text, not escaped. */
+    public List<String> lines() {
+        return List.of();
+    }
 
     public record Change(UUID changeEventId, UUID sourceId, Instant occurredAt) {}
 

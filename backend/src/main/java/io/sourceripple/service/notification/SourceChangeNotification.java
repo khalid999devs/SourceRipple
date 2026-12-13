@@ -41,6 +41,11 @@ public final class SourceChangeNotification extends ChangeNotification {
     }
 
     @Override
+    public List<String> lines() {
+        return sectionKeys;
+    }
+
+    @Override
     public Map<String, Object> details() {
         return Map.of("watchId", watchId.toString(), "sections", sectionKeys);
     }

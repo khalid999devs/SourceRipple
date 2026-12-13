@@ -81,7 +81,8 @@ sequenceDiagram
 5. **Ripple.** Every dependency pinned to a changed section, or to the whole page, gets an impact
    in the review inbox.
 6. **Notify.** Impacts go to the in-app inbox and to the webhook outbox. Deliveries are signed with
-   HMAC-SHA256 and retried with backoff up to six times.
+   HMAC-SHA256 and retried with backoff up to six times. Slack and Discord channels get a short message
+   through the same outbox.
 
 ## Data model
 
@@ -127,7 +128,7 @@ No work runs after a response is sent. Checks run inside a request or on the sch
 - Three roles: `ADMIN`, `MAINTAINER` and `REVIEWER`. Every read and write goes through `AccessPolicy`,
   which checks organization membership first and role second.
 - Login and registration are rate limited per IP (and login per email too).
-- Webhook signing secrets are stored encrypted with AES-GCM.
+- Webhook signing secrets and Slack and Discord webhook URLs are stored encrypted with AES-GCM.
 - `/actuator/prometheus` needs its own Basic credential; the tick endpoint needs its own token.
 
 More detail on the patterns used inside the pipeline is in [design-patterns.md](design-patterns.md).

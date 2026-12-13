@@ -25,6 +25,7 @@ import type { Role } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 
 import {
+  kindLabel,
   useDeleteWebhook,
   useTestWebhook,
   useUpdateWebhook,
@@ -231,7 +232,7 @@ export function WebhooksTab({
         <DataState
           kind="empty"
           title="No webhooks configured"
-          detail="Add a webhook endpoint to push signed impact.detected and source.changed events to Slack bots, CI, or custom receivers."
+          detail="Add a webhook endpoint to push signed impact.detected and source.changed events to CI or custom receivers, or post each impact to a Slack or Discord channel."
           action={
             <RoleGate role="MAINTAINER" roles={roles}>
               <Button type="button" size="sm" onClick={() => setCreateOpen(true)}>
@@ -265,6 +266,9 @@ export function WebhooksTab({
                   >
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusBadge status={hook.enabled ? 'ACTIVE' : 'INACTIVE'} />
+                      {hook.kind !== 'WEBHOOK' && (
+                        <Badge variant="tag">{kindLabel(hook.kind)}</Badge>
+                      )}
                       <span className="truncate font-mono text-xs">{hook.url}</span>
                       {projectNames.has(hook.projectId) && (
                         <Badge variant="tag">{projectNames.get(hook.projectId)}</Badge>

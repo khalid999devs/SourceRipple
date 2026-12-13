@@ -34,3 +34,18 @@ Each delivery is a JSON `POST` with `X-SR-Event-Id`, `X-SR-Event-Type`, `X-SR-Ti
 3. deduplicate by `X-SR-Event-Id`, which stays the same across retries;
 4. answer 2xx quickly. 408, 429, 5xx and network errors are retried after 1 m, 5 m, 30 m, 2 h and 6 h;
    other 4xx and every 3xx fail at once, and redirects are never followed.
+
+## Slack and Discord
+
+A maintainer can choose Slack or Discord in **Integrations → Webhooks → Add webhook** and paste the channel’s
+incoming webhook URL (`https://hooks.slack.com/services/…` or `https://discord.com/api/webhooks/…`). The same
+API takes `"kind": "SLACK"` or `"kind": "DISCORD"` on `POST /api/v1/projects/{projectId}/webhooks`.
+
+- Each impact, or each source change if subscribed, becomes a short message with the source, the sections, the
+  services affected and a link to the change. Long lists stop at ten lines.
+- Messages use the same outbox as webhooks, so they are sent after the change is saved and retried on 408, 429
+  and 5xx. They are not signed, because Slack and Discord do not check signatures.
+- The URL lets anyone post to the channel, so it is stored encrypted and the API shows only its host and last
+  four characters.
+- Text from watched pages and dependency names is escaped. A page cannot mention `@everyone`, ping a person or
+  hide a link, and Discord messages are sent with no mentions allowed.

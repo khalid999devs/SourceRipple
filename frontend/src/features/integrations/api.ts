@@ -6,9 +6,14 @@ import { apiRequest } from '@/lib/api/http';
 export const WEBHOOK_EVENTS = ['impact.detected', 'source.changed'] as const;
 export type WebhookEventType = (typeof WEBHOOK_EVENTS)[number];
 
+export const WEBHOOK_KINDS = ['WEBHOOK', 'SLACK', 'DISCORD'] as const;
+export type WebhookKind = (typeof WEBHOOK_KINDS)[number];
+
 export interface WebhookEndpoint {
   id: string;
   projectId: string;
+  kind: WebhookKind;
+  /** For Slack and Discord a shortened form, because the full address lets anyone post. */
   url: string;
   eventTypes: WebhookEventType[];
   enabled: boolean;
@@ -88,28 +93,36 @@ export const projectApiKeysQuery = (projectId: string) =>
       apiRequest<ApiKeyItem[]>(`/api/v1/projects/${encodeURIComponent(projectId)}/api-keys`),
   });
 
+export function kindLabel(kind: WebhookKind): string {
+  return kind === 'SLACK' ? 'Slack' : kind === 'DISCORD' ? 'Discord' : 'Webhook';
+}
+
 export function useCreateWebhook() {
   const client = useQueryClient();
 
   return useMutation({
     mutationFn: ({
       projectId,
+      kind,
       url,
       eventTypes,
       secret,
     }: {
       projectId: string;
+      kind: WebhookKind;
       url: string;
       eventTypes: WebhookEventType[];
       secret?: string;
     }) =>
       apiRequest<WebhookEndpoint>(`/api/v1/projects/${encodeURIComponent(projectId)}/webhooks`, {
         method: 'POST',
-        body: secret ? { url, eventTypes, secret } : { url, eventTypes },
+        body: secret ? { kind, url, eventTypes, secret } : { kind, url, eventTypes },
       }),
-    onSuccess: async (_, variables) => {
+    onSuccess: async (created, variables) => {
       await client.invalidateQueries({ queryKey: integrationsKeys.webhooks(variables.projectId) });
-      toast.success('Webhook created');
+      toast.success(
+        created.kind === 'WEBHOOK' ? 'Webhook created' : kindLabel(created.kind) + ' connected',
+      );
     },
   });
 }

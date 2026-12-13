@@ -34,7 +34,8 @@ public class WebhookChannel implements NotificationChannel {
         Instant now = clock.instant();
 
         for (WebhookEndpoint endpoint : endpoints.findByProjectIdAndEnabledTrue(notification.target().projectId())) {
-            if (!endpoint.subscribesTo(notification.eventType())) {
+            // Slack and Discord endpoints get a chat message from ChatChannel instead.
+            if (endpoint.getKind().isChat() || !endpoint.subscribesTo(notification.eventType())) {
                 continue;
             }
 

@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,11 +22,7 @@ public class NotificationDispatcher {
 
     private final List<NotificationChannel> channels;
 
-    @Autowired
-    public NotificationDispatcher(InAppChannel inApp, WebhookChannel webhooks) {
-        this(List.of(inApp, webhooks));
-    }
-
+    // Every NotificationChannel bean: in-app, webhooks and chats. A new destination only needs a new channel.
     public NotificationDispatcher(List<NotificationChannel> channels) {
         this.channels = List.copyOf(channels);
     }

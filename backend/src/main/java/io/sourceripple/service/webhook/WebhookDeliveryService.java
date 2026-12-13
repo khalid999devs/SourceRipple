@@ -151,6 +151,11 @@ public class WebhookDeliveryService {
 
         delivery.startAttempt(now.plus(LEASE));
         byte[] body = json.writeValueAsBytes(delivery.getPayload());
+        if (endpoint.getKind().isChat()) {
+            // Slack and Discord take the message as it is, at the address that is stored encrypted.
+            return new Request(cipher.decrypt(endpoint.getEncryptedUrl()), Map.of(), body);
+        }
+
         String timestamp = Long.toString(now.getEpochSecond());
         String signature = signer.sign(cipher.decrypt(endpoint.getEncryptedSecret()), timestamp, body);
         return new Request(endpoint.getUrl(), Map.of(
@@ -213,7 +218,7 @@ public class WebhookDeliveryService {
         } else if (endpoint.recordFailedEvent()) {
             Project project = endpoint.getProject();
             notifications.notifyMembers(project.getOrganization().getId(), project.getId(),
-                    NotificationKind.WEBHOOK_FAILING, "Webhook to " + host(endpoint.getUrl()) + " was turned off after "
+                    NotificationKind.WEBHOOK_FAILING, name(endpoint) + " was turned off after "
                             + WebhookEndpoint.FAILURES_BEFORE_DISABLE + " failed events in " + project.getName());
         }
     }
@@ -233,6 +238,14 @@ public class WebhookDeliveryService {
 
     private static boolean isSuccess(int status) {
         return status >= 200 && status < 300;
+    }
+
+    private static String name(WebhookEndpoint endpoint) {
+        return switch (endpoint.getKind()) {
+            case SLACK -> "Slack channel";
+            case DISCORD -> "Discord channel";
+            case WEBHOOK -> "Webhook to " + host(endpoint.getUrl());
+        };
     }
 
     private static String host(String url) {
