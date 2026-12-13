@@ -5,7 +5,7 @@ Every one has its own unit test, listed in the table.
 
 | Pattern | Problem it solves | Main classes | Test |
 |---|---|---|---|
-| [Adapter](#adapter) | HTML pages and RSS feeds look nothing alike, but the diff engine wants one shape | `SourceAdapter`, `HtmlPageAdapter`, `RssFeedAdapter` | `HtmlPageAdapterTest`, `RssFeedAdapterTest` |
+| [Adapter](#adapter) | HTML pages, RSS feeds and OpenAPI files look nothing alike, but the diff engine wants one shape | `SourceAdapter`, `HtmlPageAdapter`, `RssFeedAdapter`, `OpenApiAdapter` | `HtmlPageAdapterTest`, `RssFeedAdapterTest`, `OpenApiAdapterTest` |
 | [Factory](#factory) | Picking the right adapter from the response content type | `SourceAdapterFactory` | `SourceAdapterFactoryTest` |
 | [Proxy](#proxy) | Every outbound fetch must be checked for SSRF, robots rules and limits | `SafeFetchProxy`, `OkHttpWebFetcher` | `SafeFetchProxyTest`, `SsrfBlockIT` |
 | [Bridge](#bridge) | Notification types and delivery channels change independently | `ChangeNotification`, `NotificationChannel` | `NotificationDispatcherTest` |
@@ -29,9 +29,10 @@ flowchart LR
 
 ## Adapter
 
-The HTML and RSS adapters convert different document formats into the same
+The HTML, RSS and OpenAPI adapters convert different document formats into the same
 `NormalizedDocument` contract. Downstream versioning compares normalized sections
-for both formats.
+for every format. An OpenAPI document becomes one section per operation, keyed like
+`POST /v1/charges`, so a dependency can follow a single endpoint.
 
 ```mermaid
 classDiagram
@@ -42,6 +43,7 @@ classDiagram
     }
     SourceAdapter <|.. HtmlPageAdapter
     SourceAdapter <|.. RssFeedAdapter
+    SourceAdapter <|.. OpenApiAdapter
     SourceAdapter ..> NormalizedDocument : returns
     NormalizedDocument --> NormalizedSection : contains
 ```

@@ -19,6 +19,7 @@ public class FetchLimitsConfig {
                 .perHostGap(fetch.perHostGap())
                 .allowedPorts(new HashSet<>(fetch.allowedPorts()))
                 .allowedContentTypes(new HashSet<>(fetch.allowedContentTypes()))
-                .largePageBytes(fetch.largePageBytes().toBytes()));
+                .largePageBytes(fetch.largePageBytes().toBytes())
+                .apiDocumentBytes(fetch.maxApiDocumentBytes() == null ? 0 : fetch.maxApiDocumentBytes().toBytes()));
     }
 }

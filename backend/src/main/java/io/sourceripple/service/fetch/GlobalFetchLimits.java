@@ -12,6 +12,11 @@ public final class GlobalFetchLimits {
 
     private static volatile GlobalFetchLimits instance;
 
+    // JSON, YAML and plain text files, where OpenAPI documents are served. Some are larger than any web page.
+    private static final Set<String> API_DOCUMENT_TYPES = Set.of("application/json", "application/yaml",
+            "application/x-yaml", "text/yaml", "text/x-yaml", "application/vnd.oai.openapi",
+            "application/vnd.oai.openapi+json", "text/plain");
+
     private final Duration connectTimeout;
     private final Duration readTimeout;
     private final Duration totalTimeout;
@@ -23,6 +28,7 @@ public final class GlobalFetchLimits {
     private final Set<Integer> allowedPorts;
     private final Set<String> allowedContentTypes;
     private final long largePageBytes;
+    private final long apiDocumentBytes;
 
     private GlobalFetchLimits(Builder builder) {
         connectTimeout = Objects.requireNonNull(builder.connectTimeout);
@@ -38,6 +44,7 @@ public final class GlobalFetchLimits {
                 .map(type -> type.toLowerCase(Locale.ROOT))
                 .collect(Collectors.toUnmodifiableSet());
         largePageBytes = builder.largePageBytes;
+        apiDocumentBytes = builder.apiDocumentBytes;
     }
 
     // Builds the instance once. Later calls must pass the same limits.
@@ -71,6 +78,20 @@ public final class GlobalFetchLimits {
 
     public boolean allowsContentType(String mediaType) {
         return mediaType != null && allowedContentTypes.contains(mediaType.toLowerCase(Locale.ROOT));
+    }
+
+    // The most bytes read off the wire for a response of this media type. Pages keep the usual cap.
+    public long compressedCap(String mediaType) {
+        return apiDocument(mediaType) ? Math.max(maxCompressedBytes, apiDocumentBytes) : maxCompressedBytes;
+    }
+
+    // The most bytes a response of this media type may have once decompressed.
+    public long decodedCap(String mediaType) {
+        return apiDocument(mediaType) ? Math.max(maxDecodedBytes, apiDocumentBytes) : maxDecodedBytes;
+    }
+
+    private static boolean apiDocument(String mediaType) {
+        return mediaType != null && API_DOCUMENT_TYPES.contains(mediaType.toLowerCase(Locale.ROOT));
     }
 
     public Duration connectTimeout() {
@@ -135,7 +156,8 @@ public final class GlobalFetchLimits {
                 perHostGap,
                 allowedPorts,
                 allowedContentTypes,
-                largePageBytes);
+                largePageBytes,
+                apiDocumentBytes);
     }
 
     public static final class Builder {
@@ -151,6 +173,7 @@ public final class GlobalFetchLimits {
         private Set<Integer> allowedPorts = Set.of();
         private Set<String> allowedContentTypes = Set.of();
         private long largePageBytes;
+        private long apiDocumentBytes;
 
         private Builder() {}
 
@@ -194,6 +217,11 @@ public final class GlobalFetchLimits {
 
         public Builder largePageBytes(long largePageBytes) {
             this.largePageBytes = largePageBytes;
+            return this;
+        }
+
+        public Builder apiDocumentBytes(long apiDocumentBytes) {
+            this.apiDocumentBytes = apiDocumentBytes;
             return this;
         }
     }

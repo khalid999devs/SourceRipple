@@ -60,7 +60,7 @@ sequenceDiagram
   M->>F: fetch(url)
   F->>F: SSRF, robots and size checks
   F-->>M: response
-  M->>A: extract sections (HTML or RSS)
+  M->>A: extract sections (HTML, RSS or OpenAPI)
   A-->>M: normalized sections + hashes
   M->>C: compare with the last version
   C-->>M: changed sections
