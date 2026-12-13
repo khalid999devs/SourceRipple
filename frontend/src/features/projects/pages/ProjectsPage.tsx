@@ -184,7 +184,7 @@ function ProjectCard({
       <p className="my-3 text-sm text-muted-foreground">{project.description}</p>
       {summary.data && (
         <p className="text-xs text-muted-foreground">
-          {summary.data.watchCount ?? 0} watches ·{' '}
+          {summary.data.watchCount ?? 0} {summary.data.watchCount === 1 ? 'watch' : 'watches'} ·{' '}
           <span className={open ? 'text-amber' : ''}>{open} open</span> ·{' '}
           {summary.data.failingSources ?? 0} failing ·{' '}
           <RelativeTime at={summary.data.lastCheckAt} />
